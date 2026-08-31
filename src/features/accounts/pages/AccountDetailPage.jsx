@@ -1,0 +1,154 @@
+import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useAccount } from '../hooks/useAccount'
+import { updateAccount, deleteAccount } from '../services/accountsService'
+import AccountForm from '../components/AccountForm'
+import Card from '../../../components/Card'
+import Badge from '../../../components/Badge'
+import Button from '../../../components/Button'
+import PlatformIcon from '../../../components/PlatformIcon'
+import SidePanel from '../../../components/SidePanel'
+import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
+import PageLoader from '../../../components/PageLoader'
+import Spinner from '../../../components/Spinner'
+import { IconPencil, IconTrash } from '../../../components/icons'
+
+function AccountDetailPage() {
+  const confirm = useConfirm()
+  const alert = useAlert()
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { account, isLoading, error, refetch } = useAccount(id)
+  const [isEditing, setIsEditing] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [actionError, setActionError] = useState(null)
+
+  function closePanel() {
+    setIsEditing(false)
+    setActionError(null)
+  }
+
+  async function handleUpdate(accountData) {
+    setIsSubmitting(true)
+    setActionError(null)
+    try {
+      await updateAccount(id, accountData)
+      await refetch()
+      closePanel()
+    } catch (err) {
+      setActionError(err)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  async function handleDelete() {
+    const confirmed = await confirm({
+      title: 'Borrar cuenta',
+      message: `¿Borrar la cuenta ${account.email}? Esta acción no se puede deshacer.`,
+      confirmLabel: 'Eliminar',
+      variant: 'danger',
+    })
+    if (!confirmed) return
+
+    setIsDeleting(true)
+    try {
+      await deleteAccount(id)
+      navigate('/cuentas')
+    } catch (err) {
+      await alert({ title: 'No se pudo eliminar', message: err.message })
+      setIsDeleting(false)
+    }
+  }
+
+  if (isLoading) {
+    return <PageLoader label="Cargando cuenta..." />
+  }
+
+  if (error) {
+    return <p className="text-red-500">Error al cargar la cuenta: {error.message}</p>
+  }
+
+  return (
+    <div>
+      <Card className="max-w-xl">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <PlatformIcon name={account.platforms?.name ?? '?'} iconUrl={account.platforms?.icon_url} />
+            <div>
+              <h1 className="text-xl font-bold text-gray-800">{account.platforms?.name}</h1>
+              <p className="text-sm text-gray-500">{account.email}</p>
+            </div>
+          </div>
+          <Badge variant={account.is_active ? 'success' : 'neutral'} className="shrink-0">
+            {account.is_active ? 'Activa' : 'Inactiva'}
+          </Badge>
+        </div>
+
+        <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <dt className="text-gray-500">Contraseña</dt>
+            <dd className="font-medium text-gray-800">{account.password ?? 'sin datos'}</dd>
+          </div>
+          <div>
+            <dt className="text-gray-500">Máx. perfiles</dt>
+            <dd className="font-medium text-gray-800">{account.max_profiles}</dd>
+          </div>
+          <div>
+            <dt className="text-gray-500">Precio venta</dt>
+            <dd className="font-medium text-gray-800">${account.platforms?.sale_price}</dd>
+          </div>
+          <div>
+            <dt className="text-gray-500">Costo</dt>
+            <dd className="font-medium text-gray-800">${account.cost_price}</dd>
+          </div>
+        </dl>
+
+        {actionError && !isEditing && <p className="mt-4 text-red-500">Error: {actionError.message}</p>}
+
+        <div className="mt-6 flex gap-3 border-t border-gray-100 pt-4">
+          <Button
+            variant="ghost"
+            onClick={() => setIsEditing(true)}
+            className="!px-2"
+            aria-label="Editar cuenta"
+          >
+            <IconPencil />
+          </Button>
+          <Button
+            variant="outline-danger"
+            onClick={handleDelete}
+            disabled={isDeleting}
+            className="!px-2"
+            aria-label="Borrar cuenta"
+          >
+            {isDeleting ? <Spinner /> : <IconTrash />}
+          </Button>
+        </div>
+      </Card>
+
+      <SidePanel
+        isOpen={isEditing}
+        onClose={closePanel}
+        title="Editar cuenta"
+        description="Actualizá los datos de esta cuenta."
+      >
+        {isEditing && (
+          <>
+            {actionError && <p className="mb-4 text-red-500">Error: {actionError.message}</p>}
+            <AccountForm
+              initialValues={account}
+              onSubmit={handleUpdate}
+              onCancel={closePanel}
+              isSubmitting={isSubmitting}
+              submitLabel="Guardar cambios"
+            />
+          </>
+        )}
+      </SidePanel>
+    </div>
+  )
+}
+
+export default AccountDetailPage

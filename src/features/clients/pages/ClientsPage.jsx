@@ -1,0 +1,172 @@
+import { useMemo, useState } from 'react'
+import { useClients } from '../hooks/useClients'
+import { createClient, updateClient, deleteClient } from '../services/clientsService'
+import ClientForm from '../components/ClientForm'
+import ClientCard from '../components/ClientCard'
+import PageHeader from '../../../components/PageHeader'
+import Button from '../../../components/Button'
+import IconInput from '../../../components/IconInput'
+import SidePanel from '../../../components/SidePanel'
+import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
+import PageLoader from '../../../components/PageLoader'
+import { IconUsers, IconPlusCircle, IconSearch } from '../../../components/icons'
+
+function ClientsPage() {
+  const confirm = useConfirm()
+  const alert = useAlert()
+  const { clients, isLoading, error, refetch } = useClients()
+  const [editingClient, setEditingClient] = useState(null)
+  const [isPanelOpen, setIsPanelOpen] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
+  const [search, setSearch] = useState('')
+
+  function openCreatePanel() {
+    setEditingClient(null)
+    setSubmitError(null)
+    setIsPanelOpen(true)
+  }
+
+  function openEditPanel(client) {
+    setEditingClient(client)
+    setSubmitError(null)
+    setIsPanelOpen(true)
+  }
+
+  function closePanel() {
+    setIsPanelOpen(false)
+    setSubmitError(null)
+  }
+
+  async function handleSubmit(clientData) {
+    setIsSubmitting(true)
+    setSubmitError(null)
+    try {
+      if (editingClient) {
+        await updateClient(editingClient.id, clientData)
+      } else {
+        await createClient(clientData)
+      }
+      await refetch()
+      closePanel()
+    } catch (err) {
+      setSubmitError(err)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  async function handleDelete(client) {
+    const confirmed = await confirm({
+      title: 'Borrar cliente',
+      message: `¿Borrar a ${client.name}? Esta acción no se puede deshacer.`,
+      confirmLabel: 'Eliminar',
+      variant: 'danger',
+    })
+    if (!confirmed) return
+
+    setDeletingId(client.id)
+    try {
+      await deleteClient(client.id)
+      await refetch()
+    } catch (err) {
+      await alert({ title: 'No se pudo eliminar', message: err.message })
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
+  const filteredClients = useMemo(() => {
+    const term = search.trim().toLowerCase()
+    if (!term) return clients
+    return clients.filter((client) =>
+      [client.name, client.phone, client.email].some((value) =>
+        value?.toLowerCase().includes(term)
+      )
+    )
+  }, [clients, search])
+
+  if (isLoading) {
+    return <PageLoader label="Cargando clientes..." />
+  }
+
+  if (error) {
+    return <p className="text-red-500">Error al cargar clientes: {error.message}</p>
+  }
+
+  return (
+    <div>
+      <PageHeader
+        icon={IconUsers}
+        title="Clientes"
+        subtitle="Administra y organiza la información de tus clientes."
+      />
+
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Button onClick={openCreatePanel}>
+          <IconPlusCircle />
+          Nuevo cliente
+        </Button>
+        <div className="sm:max-w-xs sm:flex-1">
+          <IconInput
+            icon={IconSearch}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Buscar clientes..."
+          />
+        </div>
+      </div>
+
+      {filteredClients.length === 0 ? (
+        <p className="text-gray-500">
+          {clients.length === 0 ? 'Todavía no hay clientes cargados.' : 'Ningún cliente coincide con la búsqueda.'}
+        </p>
+      ) : (
+        <>
+          <p className="mb-3 text-sm text-gray-500">
+            Mostrando {filteredClients.length} de {clients.length} clientes
+          </p>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredClients.map((client) => (
+              <ClientCard
+                key={client.id}
+                client={client}
+                onEdit={openEditPanel}
+                onDelete={handleDelete}
+                isDeleting={deletingId === client.id}
+              />
+            ))}
+          </div>
+        </>
+      )}
+
+      <SidePanel
+        isOpen={isPanelOpen}
+        onClose={closePanel}
+        title={editingClient ? 'Editar cliente' : 'Nuevo cliente'}
+        description={
+          editingClient
+            ? 'Actualizá la información de este cliente.'
+            : 'Completá la información para registrar un nuevo cliente.'
+        }
+      >
+        {isPanelOpen && (
+          <>
+            {submitError && <p className="mb-4 text-red-500">Error: {submitError.message}</p>}
+            <ClientForm
+              key={editingClient?.id ?? 'create'}
+              initialValues={editingClient}
+              submitLabel={editingClient ? 'Guardar cambios' : 'Agregar cliente'}
+              onSubmit={handleSubmit}
+              onCancel={closePanel}
+              isSubmitting={isSubmitting}
+            />
+          </>
+        )}
+      </SidePanel>
+    </div>
+  )
+}
+
+export default ClientsPage

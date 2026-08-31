@@ -1,0 +1,254 @@
+import { supabase } from '../../../lib/supabaseClient'
+import { addDays, daysBetween } from '../../../utils/dateMath'
+import { validatePin } from '../../../utils/pinRules'
+
+const MIN_SUBSCRIPTION_DAYS = 30
+
+// Registra un pago para una suscripción y la marca como pagada.
+async function recordPayment(subscriptionId, amount) {
+  const { error } = await supabase.from('subscription_payments').insert({
+    subscription_id: subscriptionId,
+    amount,
+  })
+
+  if (error) throw error
+}
+
+export async function getSubscriptions() {
+  const { data, error } = await supabase
+    .from('subscriptions')
+    .select('*, clients(name), accounts(email, platforms(name, icon_url))')
+
+  if (error) throw error
+
+  return data
+}
+
+export async function getSubscriptionById(id) {
+  const { data, error } = await supabase
+    .from('subscriptions')
+    // Acá sí traemos la contraseña de la cuenta (a diferencia de getSubscriptions,
+    // que es la lista) porque el detalle la muestra para que la revendedora
+    // pueda compartirla con el cliente.
+    .select('*, clients(name), accounts(email, password, platforms(name, icon_url))')
+    .eq('id', id)
+    .single()
+
+  if (error) throw error
+
+  return data
+}
+
+// Revisa que la cuenta todavía tenga cupo libre antes de asignarle un cliente más.
+// excludeSubscriptionId sirve para no contar la propia suscripción que se está editando.
+async function assertAccountHasCapacity(accountId, excludeSubscriptionId) {
+  const { data: account, error: accountError } = await supabase
+    .from('accounts')
+    .select('max_profiles')
+    .eq('id', accountId)
+    .single()
+
+  if (accountError) throw accountError
+
+  let query = supabase
+    .from('subscriptions')
+    .select('id', { count: 'exact', head: true })
+    .eq('account_id', accountId)
+    .eq('is_active', true)
+
+  if (excludeSubscriptionId) {
+    query = query.neq('id', excludeSubscriptionId)
+  }
+
+  const { count, error: countError } = await query
+
+  if (countError) throw countError
+
+  if (count >= account.max_profiles) {
+    throw new Error(
+      `Esta cuenta ya tiene ${count} de ${account.max_profiles} perfiles ocupados. No hay cupo disponible.`
+    )
+  }
+}
+
+// La suscripción siempre dura al menos 30 días desde el inicio. Se puede
+// extender más (por atrasos, con motivo), pero nunca ser más corta.
+function assertMinimumDuration(startDate, endDate) {
+  if (daysBetween(startDate, endDate) < MIN_SUBSCRIPTION_DAYS) {
+    throw new Error(`La suscripción debe durar al menos ${MIN_SUBSCRIPTION_DAYS} días desde la fecha de inicio.`)
+  }
+}
+
+// El PIN es numérico y su largo permitido depende de la plataforma de la cuenta.
+async function assertValidPin(accountId, pin) {
+  if (!pin) return
+
+  const { data: account, error } = await supabase
+    .from('accounts')
+    .select('platforms(name)')
+    .eq('id', accountId)
+    .single()
+
+  if (error) throw error
+
+  const pinError = validatePin(pin, account.platforms?.name)
+  if (pinError) throw new Error(pinError)
+}
+
+export async function createSubscription(subscription) {
+  await assertAccountHasCapacity(subscription.account_id)
+  assertMinimumDuration(subscription.start_date, subscription.end_date)
+  await assertValidPin(subscription.account_id, subscription.pin)
+
+  const { data, error } = await supabase
+    .from('subscriptions')
+    .insert(subscription)
+    .select('*, clients(name), accounts(email, platforms(name, icon_url, sale_price))')
+    .single()
+
+  if (error) throw error
+
+  // Si ya se creó marcada como pagada, ese primer pago también queda registrado.
+  if (subscription.is_paid) {
+    await recordPayment(data.id, data.accounts?.platforms?.sale_price ?? 0)
+  }
+
+  return data
+}
+
+export async function updateSubscription(id, updates) {
+  if (updates.account_id) {
+    await assertAccountHasCapacity(updates.account_id, id)
+  }
+
+  const { data: current, error: currentError } = await supabase
+    .from('subscriptions')
+    .select('account_id, start_date, end_date')
+    .eq('id', id)
+    .single()
+
+  if (currentError) throw currentError
+
+  const effectiveAccountId = updates.account_id ?? current.account_id
+  const effectiveStartDate = updates.start_date ?? current.start_date
+  const effectiveEndDate = updates.end_date ?? current.end_date
+
+  assertMinimumDuration(effectiveStartDate, effectiveEndDate)
+
+  if (updates.pin !== undefined) {
+    await assertValidPin(effectiveAccountId, updates.pin)
+  }
+
+  // Si la fecha de vencimiento cambió, hay que guardar por qué.
+  if (updates.end_date && current.end_date !== updates.end_date) {
+    if (!updates.date_change_reason) {
+      throw new Error('Para cambiar la fecha de vencimiento tenés que explicar el motivo.')
+    }
+
+    const { error: logError } = await supabase.from('subscription_date_changes').insert({
+      subscription_id: id,
+      previous_end_date: current.end_date,
+      new_end_date: updates.end_date,
+      reason: updates.date_change_reason,
+    })
+
+    if (logError) throw logError
+  }
+
+  // date_change_reason no es una columna de subscriptions, no se envía al update.
+  const subscriptionUpdates = { ...updates }
+  delete subscriptionUpdates.date_change_reason
+
+  const { data, error } = await supabase
+    .from('subscriptions')
+    .update(subscriptionUpdates)
+    .eq('id', id)
+    .select('*, clients(name), accounts(email, platforms(name, icon_url))')
+    .single()
+
+  if (error) throw error
+
+  return data
+}
+
+export async function getDateChanges(subscriptionId) {
+  const { data, error } = await supabase
+    .from('subscription_date_changes')
+    .select('*')
+    .eq('subscription_id', subscriptionId)
+    .order('changed_at', { ascending: false })
+
+  if (error) throw error
+
+  return data
+}
+
+// Todos los pagos registrados dentro del mes calendario actual, con la
+// plataforma de cada uno (para el reporte de ganancias del Dashboard).
+export async function getPaymentsThisMonth() {
+  const now = new Date()
+  const start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10)
+  const end = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10)
+
+  const { data, error } = await supabase
+    .from('subscription_payments')
+    .select('amount, paid_at, subscriptions(accounts(platforms(name)))')
+    .gte('paid_at', start)
+    .lte('paid_at', end)
+
+  if (error) throw error
+
+  return data
+}
+
+export async function getPaymentHistory(subscriptionId) {
+  const { data, error } = await supabase
+    .from('subscription_payments')
+    .select('*')
+    .eq('subscription_id', subscriptionId)
+    .order('paid_at', { ascending: false })
+
+  if (error) throw error
+
+  return data
+}
+
+// Renovación rápida: siempre extiende 30 días desde el vencimiento anterior
+// (aunque ya esté vencida hace tiempo, porque el cliente pudo haber seguido
+// usando la cuenta sin que todavía se confirme si renovó o no), marca la
+// suscripción como pagada, y registra el pago con el precio de venta de la plataforma.
+export async function renewSubscription(id) {
+  const { data: current, error: currentError } = await supabase
+    .from('subscriptions')
+    .select('end_date, accounts(platforms(sale_price))')
+    .eq('id', id)
+    .single()
+
+  if (currentError) throw currentError
+
+  const newEndDate = addDays(current.end_date, MIN_SUBSCRIPTION_DAYS)
+
+  const updated = await updateSubscription(id, {
+    end_date: newEndDate,
+    is_paid: true,
+    date_change_reason: `Renovación rápida (+${MIN_SUBSCRIPTION_DAYS} días)`,
+  })
+
+  await recordPayment(id, current.accounts?.platforms?.sale_price ?? 0)
+
+  return updated
+}
+
+export async function deleteSubscription(id) {
+  const { error } = await supabase.from('subscriptions').delete().eq('id', id)
+
+  if (error) {
+    // 23503 = foreign_key_violation: hay un historial de cambio de fecha que la referencia
+    if (error.code === '23503') {
+      throw new Error(
+        'No se puede borrar esta suscripción porque tiene historial de cambios de fecha asociado.'
+      )
+    }
+    throw error
+  }
+}

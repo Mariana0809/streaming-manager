@@ -1,0 +1,44 @@
+import { IconClose } from './icons'
+
+function SidePanel({ isOpen, onClose, title, description, children }) {
+  return (
+    <>
+      {/* Fondo oscuro. Sigue en el DOM cuando está cerrado para poder animarlo,
+          pero no bloquea clics ni se ve. */}
+      <div
+        onClick={onClose}
+        aria-hidden="true"
+        className={`fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm transition-opacity ${
+          isOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      />
+
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className={`fixed inset-y-0 right-0 z-[70] flex w-full max-w-md flex-col overflow-hidden rounded-l-2xl border-l border-gray-200 bg-white shadow-xl transition-transform duration-200 ${
+          isOpen ? 'translate-x-0' : 'translate-x-full'
+        }`}
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-gray-100 p-5">
+          <div>
+            <h2 className="text-lg font-bold text-gray-900">{title}</h2>
+            {description && <p className="mt-1 text-sm text-gray-500">{description}</p>}
+          </div>
+          <button
+            onClick={onClose}
+            className="shrink-0 rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            aria-label="Cerrar"
+          >
+            <IconClose />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-5">{children}</div>
+      </aside>
+    </>
+  )
+}
+
+export default SidePanel

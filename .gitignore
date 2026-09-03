@@ -27,7 +27,10 @@ dist-ssr
 *.sln
 *.sw?
 
-# Configuración local de Claude Code (no es parte de la app)
-.claude
-.agents
+# Configuración local de Claude Code (no es parte de la app).
+# .claude/agents/ y .claude/launch.json SÍ se versionan: son parte del entorno
+# multiagéntico, no configuración de una máquina. Ver AGENTS.md §11.
+.claude/settings.local.json
+.claude/skills/
+.agents/
 skills-lock.json

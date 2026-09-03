@@ -9,6 +9,9 @@ import PlatformIcon from '../../../components/PlatformIcon'
 import SidePanel from '../../../components/SidePanel'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import PageLoader from '../../../components/PageLoader'
+import ErrorState from '../../../components/ErrorState'
+import ErrorBanner from '../../../components/ErrorBanner'
+import { getFriendlyError } from '../../../utils/errors'
 import Spinner from '../../../components/Spinner'
 import { IconPencil, IconTrash } from '../../../components/icons'
 
@@ -44,8 +47,8 @@ function PlatformDetailPage() {
 
   async function handleDelete() {
     const confirmed = await confirm({
-      title: 'Borrar plataforma',
-      message: `¿Borrar la plataforma ${platform.name}? Esta acción no se puede deshacer.`,
+      title: 'Eliminar plataforma',
+      message: `¿Eliminar la plataforma ${platform.name}? Esta acción no se puede deshacer.`,
       confirmLabel: 'Eliminar',
       variant: 'danger',
     })
@@ -56,7 +59,7 @@ function PlatformDetailPage() {
       await deletePlatform(id)
       navigate('/plataformas')
     } catch (err) {
-      await alert({ title: 'No se pudo eliminar', message: err.message })
+      await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
       setIsDeleting(false)
     }
   }
@@ -66,7 +69,7 @@ function PlatformDetailPage() {
   }
 
   if (error) {
-    return <p className="text-red-500">Error al cargar la plataforma: {error.message}</p>
+    return <ErrorState title="No fue posible cargar la plataforma" error={error} onRetry={refetch} />
   }
 
   return (
@@ -82,7 +85,7 @@ function PlatformDetailPage() {
           <p className="text-2xl font-bold text-gray-900">${platform.sale_price}</p>
         </div>
 
-        {actionError && !isEditing && <p className="mt-4 text-red-500">Error: {actionError.message}</p>}
+        {!isEditing && <ErrorBanner error={actionError} className="mt-4" />}
 
         <div className="mt-6 flex gap-3 border-t border-gray-100 pt-4">
           <Button
@@ -98,7 +101,7 @@ function PlatformDetailPage() {
             onClick={handleDelete}
             disabled={isDeleting}
             className="!px-2"
-            aria-label="Borrar plataforma"
+            aria-label="Eliminar plataforma"
           >
             {isDeleting ? <Spinner /> : <IconTrash />}
           </Button>
@@ -109,11 +112,11 @@ function PlatformDetailPage() {
         isOpen={isEditing}
         onClose={closePanel}
         title="Editar plataforma"
-        description="Actualizá el nombre o el ícono de esta plataforma."
+        description="Actualice el nombre o el ícono de esta plataforma."
       >
         {isEditing && (
           <>
-            {actionError && <p className="mb-4 text-red-500">Error: {actionError.message}</p>}
+            <ErrorBanner error={actionError} className="mb-4" />
             <PlatformForm
               initialValues={platform}
               onSubmit={handleUpdate}

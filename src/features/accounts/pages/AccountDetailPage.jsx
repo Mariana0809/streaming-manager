@@ -10,6 +10,9 @@ import PlatformIcon from '../../../components/PlatformIcon'
 import SidePanel from '../../../components/SidePanel'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import PageLoader from '../../../components/PageLoader'
+import ErrorState from '../../../components/ErrorState'
+import ErrorBanner from '../../../components/ErrorBanner'
+import { getFriendlyError } from '../../../utils/errors'
 import Spinner from '../../../components/Spinner'
 import { IconPencil, IconTrash } from '../../../components/icons'
 
@@ -45,8 +48,8 @@ function AccountDetailPage() {
 
   async function handleDelete() {
     const confirmed = await confirm({
-      title: 'Borrar cuenta',
-      message: `¿Borrar la cuenta ${account.email}? Esta acción no se puede deshacer.`,
+      title: 'Eliminar cuenta',
+      message: `¿Eliminar la cuenta ${account.email}? Esta acción no se puede deshacer.`,
       confirmLabel: 'Eliminar',
       variant: 'danger',
     })
@@ -57,7 +60,7 @@ function AccountDetailPage() {
       await deleteAccount(id)
       navigate('/cuentas')
     } catch (err) {
-      await alert({ title: 'No se pudo eliminar', message: err.message })
+      await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
       setIsDeleting(false)
     }
   }
@@ -67,7 +70,7 @@ function AccountDetailPage() {
   }
 
   if (error) {
-    return <p className="text-red-500">Error al cargar la cuenta: {error.message}</p>
+    return <ErrorState title="No fue posible cargar la cuenta" error={error} onRetry={refetch} />
   }
 
   return (
@@ -105,7 +108,7 @@ function AccountDetailPage() {
           </div>
         </dl>
 
-        {actionError && !isEditing && <p className="mt-4 text-red-500">Error: {actionError.message}</p>}
+        {!isEditing && <ErrorBanner error={actionError} className="mt-4" />}
 
         <div className="mt-6 flex gap-3 border-t border-gray-100 pt-4">
           <Button
@@ -121,7 +124,7 @@ function AccountDetailPage() {
             onClick={handleDelete}
             disabled={isDeleting}
             className="!px-2"
-            aria-label="Borrar cuenta"
+            aria-label="Eliminar cuenta"
           >
             {isDeleting ? <Spinner /> : <IconTrash />}
           </Button>
@@ -132,11 +135,11 @@ function AccountDetailPage() {
         isOpen={isEditing}
         onClose={closePanel}
         title="Editar cuenta"
-        description="Actualizá los datos de esta cuenta."
+        description="Actualice los datos de esta cuenta."
       >
         {isEditing && (
           <>
-            {actionError && <p className="mb-4 text-red-500">Error: {actionError.message}</p>}
+            <ErrorBanner error={actionError} className="mb-4" />
             <AccountForm
               initialValues={account}
               onSubmit={handleUpdate}

@@ -8,6 +8,9 @@ import Button from '../../../components/Button'
 import SidePanel from '../../../components/SidePanel'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import PageLoader from '../../../components/PageLoader'
+import ErrorState from '../../../components/ErrorState'
+import ErrorBanner from '../../../components/ErrorBanner'
+import { getFriendlyError } from '../../../utils/errors'
 import Spinner from '../../../components/Spinner'
 import { IconPhone, IconMail, IconPencil, IconTrash } from '../../../components/icons'
 import { colorFromString } from '../../../utils/colorFromString'
@@ -45,8 +48,8 @@ function ClientDetailPage() {
 
   async function handleDelete() {
     const confirmed = await confirm({
-      title: 'Borrar cliente',
-      message: `¿Borrar a ${client.name}? Esta acción no se puede deshacer.`,
+      title: 'Eliminar cliente',
+      message: `¿Eliminar a ${client.name}? Esta acción no se puede deshacer.`,
       confirmLabel: 'Eliminar',
       variant: 'danger',
     })
@@ -57,7 +60,7 @@ function ClientDetailPage() {
       await deleteClient(id)
       navigate('/clientes')
     } catch (err) {
-      await alert({ title: 'No se pudo eliminar', message: err.message })
+      await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
       setIsDeleting(false)
     }
   }
@@ -67,7 +70,7 @@ function ClientDetailPage() {
   }
 
   if (error) {
-    return <p className="text-red-500">Error al cargar el cliente: {error.message}</p>
+    return <ErrorState title="No fue posible cargar el cliente" error={error} onRetry={refetch} />
   }
 
   const { bg, text } = colorFromString(client.name)
@@ -113,7 +116,7 @@ function ClientDetailPage() {
             onClick={handleDelete}
             disabled={isDeleting}
             className="!px-2"
-            aria-label="Borrar cliente"
+            aria-label="Eliminar cliente"
           >
             {isDeleting ? <Spinner /> : <IconTrash />}
           </Button>
@@ -124,11 +127,11 @@ function ClientDetailPage() {
         isOpen={isEditing}
         onClose={closePanel}
         title="Editar cliente"
-        description="Actualizá la información de este cliente."
+        description="Actualice la información de este cliente."
       >
         {isEditing && (
           <>
-            {actionError && <p className="mb-4 text-red-500">Error: {actionError.message}</p>}
+            <ErrorBanner error={actionError} className="mb-4" />
             <ClientForm
               initialValues={client}
               onSubmit={handleUpdate}

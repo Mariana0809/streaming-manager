@@ -6,20 +6,28 @@ export function useClients() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  // Al recibir datos limpiamos el error anterior, así un reintento exitoso
+  // deja de mostrar el aviso de la vez que falló.
+  const fetchClients = useCallback(
+    () =>
+      getClients()
+        .then((data) => {
+          setClients(data)
+          setError(null)
+        })
+        .catch(setError)
+        .finally(() => setIsLoading(false)),
+    []
+  )
+
   useEffect(() => {
-    getClients()
-      .then(setClients)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [])
+    fetchClients()
+  }, [fetchClients])
 
   const refetch = useCallback(() => {
     setIsLoading(true)
-    return getClients()
-      .then(setClients)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [])
+    return fetchClients()
+  }, [fetchClients])
 
   return { clients, isLoading, error, refetch }
 }

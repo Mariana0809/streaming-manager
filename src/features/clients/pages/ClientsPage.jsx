@@ -9,6 +9,9 @@ import IconInput from '../../../components/IconInput'
 import SidePanel from '../../../components/SidePanel'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import PageLoader from '../../../components/PageLoader'
+import ErrorState from '../../../components/ErrorState'
+import ErrorBanner from '../../../components/ErrorBanner'
+import { getFriendlyError } from '../../../utils/errors'
 import { IconUsers, IconPlusCircle, IconSearch } from '../../../components/icons'
 
 function ClientsPage() {
@@ -59,8 +62,8 @@ function ClientsPage() {
 
   async function handleDelete(client) {
     const confirmed = await confirm({
-      title: 'Borrar cliente',
-      message: `¿Borrar a ${client.name}? Esta acción no se puede deshacer.`,
+      title: 'Eliminar cliente',
+      message: `¿Eliminar a ${client.name}? Esta acción no se puede deshacer.`,
       confirmLabel: 'Eliminar',
       variant: 'danger',
     })
@@ -71,7 +74,7 @@ function ClientsPage() {
       await deleteClient(client.id)
       await refetch()
     } catch (err) {
-      await alert({ title: 'No se pudo eliminar', message: err.message })
+      await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
     } finally {
       setDeletingId(null)
     }
@@ -92,7 +95,7 @@ function ClientsPage() {
   }
 
   if (error) {
-    return <p className="text-red-500">Error al cargar clientes: {error.message}</p>
+    return <ErrorState title="No fue posible cargar los clientes" error={error} onRetry={refetch} />
   }
 
   return (
@@ -100,7 +103,7 @@ function ClientsPage() {
       <PageHeader
         icon={IconUsers}
         title="Clientes"
-        subtitle="Administra y organiza la información de tus clientes."
+        subtitle="Administre y organice la información de sus clientes."
       />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -147,13 +150,13 @@ function ClientsPage() {
         title={editingClient ? 'Editar cliente' : 'Nuevo cliente'}
         description={
           editingClient
-            ? 'Actualizá la información de este cliente.'
-            : 'Completá la información para registrar un nuevo cliente.'
+            ? 'Actualice la información de este cliente.'
+            : 'Complete la información para registrar un nuevo cliente.'
         }
       >
         {isPanelOpen && (
           <>
-            {submitError && <p className="mb-4 text-red-500">Error: {submitError.message}</p>}
+            <ErrorBanner error={submitError} className="mb-4" />
             <ClientForm
               key={editingClient?.id ?? 'create'}
               initialValues={editingClient}

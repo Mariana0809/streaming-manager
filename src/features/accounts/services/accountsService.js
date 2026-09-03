@@ -1,4 +1,5 @@
 import { supabase } from '../../../lib/supabaseClient'
+import { AppError } from '../../../utils/errors'
 
 export async function getAccounts() {
   const { data, error } = await supabase
@@ -53,8 +54,8 @@ export async function deleteAccount(id) {
   if (error) {
     // 23503 = foreign_key_violation: la cuenta tiene suscripciones que la referencian
     if (error.code === '23503') {
-      throw new Error(
-        'No se puede borrar esta cuenta porque tiene suscripciones asociadas. Borrá o reasigná esas suscripciones primero.'
+      throw new AppError(
+        'No es posible eliminar esta cuenta porque tiene suscripciones asociadas. Elimine o reasigne esas suscripciones primero.'
       )
     }
     throw error

@@ -13,6 +13,9 @@ import SidePanel from '../../../components/SidePanel'
 import PageHeader from '../../../components/PageHeader'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import PageLoader from '../../../components/PageLoader'
+import ErrorState from '../../../components/ErrorState'
+import ErrorBanner from '../../../components/ErrorBanner'
+import { getFriendlyError } from '../../../utils/errors'
 import Spinner from '../../../components/Spinner'
 import { IconAccounts, IconPencil, IconTrash, IconPlusCircle, IconSearch } from '../../../components/icons'
 
@@ -65,8 +68,8 @@ function AccountsPage() {
 
   async function handleDelete(account) {
     const confirmed = await confirm({
-      title: 'Borrar cuenta',
-      message: `¿Borrar la cuenta ${account.email}? Esta acción no se puede deshacer.`,
+      title: 'Eliminar cuenta',
+      message: `¿Eliminar la cuenta ${account.email}? Esta acción no se puede deshacer.`,
       confirmLabel: 'Eliminar',
       variant: 'danger',
     })
@@ -77,7 +80,7 @@ function AccountsPage() {
       await deleteAccount(account.id)
       await refetch()
     } catch (err) {
-      await alert({ title: 'No se pudo eliminar', message: err.message })
+      await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
     } finally {
       setDeletingId(null)
     }
@@ -100,7 +103,7 @@ function AccountsPage() {
   }
 
   if (error) {
-    return <p className="text-red-500">Error al cargar cuentas: {error.message}</p>
+    return <ErrorState title="No fue posible cargar las cuentas" error={error} onRetry={refetch} />
   }
 
   return (
@@ -108,7 +111,7 @@ function AccountsPage() {
       <PageHeader
         icon={IconAccounts}
         title="Cuentas"
-        subtitle="Las cuentas de streaming que revendés a tus clientes."
+        subtitle="Las cuentas de streaming que revende a sus clientes."
       />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -195,7 +198,7 @@ function AccountsPage() {
                     onClick={() => handleDelete(account)}
                     disabled={deletingId === account.id}
                     className="!px-2"
-                    aria-label={`Borrar cuenta ${account.email}`}
+                    aria-label={`Eliminar cuenta ${account.email}`}
                   >
                     {deletingId === account.id ? <Spinner /> : <IconTrash />}
                   </Button>
@@ -212,13 +215,13 @@ function AccountsPage() {
         title={editingAccount ? 'Editar cuenta' : 'Nueva cuenta'}
         description={
           editingAccount
-            ? 'Actualizá los datos de esta cuenta.'
-            : 'Completá la información para registrar una nueva cuenta.'
+            ? 'Actualice los datos de esta cuenta.'
+            : 'Complete la información para registrar una nueva cuenta.'
         }
       >
         {isPanelOpen && (
           <>
-            {actionError && <p className="mb-4 text-red-500">Error: {actionError.message}</p>}
+            <ErrorBanner error={actionError} className="mb-4" />
             <AccountForm
               key={editingAccount?.id ?? 'create'}
               initialValues={editingAccount}

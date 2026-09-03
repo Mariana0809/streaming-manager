@@ -6,20 +6,26 @@ export function usePlatform(id) {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  const fetchPlatform = useCallback(
+    () =>
+      getPlatformById(id)
+        .then((data) => {
+          setPlatform(data)
+          setError(null)
+        })
+        .catch(setError)
+        .finally(() => setIsLoading(false)),
+    [id]
+  )
+
   useEffect(() => {
-    getPlatformById(id)
-      .then(setPlatform)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [id])
+    fetchPlatform()
+  }, [fetchPlatform])
 
   const refetch = useCallback(() => {
     setIsLoading(true)
-    return getPlatformById(id)
-      .then(setPlatform)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [id])
+    return fetchPlatform()
+  }, [fetchPlatform])
 
   return { platform, isLoading, error, refetch }
 }

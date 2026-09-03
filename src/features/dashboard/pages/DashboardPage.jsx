@@ -7,6 +7,7 @@ import Badge from '../../../components/Badge'
 import PlatformIcon from '../../../components/PlatformIcon'
 import PageHeader from '../../../components/PageHeader'
 import PageLoader from '../../../components/PageLoader'
+import ErrorState from '../../../components/ErrorState'
 import {
   IconDashboard,
   IconUsers,
@@ -41,23 +42,29 @@ function StatCard({ icon: Icon, label, value, hint, color = 'violet' }) {
 }
 
 function DashboardPage() {
-  const { clients, isLoading: isLoadingClients, error: clientsError } = useClients()
-  const { accounts, isLoading: isLoadingAccounts, error: accountsError } = useAccounts()
+  const { clients, isLoading: isLoadingClients, error: clientsError, refetch: refetchClients } = useClients()
+  const { accounts, isLoading: isLoadingAccounts, error: accountsError, refetch: refetchAccounts } = useAccounts()
   const {
     subscriptions,
     isLoading: isLoadingSubscriptions,
     error: subscriptionsError,
+    refetch: refetchSubscriptions,
   } = useSubscriptions()
 
   const isLoading = isLoadingClients || isLoadingAccounts || isLoadingSubscriptions
   const error = clientsError || accountsError || subscriptionsError
+
+  // El dashboard junta tres consultas, así que el reintento las repite todas.
+  function retry() {
+    return Promise.all([refetchClients(), refetchAccounts(), refetchSubscriptions()])
+  }
 
   if (isLoading) {
     return <PageLoader label="Cargando dashboard..." />
   }
 
   if (error) {
-    return <p className="text-red-500">Error al cargar el dashboard: {error.message}</p>
+    return <ErrorState title="No fue posible cargar el dashboard" error={error} onRetry={retry} />
   }
 
   const activeSubscriptions = subscriptions.filter((sub) => sub.is_active)
@@ -71,13 +78,13 @@ function DashboardPage() {
 
   return (
     <div>
-      <PageHeader icon={IconDashboard} title="Dashboard" subtitle="Resumen general de tu negocio." />
+      <PageHeader icon={IconDashboard} title="Dashboard" subtitle="Resumen general del negocio." />
 
       {overdue.length > 0 && (
         <div className="mb-6 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">
           <IconAlertTriangle className="h-5 w-5 shrink-0" />
           <p className="text-sm font-medium">
-            Tenés {overdue.length} {overdue.length === 1 ? 'suscripción vencida' : 'suscripciones vencidas'} sin
+            Hay {overdue.length} {overdue.length === 1 ? 'suscripción vencida' : 'suscripciones vencidas'} sin
             renovar.
           </p>
         </div>

@@ -6,20 +6,26 @@ export function usePaymentHistory(subscriptionId) {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  const fetchPayments = useCallback(
+    () =>
+      getPaymentHistory(subscriptionId)
+        .then((data) => {
+          setPayments(data)
+          setError(null)
+        })
+        .catch(setError)
+        .finally(() => setIsLoading(false)),
+    [subscriptionId]
+  )
+
   useEffect(() => {
-    getPaymentHistory(subscriptionId)
-      .then(setPayments)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [subscriptionId])
+    fetchPayments()
+  }, [fetchPayments])
 
   const refetch = useCallback(() => {
     setIsLoading(true)
-    return getPaymentHistory(subscriptionId)
-      .then(setPayments)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [subscriptionId])
+    return fetchPayments()
+  }, [fetchPayments])
 
   return { payments, isLoading, error, refetch }
 }

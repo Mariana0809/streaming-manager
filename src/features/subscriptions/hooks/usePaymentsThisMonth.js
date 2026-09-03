@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { getPaymentsThisMonth } from '../services/subscriptionsService'
 
 export function usePaymentsThisMonth() {
@@ -6,12 +6,28 @@ export function usePaymentsThisMonth() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  useEffect(() => {
-    getPaymentsThisMonth()
-      .then(setPayments)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [])
+  // Al recibir datos limpiamos el error anterior, así un reintento exitoso
+  // deja de mostrar el aviso de la vez que falló.
+  const fetchPayments = useCallback(
+    () =>
+      getPaymentsThisMonth()
+        .then((data) => {
+          setPayments(data)
+          setError(null)
+        })
+        .catch(setError)
+        .finally(() => setIsLoading(false)),
+    []
+  )
 
-  return { payments, isLoading, error }
+  useEffect(() => {
+    fetchPayments()
+  }, [fetchPayments])
+
+  const refetch = useCallback(() => {
+    setIsLoading(true)
+    return fetchPayments()
+  }, [fetchPayments])
+
+  return { payments, isLoading, error, refetch }
 }

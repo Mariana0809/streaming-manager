@@ -8,10 +8,13 @@ export function AuthProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
-      setIsLoading(false)
-    })
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSession(data.session))
+      // Si falla (por ejemplo, sin conexión) igual hay que salir del loader:
+      // el usuario queda sin sesión y ve la pantalla de login.
+      .catch(() => setSession(null))
+      .finally(() => setIsLoading(false))
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession)

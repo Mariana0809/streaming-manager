@@ -15,6 +15,9 @@ import SidePanel from '../../../components/SidePanel'
 import PageHeader from '../../../components/PageHeader'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import PageLoader from '../../../components/PageLoader'
+import ErrorState from '../../../components/ErrorState'
+import ErrorBanner from '../../../components/ErrorBanner'
+import { getFriendlyError } from '../../../utils/errors'
 import { IconSubscriptions, IconPlusCircle, IconSearch } from '../../../components/icons'
 import { inputClass } from '../../../utils/formStyles'
 import { addDays, daysUntil } from '../../../utils/dateMath'
@@ -76,8 +79,8 @@ function SubscriptionsPage() {
 
   async function handleDelete(subscription) {
     const confirmed = await confirm({
-      title: 'Borrar suscripción',
-      message: `¿Borrar la suscripción de ${subscription.clients?.name}? Esta acción no se puede deshacer.`,
+      title: 'Eliminar suscripción',
+      message: `¿Eliminar la suscripción de ${subscription.clients?.name}? Esta acción no se puede deshacer.`,
       confirmLabel: 'Eliminar',
       variant: 'danger',
     })
@@ -88,7 +91,7 @@ function SubscriptionsPage() {
       await deleteSubscription(subscription.id)
       await refetch()
     } catch (err) {
-      await alert({ title: 'No se pudo eliminar', message: err.message })
+      await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
     } finally {
       setDeletingId(null)
     }
@@ -99,7 +102,7 @@ function SubscriptionsPage() {
 
     const confirmed = await confirm({
       title: 'Renovar suscripción',
-      message: `¿Renovar la suscripción de ${subscription.clients?.name} por 30 días más? Nueva fecha de vencimiento: ${newEndDate}. Se va a marcar como pagada.`,
+      message: `¿Renovar la suscripción de ${subscription.clients?.name} por 30 días más? Nueva fecha de vencimiento: ${newEndDate}. Se marcará como pagada.`,
       confirmLabel: 'Renovar',
     })
     if (!confirmed) return
@@ -109,7 +112,7 @@ function SubscriptionsPage() {
       await renewSubscription(subscription.id)
       await refetch()
     } catch (err) {
-      await alert({ title: 'No se pudo renovar', message: err.message })
+      await alert({ title: 'No se pudo renovar', message: getFriendlyError(err) })
     } finally {
       setRenewingId(null)
     }
@@ -148,7 +151,7 @@ function SubscriptionsPage() {
   }
 
   if (error) {
-    return <p className="text-red-500">Error al cargar suscripciones: {error.message}</p>
+    return <ErrorState title="No fue posible cargar las suscripciones" error={error} onRetry={refetch} />
   }
 
   return (
@@ -230,13 +233,13 @@ function SubscriptionsPage() {
         title={editingSubscription ? 'Editar suscripción' : 'Nueva suscripción'}
         description={
           editingSubscription
-            ? 'Actualizá los datos de esta suscripción.'
-            : 'Completá la información para registrar una nueva suscripción.'
+            ? 'Actualice los datos de esta suscripción.'
+            : 'Complete la información para registrar una nueva suscripción.'
         }
       >
         {isPanelOpen && (
           <>
-            {actionError && <p className="mb-4 text-red-500">Error: {actionError.message}</p>}
+            <ErrorBanner error={actionError} className="mb-4" />
             <SubscriptionForm
               key={editingSubscription?.id ?? 'create'}
               initialValues={editingSubscription}

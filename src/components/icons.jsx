@@ -286,3 +286,26 @@ export function IconPencil({ className = 'h-4 w-4' }) {
     </svg>
   )
 }
+
+export function IconRefresh({ className = 'h-4 w-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>
+      <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+      <polyline points="20,3 20,8 15,8" />
+    </svg>
+  )
+}
+
+export function IconWifiOff({ className = 'h-4 w-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>
+      <path d="M2 8.5a16 16 0 0 1 6-3.5" />
+      <path d="M16 5a16 16 0 0 1 6 3.5" />
+      <path d="M5 12.5a11 11 0 0 1 3.5-2.2" />
+      <path d="M15.5 10.3a11 11 0 0 1 3.5 2.2" />
+      <path d="M8.5 16.4a6 6 0 0 1 5 0" />
+      <line x1="12" y1="20" x2="12.01" y2="20" />
+      <line x1="3" y1="3" x2="21" y2="21" />
+    </svg>
+  )
+}

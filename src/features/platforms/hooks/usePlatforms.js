@@ -6,20 +6,28 @@ export function usePlatforms() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  // Al recibir datos limpiamos el error anterior, así un reintento exitoso
+  // deja de mostrar el aviso de la vez que falló.
+  const fetchPlatforms = useCallback(
+    () =>
+      getPlatforms()
+        .then((data) => {
+          setPlatforms(data)
+          setError(null)
+        })
+        .catch(setError)
+        .finally(() => setIsLoading(false)),
+    []
+  )
+
   useEffect(() => {
-    getPlatforms()
-      .then(setPlatforms)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [])
+    fetchPlatforms()
+  }, [fetchPlatforms])
 
   const refetch = useCallback(() => {
     setIsLoading(true)
-    return getPlatforms()
-      .then(setPlatforms)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [])
+    return fetchPlatforms()
+  }, [fetchPlatforms])
 
   return { platforms, isLoading, error, refetch }
 }

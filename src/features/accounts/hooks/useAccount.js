@@ -6,20 +6,26 @@ export function useAccount(id) {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  const fetchAccount = useCallback(
+    () =>
+      getAccountById(id)
+        .then((data) => {
+          setAccount(data)
+          setError(null)
+        })
+        .catch(setError)
+        .finally(() => setIsLoading(false)),
+    [id]
+  )
+
   useEffect(() => {
-    getAccountById(id)
-      .then(setAccount)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [id])
+    fetchAccount()
+  }, [fetchAccount])
 
   const refetch = useCallback(() => {
     setIsLoading(true)
-    return getAccountById(id)
-      .then(setAccount)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [id])
+    return fetchAccount()
+  }, [fetchAccount])
 
   return { account, isLoading, error, refetch }
 }

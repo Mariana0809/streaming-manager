@@ -1,4 +1,5 @@
 import { supabase } from '../../../lib/supabaseClient'
+import { AppError } from '../../../utils/errors'
 
 export async function getPlatforms() {
   const { data, error } = await supabase.from('platforms').select('*')
@@ -68,8 +69,8 @@ export async function deletePlatform(id) {
   if (error) {
     // 23503 = foreign_key_violation: hay cuentas que referencian esta plataforma
     if (error.code === '23503') {
-      throw new Error(
-        'No se puede borrar esta plataforma porque tiene cuentas asociadas. Borrá o reasigná esas cuentas primero.'
+      throw new AppError(
+        'No es posible eliminar esta plataforma porque tiene cuentas asociadas. Elimine o reasigne esas cuentas primero.'
       )
     }
     throw error

@@ -6,20 +6,26 @@ export function useClient(id) {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  const fetchClient = useCallback(
+    () =>
+      getClientById(id)
+        .then((data) => {
+          setClient(data)
+          setError(null)
+        })
+        .catch(setError)
+        .finally(() => setIsLoading(false)),
+    [id]
+  )
+
   useEffect(() => {
-    getClientById(id)
-      .then(setClient)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [id])
+    fetchClient()
+  }, [fetchClient])
 
   const refetch = useCallback(() => {
     setIsLoading(true)
-    return getClientById(id)
-      .then(setClient)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [id])
+    return fetchClient()
+  }, [fetchClient])
 
   return { client, isLoading, error, refetch }
 }

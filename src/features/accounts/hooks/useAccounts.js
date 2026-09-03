@@ -6,20 +6,28 @@ export function useAccounts() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  // Al recibir datos limpiamos el error anterior, así un reintento exitoso
+  // deja de mostrar el aviso de la vez que falló.
+  const fetchAccounts = useCallback(
+    () =>
+      getAccounts()
+        .then((data) => {
+          setAccounts(data)
+          setError(null)
+        })
+        .catch(setError)
+        .finally(() => setIsLoading(false)),
+    []
+  )
+
   useEffect(() => {
-    getAccounts()
-      .then(setAccounts)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [])
+    fetchAccounts()
+  }, [fetchAccounts])
 
   const refetch = useCallback(() => {
     setIsLoading(true)
-    return getAccounts()
-      .then(setAccounts)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [])
+    return fetchAccounts()
+  }, [fetchAccounts])
 
   return { accounts, isLoading, error, refetch }
 }

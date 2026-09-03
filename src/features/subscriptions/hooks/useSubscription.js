@@ -6,20 +6,26 @@ export function useSubscription(id) {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  const fetchSubscription = useCallback(
+    () =>
+      getSubscriptionById(id)
+        .then((data) => {
+          setSubscription(data)
+          setError(null)
+        })
+        .catch(setError)
+        .finally(() => setIsLoading(false)),
+    [id]
+  )
+
   useEffect(() => {
-    getSubscriptionById(id)
-      .then(setSubscription)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [id])
+    fetchSubscription()
+  }, [fetchSubscription])
 
   const refetch = useCallback(() => {
     setIsLoading(true)
-    return getSubscriptionById(id)
-      .then(setSubscription)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [id])
+    return fetchSubscription()
+  }, [fetchSubscription])
 
   return { subscription, isLoading, error, refetch }
 }

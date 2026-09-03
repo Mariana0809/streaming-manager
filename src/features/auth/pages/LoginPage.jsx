@@ -7,6 +7,7 @@ import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
 import Spinner from '../../../components/Spinner'
 import { IconMail, IconLock } from '../../../components/icons'
+import { getFriendlyError } from '../../../utils/errors'
 import mstreamLogo from '../../../assets/mstream-logo.svg'
 
 // Franja de color en diagonal detrás de la tarjeta, con los mismos tonos
@@ -47,7 +48,9 @@ function LoginPage() {
 
     setIsSubmitting(false)
     if (error) {
-      setError('Email o contraseña incorrectos.')
+      // Credenciales mal cargadas y "no hay servidor" se ven igual desde acá,
+      // pero el consejo para el usuario es distinto en cada caso.
+      setError(error.status === 400 ? 'Email o contraseña incorrectos.' : getFriendlyError(error))
       return
     }
 
@@ -66,7 +69,7 @@ function LoginPage() {
           </div>
 
           <h1 className="mt-6 text-center text-xl font-bold text-gray-900">¡Bienvenido!</h1>
-          <p className="mt-1 text-center text-sm text-gray-500">Iniciá sesión para continuar.</p>
+          <p className="mt-1 text-center text-sm text-gray-500">Inicie sesión para continuar.</p>
 
           <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
             <Field label="Email">
@@ -76,7 +79,7 @@ function LoginPage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 required
-                placeholder="tu@email.com"
+                placeholder="nombre@email.com"
               />
             </Field>
 

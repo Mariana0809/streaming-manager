@@ -6,20 +6,28 @@ export function useSubscriptions() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  // Al recibir datos limpiamos el error anterior, así un reintento exitoso
+  // deja de mostrar el aviso de la vez que falló.
+  const fetchSubscriptions = useCallback(
+    () =>
+      getSubscriptions()
+        .then((data) => {
+          setSubscriptions(data)
+          setError(null)
+        })
+        .catch(setError)
+        .finally(() => setIsLoading(false)),
+    []
+  )
+
   useEffect(() => {
-    getSubscriptions()
-      .then(setSubscriptions)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [])
+    fetchSubscriptions()
+  }, [fetchSubscriptions])
 
   const refetch = useCallback(() => {
     setIsLoading(true)
-    return getSubscriptions()
-      .then(setSubscriptions)
-      .catch(setError)
-      .finally(() => setIsLoading(false))
-  }, [])
+    return fetchSubscriptions()
+  }, [fetchSubscriptions])
 
   return { subscriptions, isLoading, error, refetch }
 }

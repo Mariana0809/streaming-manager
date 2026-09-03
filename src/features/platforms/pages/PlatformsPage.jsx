@@ -12,6 +12,9 @@ import SidePanel from '../../../components/SidePanel'
 import PageHeader from '../../../components/PageHeader'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import PageLoader from '../../../components/PageLoader'
+import ErrorState from '../../../components/ErrorState'
+import ErrorBanner from '../../../components/ErrorBanner'
+import { getFriendlyError } from '../../../utils/errors'
 import Spinner from '../../../components/Spinner'
 import { IconPlatforms, IconPencil, IconTrash, IconPlusCircle, IconSearch } from '../../../components/icons'
 
@@ -64,8 +67,8 @@ function PlatformsPage() {
 
   async function handleDelete(platform) {
     const confirmed = await confirm({
-      title: 'Borrar plataforma',
-      message: `¿Borrar la plataforma ${platform.name}? Esta acción no se puede deshacer.`,
+      title: 'Eliminar plataforma',
+      message: `¿Eliminar la plataforma ${platform.name}? Esta acción no se puede deshacer.`,
       confirmLabel: 'Eliminar',
       variant: 'danger',
     })
@@ -76,7 +79,7 @@ function PlatformsPage() {
       await deletePlatform(platform.id)
       await refetch()
     } catch (err) {
-      await alert({ title: 'No se pudo eliminar', message: err.message })
+      await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
     } finally {
       setDeletingId(null)
     }
@@ -102,7 +105,7 @@ function PlatformsPage() {
   }
 
   if (error) {
-    return <p className="text-red-500">Error al cargar plataformas: {error.message}</p>
+    return <ErrorState title="No fue posible cargar las plataformas" error={error} onRetry={refetch} />
   }
 
   return (
@@ -110,7 +113,7 @@ function PlatformsPage() {
       <PageHeader
         icon={IconPlatforms}
         title="Plataformas"
-        subtitle="Los servicios de streaming que administrás."
+        subtitle="Los servicios de streaming que administra."
       />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -174,7 +177,7 @@ function PlatformsPage() {
                       onClick={() => handleDelete(platform)}
                       disabled={deletingId === platform.id}
                       className="!px-2"
-                      aria-label={`Borrar ${platform.name}`}
+                      aria-label={`Eliminar ${platform.name}`}
                     >
                       {deletingId === platform.id ? <Spinner /> : <IconTrash />}
                     </Button>
@@ -192,13 +195,13 @@ function PlatformsPage() {
         title={editingPlatform ? 'Editar plataforma' : 'Nueva plataforma'}
         description={
           editingPlatform
-            ? 'Actualizá el nombre o el ícono de esta plataforma.'
-            : 'Completá la información para registrar una nueva plataforma.'
+            ? 'Actualice el nombre o el ícono de esta plataforma.'
+            : 'Complete la información para registrar una nueva plataforma.'
         }
       >
         {isPanelOpen && (
           <>
-            {actionError && <p className="mb-4 text-red-500">Error: {actionError.message}</p>}
+            <ErrorBanner error={actionError} className="mb-4" />
             <PlatformForm
               key={editingPlatform?.id ?? 'create'}
               initialValues={editingPlatform}

@@ -1,4 +1,5 @@
 import { supabase } from '../../../lib/supabaseClient'
+import { AppError } from '../../../utils/errors'
 
 export async function getClients() {
   const { data, error } = await supabase.from('clients').select('*')
@@ -51,8 +52,8 @@ export async function deleteClient(id) {
   if (error) {
     // 23503 = foreign_key_violation: el cliente tiene suscripciones que lo referencian
     if (error.code === '23503') {
-      throw new Error(
-        'No se puede borrar este cliente porque tiene suscripciones asociadas. Borrá o reasigná esas suscripciones primero.'
+      throw new AppError(
+        'No es posible eliminar este cliente porque tiene suscripciones asociadas. Elimine o reasigne esas suscripciones primero.'
       )
     }
     throw error

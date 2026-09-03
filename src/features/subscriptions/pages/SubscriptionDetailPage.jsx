@@ -16,9 +16,13 @@ import Button from '../../../components/Button'
 import SidePanel from '../../../components/SidePanel'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import PageLoader from '../../../components/PageLoader'
+import ErrorState from '../../../components/ErrorState'
+import ErrorBanner from '../../../components/ErrorBanner'
+import { getFriendlyError } from '../../../utils/errors'
 import Spinner from '../../../components/Spinner'
 import { IconPencil, IconTrash, IconCalendarPlus } from '../../../components/icons'
 import { addDays, daysUntil, formatDaysUntil, daysUntilVariant } from '../../../utils/dateMath'
+import { getSubscriptionPrice, hasCustomPrice } from '../utils/subscriptionPrice'
 
 function SubscriptionDetailPage() {
   const confirm = useConfirm()
@@ -73,8 +77,8 @@ function SubscriptionDetailPage() {
 
   async function handleDelete() {
     const confirmed = await confirm({
-      title: 'Borrar suscripción',
-      message: `¿Borrar la suscripción de ${subscription.clients?.name}? Esta acción no se puede deshacer.`,
+      title: 'Eliminar suscripción',
+      message: `¿Eliminar la suscripción de ${subscription.clients?.name}? Esta acción no se puede deshacer.`,
       confirmLabel: 'Eliminar',
       variant: 'danger',
     })
@@ -85,7 +89,7 @@ function SubscriptionDetailPage() {
       await deleteSubscription(id)
       navigate('/suscripciones')
     } catch (err) {
-      await alert({ title: 'No se pudo eliminar', message: err.message })
+      await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
       setIsDeleting(false)
     }
   }
@@ -95,7 +99,7 @@ function SubscriptionDetailPage() {
 
     const confirmed = await confirm({
       title: 'Renovar suscripción',
-      message: `¿Renovar por 30 días más? Nueva fecha de vencimiento: ${newEndDate}. Se va a marcar como pagada.`,
+      message: `¿Renovar por 30 días más? Nueva fecha de vencimiento: ${newEndDate}. Se marcará como pagada.`,
       confirmLabel: 'Renovar',
     })
     if (!confirmed) return
@@ -107,7 +111,7 @@ function SubscriptionDetailPage() {
       await loadDateChanges()
       await refetchPayments()
     } catch (err) {
-      await alert({ title: 'No se pudo renovar', message: err.message })
+      await alert({ title: 'No se pudo renovar', message: getFriendlyError(err) })
     } finally {
       setIsRenewing(false)
     }
@@ -118,7 +122,7 @@ function SubscriptionDetailPage() {
   }
 
   if (error) {
-    return <p className="text-red-500">Error al cargar la suscripción: {error.message}</p>
+    return <ErrorState title="No fue posible cargar la suscripción" error={error} onRetry={refetch} />
   }
 
   return (
@@ -177,6 +181,17 @@ function SubscriptionDetailPage() {
           <div>
             <dt className="text-gray-500">Fecha vencimiento</dt>
             <dd className="font-medium text-gray-800">{subscription.end_date}</dd>
+          </div>
+          <div>
+            <dt className="text-gray-500">Precio</dt>
+            <dd className="font-medium text-gray-800">
+              ${getSubscriptionPrice(subscription)}
+              {hasCustomPrice(subscription) && (
+                <span className="ml-1 text-xs font-normal text-gray-500">
+                  (especial; lista ${subscription.accounts?.platforms?.sale_price})
+                </span>
+              )}
+            </dd>
           </div>
         </dl>
 
@@ -251,7 +266,7 @@ function SubscriptionDetailPage() {
             onClick={handleDelete}
             disabled={isDeleting}
             className="!px-2"
-            aria-label="Borrar suscripción"
+            aria-label="Eliminar suscripción"
           >
             {isDeleting ? <Spinner /> : <IconTrash />}
           </Button>
@@ -262,11 +277,11 @@ function SubscriptionDetailPage() {
         isOpen={isEditing}
         onClose={closePanel}
         title="Editar suscripción"
-        description="Actualizá los datos de esta suscripción."
+        description="Actualice los datos de esta suscripción."
       >
         {isEditing && (
           <>
-            {actionError && <p className="mb-4 text-red-500">Error: {actionError.message}</p>}
+            <ErrorBanner error={actionError} className="mb-4" />
             <SubscriptionForm
               initialValues={subscription}
               onSubmit={handleUpdate}

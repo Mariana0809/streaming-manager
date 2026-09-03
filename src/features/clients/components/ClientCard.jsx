@@ -46,7 +46,7 @@ function ClientCard({ client, onEdit, onDelete, isDeleting }) {
           onClick={() => onDelete(client)}
           disabled={isDeleting}
           className="!px-2"
-          aria-label={`Borrar ${client.name}`}
+          aria-label={`Eliminar ${client.name}`}
         >
           {isDeleting ? <Spinner /> : <IconTrash />}
         </Button>

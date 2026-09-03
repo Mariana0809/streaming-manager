@@ -69,7 +69,7 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
           value={salePrice}
           onChange={(event) => setSalePrice(event.target.value)}
           required
-          placeholder="Precio fijo que le cobrás al cliente"
+          placeholder="Precio fijo que le cobra al cliente"
         />
       </Field>
 

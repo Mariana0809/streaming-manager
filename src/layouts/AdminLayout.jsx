@@ -41,7 +41,7 @@ function AdminLayout() {
   async function handleSignOut() {
     const confirmed = await confirm({
       title: 'Cerrar sesión',
-      message: '¿Seguro que deseas cerrar sesión?',
+      message: '¿Confirma que desea cerrar sesión?',
       confirmLabel: 'Cerrar sesión',
       variant: 'danger',
     })

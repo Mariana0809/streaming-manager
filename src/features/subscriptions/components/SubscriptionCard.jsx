@@ -8,6 +8,7 @@ import Spinner from '../../../components/Spinner'
 import { IconPencil, IconTrash, IconCalendarPlus, IconClock } from '../../../components/icons'
 import { useDateChanges } from '../hooks/useDateChanges'
 import { daysUntil, formatDaysUntil, daysUntilVariant } from '../../../utils/dateMath'
+import { getSubscriptionPrice, hasCustomPrice } from '../utils/subscriptionPrice'
 
 function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, isDeleting, isRenewing }) {
   const navigate = useNavigate()
@@ -26,6 +27,7 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, isDeleting,
   }
 
   const days = daysUntil(subscription.end_date)
+  const price = getSubscriptionPrice(subscription)
 
   return (
     <Card
@@ -65,6 +67,10 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, isDeleting,
         <Badge variant={subscription.is_active ? 'success' : 'neutral'}>
           {subscription.is_active ? 'Activa' : 'Inactiva'}
         </Badge>
+        <span>
+          Precio <span className="font-medium text-gray-800">${price}</span>
+        </span>
+        {hasCustomPrice(subscription) && <Badge variant="warning">Precio especial</Badge>}
       </div>
 
       {/* Todo lo de acá abajo detiene el clic para que no dispare la navegación al detalle */}
@@ -101,7 +107,7 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, isDeleting,
               onClick={() => onDelete(subscription)}
               disabled={isDeleting}
               className="!px-2"
-              aria-label={`Borrar suscripción de ${subscription.clients?.name}`}
+              aria-label={`Eliminar suscripción de ${subscription.clients?.name}`}
             >
               {isDeleting ? <Spinner /> : <IconTrash />}
             </Button>

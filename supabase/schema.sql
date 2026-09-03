@@ -1,9 +1,33 @@
--- Streaming Manager: esquema inicial de base de datos
--- Ejecutar en Supabase (SQL Editor)
+-- Streaming Manager: esquema completo de la base de datos.
+--
+-- Este archivo refleja el estado ACTUAL, con todas las migraciones ya
+-- aplicadas. Sirve para levantar una base desde cero de una sola vez.
+--
+-- Si ya tenés una base andando, NO corras este archivo: borraría todo.
+-- Los cambios sobre una base existente van en los scripts de migración,
+-- que se ejecutaron en este orden:
+--
+--   1. platform-icons.sql          ícono de plataforma + bucket de Storage
+--   2. pin-por-perfil.sql          el PIN pasó de la cuenta a la suscripción
+--   3. require-auth.sql            las políticas pasaron a exigir sesión
+--   4. subscription-payments.sql   historial de pagos
+--   5. precio-por-plataforma.sql   el precio de venta pasó de la cuenta a la plataforma
+--   6. precio-por-suscripcion.sql  precio acordado con un cliente puntual
+--
+-- Ejecutar en Supabase (SQL Editor).
+
+-- ---------------------------------------------------------------------------
+-- Tablas
+-- ---------------------------------------------------------------------------
 
 create table platforms (
   id bigint generated always as identity primary key,
   name text not null unique,
+  -- URL pública del ícono en el bucket platform-icons.
+  icon_url text,
+  -- Precio de lista: lo que se le cobra al cliente por este servicio. Es el
+  -- mismo para todos, por eso vive en la plataforma y no en cada cuenta.
+  sale_price numeric(10,2) not null default 0,
   created_at timestamptz not null default now()
 );
 
@@ -12,9 +36,9 @@ create table accounts (
   platform_id bigint not null references platforms(id),
   email text not null,
   password text not null,
-  pin text,
   max_profiles integer not null default 1,
-  sale_price numeric(10,2) not null,
+  -- Lo que cobró el proveedor por esta cuenta. Varía de cuenta en cuenta,
+  -- por eso vive acá y no en la plataforma.
   cost_price numeric(10,2) not null,
   is_active boolean not null default true,
   created_at timestamptz not null default now()
@@ -34,8 +58,14 @@ create table subscriptions (
   client_id bigint not null references clients(id),
   account_id bigint not null references accounts(id),
   profile_name text,
+  -- El PIN es del perfil que usa este cliente, no de la cuenta entera.
+  pin text,
   start_date date not null,
   end_date date not null,
+  -- Precio acordado con este cliente. Null = paga el precio de lista de la
+  -- plataforma. Ojo: 0 es un precio válido (cuenta regalada) y no es lo mismo
+  -- que null.
+  price numeric(10,2),
   is_paid boolean not null default false,
   is_active boolean not null default true,
   created_at timestamptz not null default now()
@@ -43,6 +73,10 @@ create table subscriptions (
 create index subscriptions_client_id_idx on subscriptions (client_id);
 create index subscriptions_account_id_idx on subscriptions (account_id);
 
+comment on column subscriptions.price is
+  'Precio acordado con este cliente. Null = usa el precio de lista de la plataforma (platforms.sale_price).';
+
+-- Toda modificación de la fecha de vencimiento queda registrada con su motivo.
 create table subscription_date_changes (
   id bigint generated always as identity primary key,
   subscription_id bigint not null references subscriptions(id),
@@ -53,19 +87,53 @@ create table subscription_date_changes (
 );
 create index subscription_date_changes_subscription_id_idx on subscription_date_changes (subscription_id);
 
--- Row Level Security: se activa desde el inicio (buena práctica),
--- con política temporal "permitir todo" porque todavía no hay autenticación.
--- Cuando se implemente auth, estas políticas se van a reemplazar por reglas
--- reales (ej. solo el dueño autenticado puede leer/escribir).
+-- Cada cobro registrado. Es la fuente de los ingresos del reporte mensual.
+create table subscription_payments (
+  id bigint generated always as identity primary key,
+  subscription_id bigint not null references subscriptions(id) on delete cascade,
+  amount numeric(10,2) not null,
+  paid_at date not null default current_date,
+  created_at timestamptz not null default now()
+);
+create index subscription_payments_subscription_id_idx on subscription_payments (subscription_id);
+create index subscription_payments_paid_at_idx on subscription_payments (paid_at);
+
+-- ---------------------------------------------------------------------------
+-- Storage: íconos de plataforma
+-- ---------------------------------------------------------------------------
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'platform-icons',
+  'platform-icons',
+  true, -- público: cualquiera con el link ve la imagen (son íconos, no datos sensibles)
+  2097152, -- límite de 2 MB por archivo
+  array['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']
+)
+on conflict (id) do nothing;
+
+-- ---------------------------------------------------------------------------
+-- Row Level Security: todo requiere sesión iniciada
+-- ---------------------------------------------------------------------------
 
 alter table platforms enable row level security;
 alter table accounts enable row level security;
 alter table clients enable row level security;
 alter table subscriptions enable row level security;
 alter table subscription_date_changes enable row level security;
+alter table subscription_payments enable row level security;
 
-create policy "allow all (temporal, sin auth)" on platforms for all using (true) with check (true);
-create policy "allow all (temporal, sin auth)" on accounts for all using (true) with check (true);
-create policy "allow all (temporal, sin auth)" on clients for all using (true) with check (true);
-create policy "allow all (temporal, sin auth)" on subscriptions for all using (true) with check (true);
-create policy "allow all (temporal, sin auth)" on subscription_date_changes for all using (true) with check (true);
+create policy "solo usuarios logueados" on platforms for all to authenticated using (true) with check (true);
+create policy "solo usuarios logueados" on accounts for all to authenticated using (true) with check (true);
+create policy "solo usuarios logueados" on clients for all to authenticated using (true) with check (true);
+create policy "solo usuarios logueados" on subscriptions for all to authenticated using (true) with check (true);
+create policy "solo usuarios logueados" on subscription_date_changes for all to authenticated using (true) with check (true);
+create policy "solo usuarios logueados" on subscription_payments for all to authenticated using (true) with check (true);
+
+-- El bucket es público para lectura, pero solo un usuario logueado puede
+-- subir, reemplazar o borrar íconos.
+create policy "platform-icons: solo usuarios logueados escriben"
+on storage.objects for all
+to authenticated
+using (bucket_id = 'platform-icons')
+with check (bucket_id = 'platform-icons');

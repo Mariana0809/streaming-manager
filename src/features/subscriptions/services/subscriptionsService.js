@@ -1,6 +1,8 @@
 import { supabase } from '../../../lib/supabaseClient'
-import { addDays, daysBetween } from '../../../utils/dateMath'
+import { AppError } from '../../../utils/errors'
+import { addDays, daysBetween, getMonthRange } from '../../../utils/dateMath'
 import { validatePin } from '../../../utils/pinRules'
+import { getSubscriptionPrice } from '../utils/subscriptionPrice'
 
 const MIN_SUBSCRIPTION_DAYS = 30
 
@@ -17,7 +19,7 @@ async function recordPayment(subscriptionId, amount) {
 export async function getSubscriptions() {
   const { data, error } = await supabase
     .from('subscriptions')
-    .select('*, clients(name), accounts(email, platforms(name, icon_url))')
+    .select('*, clients(name), accounts(email, platforms(name, icon_url, sale_price))')
 
   if (error) throw error
 
@@ -30,7 +32,7 @@ export async function getSubscriptionById(id) {
     // Acá sí traemos la contraseña de la cuenta (a diferencia de getSubscriptions,
     // que es la lista) porque el detalle la muestra para que la revendedora
     // pueda compartirla con el cliente.
-    .select('*, clients(name), accounts(email, password, platforms(name, icon_url))')
+    .select('*, clients(name), accounts(email, password, platforms(name, icon_url, sale_price))')
     .eq('id', id)
     .single()
 
@@ -65,7 +67,7 @@ async function assertAccountHasCapacity(accountId, excludeSubscriptionId) {
   if (countError) throw countError
 
   if (count >= account.max_profiles) {
-    throw new Error(
+    throw new AppError(
       `Esta cuenta ya tiene ${count} de ${account.max_profiles} perfiles ocupados. No hay cupo disponible.`
     )
   }
@@ -75,7 +77,7 @@ async function assertAccountHasCapacity(accountId, excludeSubscriptionId) {
 // extender más (por atrasos, con motivo), pero nunca ser más corta.
 function assertMinimumDuration(startDate, endDate) {
   if (daysBetween(startDate, endDate) < MIN_SUBSCRIPTION_DAYS) {
-    throw new Error(`La suscripción debe durar al menos ${MIN_SUBSCRIPTION_DAYS} días desde la fecha de inicio.`)
+    throw new AppError(`La suscripción debe durar al menos ${MIN_SUBSCRIPTION_DAYS} días desde la fecha de inicio.`)
   }
 }
 
@@ -92,7 +94,7 @@ async function assertValidPin(accountId, pin) {
   if (error) throw error
 
   const pinError = validatePin(pin, account.platforms?.name)
-  if (pinError) throw new Error(pinError)
+  if (pinError) throw new AppError(pinError)
 }
 
 export async function createSubscription(subscription) {
@@ -110,7 +112,7 @@ export async function createSubscription(subscription) {
 
   // Si ya se creó marcada como pagada, ese primer pago también queda registrado.
   if (subscription.is_paid) {
-    await recordPayment(data.id, data.accounts?.platforms?.sale_price ?? 0)
+    await recordPayment(data.id, getSubscriptionPrice(data))
   }
 
   return data
@@ -142,7 +144,7 @@ export async function updateSubscription(id, updates) {
   // Si la fecha de vencimiento cambió, hay que guardar por qué.
   if (updates.end_date && current.end_date !== updates.end_date) {
     if (!updates.date_change_reason) {
-      throw new Error('Para cambiar la fecha de vencimiento tenés que explicar el motivo.')
+      throw new AppError('Para cambiar la fecha de vencimiento debe indicar el motivo.')
     }
 
     const { error: logError } = await supabase.from('subscription_date_changes').insert({
@@ -163,7 +165,7 @@ export async function updateSubscription(id, updates) {
     .from('subscriptions')
     .update(subscriptionUpdates)
     .eq('id', id)
-    .select('*, clients(name), accounts(email, platforms(name, icon_url))')
+    .select('*, clients(name), accounts(email, platforms(name, icon_url, sale_price))')
     .single()
 
   if (error) throw error
@@ -186,9 +188,7 @@ export async function getDateChanges(subscriptionId) {
 // Todos los pagos registrados dentro del mes calendario actual, con la
 // plataforma de cada uno (para el reporte de ganancias del Dashboard).
 export async function getPaymentsThisMonth() {
-  const now = new Date()
-  const start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10)
-  const end = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10)
+  const { start, end } = getMonthRange()
 
   const { data, error } = await supabase
     .from('subscription_payments')
@@ -216,11 +216,12 @@ export async function getPaymentHistory(subscriptionId) {
 // Renovación rápida: siempre extiende 30 días desde el vencimiento anterior
 // (aunque ya esté vencida hace tiempo, porque el cliente pudo haber seguido
 // usando la cuenta sin que todavía se confirme si renovó o no), marca la
-// suscripción como pagada, y registra el pago con el precio de venta de la plataforma.
+// suscripción como pagada, y registra el pago con el precio que le corresponde
+// (el acordado con ese cliente, o el de lista de la plataforma).
 export async function renewSubscription(id) {
   const { data: current, error: currentError } = await supabase
     .from('subscriptions')
-    .select('end_date, accounts(platforms(sale_price))')
+    .select('end_date, price, accounts(platforms(sale_price))')
     .eq('id', id)
     .single()
 
@@ -234,7 +235,7 @@ export async function renewSubscription(id) {
     date_change_reason: `Renovación rápida (+${MIN_SUBSCRIPTION_DAYS} días)`,
   })
 
-  await recordPayment(id, current.accounts?.platforms?.sale_price ?? 0)
+  await recordPayment(id, getSubscriptionPrice(current))
 
   return updated
 }
@@ -245,8 +246,8 @@ export async function deleteSubscription(id) {
   if (error) {
     // 23503 = foreign_key_violation: hay un historial de cambio de fecha que la referencia
     if (error.code === '23503') {
-      throw new Error(
-        'No se puede borrar esta suscripción porque tiene historial de cambios de fecha asociado.'
+      throw new AppError(
+        'No es posible eliminar esta suscripción porque tiene historial de cambios de fecha asociado.'
       )
     }
     throw error

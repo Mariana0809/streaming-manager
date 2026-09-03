@@ -20,6 +20,28 @@ export function addDays(dateStr, days) {
   return date.toISOString().slice(0, 10)
 }
 
+// Formatea un Date como "YYYY-MM-DD" usando el día local. No se puede usar
+// toISOString() para esto: convierte a UTC, y según la zona horaria la fecha
+// resultante puede caer un día antes o un día después de la local.
+export function toDateString(date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+// Primer y último día del mes al que pertenece `reference`, como "YYYY-MM-DD".
+export function getMonthRange(reference = new Date()) {
+  const year = reference.getFullYear()
+  const month = reference.getMonth()
+
+  return {
+    start: toDateString(new Date(year, month, 1)),
+    // El día 0 del mes siguiente es el último día de este mes.
+    end: toDateString(new Date(year, month + 1, 0)),
+  }
+}
+
 export function formatDaysUntil(days) {
   if (days < 0) return `Vencida hace ${Math.abs(days)}d`
   if (days === 0) return 'Vence hoy'

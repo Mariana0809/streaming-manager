@@ -4,44 +4,50 @@ import { usePaymentsThisMonth } from '../../subscriptions/hooks/usePaymentsThisM
 import Card from '../../../components/Card'
 import PageHeader from '../../../components/PageHeader'
 import PageLoader from '../../../components/PageLoader'
+import ErrorState from '../../../components/ErrorState'
 import { IconReports } from '../../../components/icons'
+import { getMonthlyReport } from '../utils/monthlyReport'
 
 function money(value) {
   return `$${value.toLocaleString('es')}`
 }
 
 function ReportsPage() {
-  const { accounts, isLoading: isLoadingAccounts, error: accountsError } = useAccounts()
-  const { subscriptions, isLoading: isLoadingSubscriptions, error: subscriptionsError } = useSubscriptions()
-  const { payments, isLoading: isLoadingPayments, error: paymentsError } = usePaymentsThisMonth()
+  const { accounts, isLoading: isLoadingAccounts, error: accountsError, refetch: refetchAccounts } = useAccounts()
+  const {
+    subscriptions,
+    isLoading: isLoadingSubscriptions,
+    error: subscriptionsError,
+    refetch: refetchSubscriptions,
+  } = useSubscriptions()
+  const {
+    payments,
+    isLoading: isLoadingPayments,
+    error: paymentsError,
+    refetch: refetchPayments,
+  } = usePaymentsThisMonth()
 
   const isLoading = isLoadingAccounts || isLoadingSubscriptions || isLoadingPayments
   const error = accountsError || subscriptionsError || paymentsError
+
+  // Los reportes juntan tres consultas, así que el reintento las repite todas.
+  function retry() {
+    return Promise.all([refetchAccounts(), refetchSubscriptions(), refetchPayments()])
+  }
 
   if (isLoading) {
     return <PageLoader label="Cargando reportes..." />
   }
 
   if (error) {
-    return <p className="text-red-500">Error al cargar reportes: {error.message}</p>
+    return <ErrorState title="No fue posible cargar los reportes" error={error} onRetry={retry} />
   }
 
-  // Ganancias del mes: ingresos = pagos registrados este mes; costo = lo que
-  // pagás por cada cuenta que hoy tiene al menos una suscripción activa.
-  const activeSubscriptions = subscriptions.filter((sub) => sub.is_active)
-  const accountIdsInUse = new Set(activeSubscriptions.map((sub) => sub.account_id))
-  const monthlyCost = accounts
-    .filter((account) => accountIdsInUse.has(account.id))
-    .reduce((sum, account) => sum + Number(account.cost_price), 0)
-
-  const monthlyIncome = payments.reduce((sum, payment) => sum + Number(payment.amount), 0)
-  const monthlyProfit = monthlyIncome - monthlyCost
-
-  const incomeByPlatform = new Map()
-  for (const payment of payments) {
-    const platformName = payment.subscriptions?.accounts?.platforms?.name ?? 'Sin plataforma'
-    incomeByPlatform.set(platformName, (incomeByPlatform.get(platformName) ?? 0) + Number(payment.amount))
-  }
+  const { income, cost, profit, incomeByPlatform } = getMonthlyReport({
+    accounts,
+    subscriptions,
+    payments,
+  })
 
   return (
     <div>
@@ -50,33 +56,31 @@ function ReportsPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
           <p className="text-sm text-gray-500">Ingresos (pagos registrados)</p>
-          <p className="mt-0.5 text-2xl font-bold text-emerald-600">{money(monthlyIncome)}</p>
+          <p className="mt-0.5 text-2xl font-bold text-emerald-600">{money(income)}</p>
         </Card>
         <Card>
           <p className="text-sm text-gray-500">Costo estimado</p>
-          <p className="mt-0.5 text-2xl font-bold text-gray-900">{money(monthlyCost)}</p>
+          <p className="mt-0.5 text-2xl font-bold text-gray-900">{money(cost)}</p>
           <p className="mt-0.5 text-xs text-gray-400">Cuentas con al menos 1 suscripción activa</p>
         </Card>
         <Card>
           <p className="text-sm text-gray-500">Ganancia estimada</p>
-          <p className={`mt-0.5 text-2xl font-bold ${monthlyProfit >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-            {money(monthlyProfit)}
+          <p className={`mt-0.5 text-2xl font-bold ${profit >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+            {money(profit)}
           </p>
         </Card>
       </div>
 
-      {incomeByPlatform.size > 0 && (
+      {incomeByPlatform.length > 0 && (
         <Card className="mt-4">
           <p className="mb-2 text-sm font-semibold text-gray-700">Ingresos por plataforma este mes</p>
           <ul className="divide-y divide-gray-100">
-            {[...incomeByPlatform.entries()]
-              .sort((a, b) => b[1] - a[1])
-              .map(([platformName, amount]) => (
-                <li key={platformName} className="flex items-center justify-between py-1.5 text-sm">
-                  <span className="text-gray-600">{platformName}</span>
-                  <span className="font-medium text-gray-800">{money(amount)}</span>
-                </li>
-              ))}
+            {incomeByPlatform.map(({ name, amount }) => (
+              <li key={name} className="flex items-center justify-between py-1.5 text-sm">
+                <span className="text-gray-600">{name}</span>
+                <span className="font-medium text-gray-800">{money(amount)}</span>
+              </li>
+            ))}
           </ul>
         </Card>
       )}

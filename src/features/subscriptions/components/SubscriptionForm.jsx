@@ -14,11 +14,13 @@ import {
   IconTag,
   IconHash,
   IconCalendar,
+  IconDollar,
   IconCheck,
   IconPlusCircle,
 } from '../../../components/icons'
 import { addDays, daysBetween } from '../../../utils/dateMath'
 import { getPinLength, validatePin } from '../../../utils/pinRules'
+import { resolvePrice } from '../utils/subscriptionPrice'
 
 const MIN_SUBSCRIPTION_DAYS = 30
 
@@ -29,6 +31,7 @@ const FIELD_LABELS = {
   profilePin: 'PIN',
   startDate: 'Fecha inicio',
   endDate: 'Fecha vencimiento',
+  price: 'Precio',
   isPaid: 'Pagó',
 }
 
@@ -44,6 +47,7 @@ const emptyForm = {
   profilePin: '',
   startDate: '',
   endDate: '',
+  price: '',
   isPaid: false,
 }
 
@@ -56,6 +60,8 @@ function toFormValues(subscription) {
     profilePin: subscription.pin ?? '',
     startDate: subscription.start_date,
     endDate: subscription.end_date,
+    // null = paga el precio de lista; en el formulario eso es el campo vacío.
+    price: subscription.price === null || subscription.price === undefined ? '' : String(subscription.price),
     isPaid: subscription.is_paid,
   }
 }
@@ -73,6 +79,7 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
   const selectedAccount = accounts.find((account) => String(account.id) === form.accountId)
   const selectedPlatformName = selectedAccount?.platforms?.name
   const pinLength = getPinLength(selectedPlatformName)
+  const listPrice = selectedAccount?.platforms?.sale_price
 
   function handleChange(field) {
     return (event) => {
@@ -114,6 +121,7 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
       pin: form.profilePin === '' ? null : form.profilePin,
       start_date: form.startDate,
       end_date: form.endDate,
+      price: form.price === '' ? null : Number(form.price),
       is_paid: form.isPaid,
       ...(endDateChanged ? { date_change_reason: dateChangeReason } : {}),
     }
@@ -129,6 +137,7 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
         profilePin: initialValues.pin ?? '',
         startDate: initialValues.start_date,
         endDate: initialValues.end_date,
+        price: resolvePrice(initialValues.price, initialValues.accounts?.platforms?.sale_price),
         isPaid: initialValues.is_paid ? 'Sí' : 'No',
       }
       const after = {
@@ -138,6 +147,7 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
         profilePin: form.profilePin,
         startDate: form.startDate,
         endDate: form.endDate,
+        price: resolvePrice(form.price, listPrice),
         isPaid: form.isPaid ? 'Sí' : 'No',
       }
       const changes = getChangedFields(before, after, FIELD_LABELS)
@@ -227,6 +237,23 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
           onChange={handleChange('endDate')}
           required
         />
+      </Field>
+
+      <Field label="Precio para este cliente (opcional)">
+        <IconInput
+          icon={IconDollar}
+          type="number"
+          step="0.01"
+          min="0"
+          value={form.price}
+          onChange={handleChange('price')}
+          placeholder={listPrice === undefined ? 'Precio de lista' : `Precio de lista: $${listPrice}`}
+        />
+        <p className="mt-1 text-xs text-gray-500">
+          {form.price === ''
+            ? 'Vacío: paga el precio de lista de la plataforma.'
+            : `Este cliente paga $${form.price} en vez del precio de lista.`}
+        </p>
       </Field>
 
       <label className="flex items-center gap-2 text-sm text-gray-700">

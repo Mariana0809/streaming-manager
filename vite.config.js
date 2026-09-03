@@ -8,4 +8,10 @@ export default defineConfig({
   server: {
     open: true,
   },
+  test: {
+    // Los tests son de lógica pura y de servicios con Supabase simulado,
+    // así que no hace falta un DOM.
+    environment: 'node',
+    include: ['src/**/*.test.js'],
+  },
 })

@@ -6,8 +6,9 @@ import { supabase } from '../../../lib/supabaseClient'
 import Field from '../../../components/Field'
 import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
+import PasswordInput from '../../../components/PasswordInput'
 import Spinner from '../../../components/Spinner'
-import { IconMail, IconLock } from '../../../components/icons'
+import { IconMail } from '../../../components/icons'
 import { getFriendlyError } from '../../../utils/errors'
 import mstreamLogo from '../../../assets/mstream-logo.svg'
 
@@ -95,9 +96,7 @@ function LoginPage() {
             </Field>
 
             <Field label="Contraseña">
-              <IconInput
-                icon={IconLock}
-                type="password"
+              <PasswordInput
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 required

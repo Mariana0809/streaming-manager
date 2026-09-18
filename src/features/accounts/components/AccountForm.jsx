@@ -4,11 +4,12 @@ import Field from '../../../components/Field'
 import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
 import IconSelect from '../../../components/IconSelect'
+import PasswordInput from '../../../components/PasswordInput'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import Spinner from '../../../components/Spinner'
 import { getChangedFields } from '../../../utils/diffValues'
 import { getFormValidationError } from '../../../utils/formValidation'
-import { IconPlatforms, IconMail, IconLock, IconLayers, IconDollar, IconCheck, IconPlusCircle } from '../../../components/icons'
+import { IconPlatforms, IconMail, IconLayers, IconDollar, IconCheck, IconPlusCircle } from '../../../components/icons'
 
 const FIELD_LABELS = {
   platformName: 'Plataforma',
@@ -143,8 +144,7 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
       </Field>
 
       <Field label="Contraseña" required>
-        <IconInput
-          icon={IconLock}
+        <PasswordInput
           value={form.password}
           onChange={handleChange('password')}
           required

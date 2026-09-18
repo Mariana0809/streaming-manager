@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAccount } from '../hooks/useAccount'
 import { updateAccount, deleteAccount } from '../services/accountsService'
+import { useSubscriptions } from '../../subscriptions/hooks/useSubscriptions'
 import AccountForm from '../components/AccountForm'
 import Card from '../../../components/Card'
 import Badge from '../../../components/Badge'
@@ -14,7 +15,8 @@ import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
 import { getFriendlyError } from '../../../utils/errors'
 import Spinner from '../../../components/Spinner'
-import { IconPencil, IconTrash } from '../../../components/icons'
+import { IconPencil, IconTrash, IconPower } from '../../../components/icons'
+import { daysUntil, formatDaysUntil, daysUntilVariant } from '../../../utils/dateMath'
 
 function AccountDetailPage() {
   const confirm = useConfirm()
@@ -22,9 +24,15 @@ function AccountDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { account, isLoading, error, refetch } = useAccount(id)
+  const { subscriptions } = useSubscriptions()
+  const accountSubscriptions = useMemo(
+    () => subscriptions.filter((sub) => String(sub.account_id) === id),
+    [subscriptions, id]
+  )
   const [isEditing, setIsEditing] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [isToggling, setIsToggling] = useState(false)
   const [actionError, setActionError] = useState(null)
 
   function closePanel() {
@@ -65,6 +73,29 @@ function AccountDetailPage() {
     }
   }
 
+  async function handleToggleActive() {
+    const activating = !account.is_active
+
+    const confirmed = await confirm({
+      title: activating ? 'Activar cuenta' : 'Desactivar cuenta',
+      message: activating
+        ? `¿Activar la cuenta ${account.email}?`
+        : `¿Desactivar la cuenta ${account.email}? Ya no va a estar disponible para nuevas suscripciones.`,
+      confirmLabel: activating ? 'Activar' : 'Desactivar',
+    })
+    if (!confirmed) return
+
+    setIsToggling(true)
+    try {
+      await updateAccount(id, { is_active: activating })
+      await refetch()
+    } catch (err) {
+      await alert({ title: 'No se pudo actualizar', message: getFriendlyError(err) })
+    } finally {
+      setIsToggling(false)
+    }
+  }
+
   if (isLoading) {
     return <PageLoader label="Cargando cuenta..." />
   }
@@ -75,6 +106,10 @@ function AccountDetailPage() {
 
   return (
     <div>
+      <Link to="/cuentas" className="mb-4 inline-block text-sm text-violet-600 hover:underline">
+        ← Volver a Cuentas
+      </Link>
+
       <Card className="max-w-xl">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -108,9 +143,41 @@ function AccountDetailPage() {
           </div>
         </dl>
 
+        <div className="mt-6 border-t border-gray-100 pt-4 dark:border-gray-800">
+          <h2 className="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Suscripciones asociadas</h2>
+          {accountSubscriptions.length === 0 ? (
+            <p className="text-sm text-gray-500 dark:text-gray-400">Ninguna suscripción usa esta cuenta todavía.</p>
+          ) : (
+            <ul className="space-y-2">
+              {accountSubscriptions.map((sub) => (
+                <li key={sub.id}>
+                  <Link
+                    to={`/suscripciones/${sub.id}`}
+                    className="flex items-center justify-between gap-3 rounded bg-gray-50 p-2 text-sm transition hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700"
+                  >
+                    <span className="font-medium text-gray-700 dark:text-gray-300">{sub.clients?.name}</span>
+                    <Badge variant={daysUntilVariant(daysUntil(sub.end_date))}>
+                      {formatDaysUntil(daysUntil(sub.end_date))}
+                    </Badge>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
         {!isEditing && <ErrorBanner error={actionError} className="mt-4" />}
 
         <div className="mt-6 flex gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
+          <Button
+            variant="ghost"
+            onClick={handleToggleActive}
+            disabled={isToggling}
+            className={`!px-2 ${account.is_active ? 'text-amber-600 hover:text-amber-700' : 'text-emerald-600 hover:text-emerald-700'}`}
+            aria-label={account.is_active ? 'Desactivar cuenta' : 'Activar cuenta'}
+          >
+            {isToggling ? <Spinner /> : <IconPower />}
+          </Button>
           <Button
             variant="ghost"
             onClick={() => setIsEditing(true)}

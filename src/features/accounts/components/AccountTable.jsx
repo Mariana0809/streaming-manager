@@ -3,9 +3,9 @@ import Badge from '../../../components/Badge'
 import Button from '../../../components/Button'
 import PlatformIcon from '../../../components/PlatformIcon'
 import Spinner from '../../../components/Spinner'
-import { IconPencil, IconTrash } from '../../../components/icons'
+import { IconPencil, IconTrash, IconPower } from '../../../components/icons'
 
-function AccountTable({ accounts, onEdit, onDelete, deletingId }) {
+function AccountTable({ accounts, onEdit, onDelete, onToggleActive, deletingId, togglingId }) {
   const navigate = useNavigate()
 
   return (
@@ -47,6 +47,15 @@ function AccountTable({ accounts, onEdit, onDelete, deletingId }) {
               <td className="px-4 py-3 font-medium text-gray-800 dark:text-gray-100">${account.cost_price}</td>
               <td className="px-4 py-3" onClick={(event) => event.stopPropagation()}>
                 <div className="flex justify-end gap-1">
+                  <Button
+                    variant="ghost"
+                    onClick={() => onToggleActive(account)}
+                    disabled={togglingId === account.id}
+                    className={`!px-2 ${account.is_active ? 'text-amber-600 hover:text-amber-700' : 'text-emerald-600 hover:text-emerald-700'}`}
+                    aria-label={account.is_active ? `Desactivar cuenta ${account.email}` : `Activar cuenta ${account.email}`}
+                  >
+                    {togglingId === account.id ? <Spinner /> : <IconPower />}
+                  </Button>
                   <Button
                     variant="ghost"
                     onClick={() => onEdit(account)}

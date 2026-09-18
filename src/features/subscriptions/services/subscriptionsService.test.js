@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { ok, findCall as find, countCalls as count } from '../../../test/supabaseMock'
+import { ok, fails, findCall as find, countCalls as count } from '../../../test/supabaseMock'
 
 const state = vi.hoisted(() => ({ responses: {}, calls: [] }))
 
@@ -11,6 +11,7 @@ vi.mock('../../../lib/supabaseClient', async () => {
 const {
   createSubscription,
   updateSubscription,
+  deleteSubscription,
   renewSubscription,
   getPaymentsThisMonth,
   getSubscriptions,
@@ -522,5 +523,35 @@ describe('precio por plataforma', () => {
     await createSubscription({ ...nuevaSuscripcion, is_paid: true })
 
     expect(findCall('subscription_payments', 'insert').payload.amount).toBe(0)
+  })
+})
+
+describe('la cuenta se desactiva sola al quedar sin suscripciones', () => {
+  it('desactiva la cuenta si la suscripción eliminada era la última que la usaba', async () => {
+    state.responses.subscriptions = [ok({ account_id: 7 }), ok(null), ok(null, { count: 0 })]
+    state.responses.accounts = [ok(null)]
+
+    await deleteSubscription(42)
+
+    const update = findCall('accounts', 'update')
+    expect(update.payload).toEqual({ is_active: false })
+    expect(update.filters).toContainEqual(['eq', 'id', 7])
+  })
+
+  it('no toca la cuenta si todavía le quedan otras suscripciones', async () => {
+    state.responses.subscriptions = [ok({ account_id: 7 }), ok(null), ok(null, { count: 2 })]
+
+    await deleteSubscription(42)
+
+    expect(countCalls('accounts', 'update')).toBe(0)
+  })
+
+  it('traduce el error si la suscripción tiene historial de fecha asociado', async () => {
+    state.responses.subscriptions = [ok({ account_id: 7 }), fails({ code: '23503' })]
+
+    await expect(deleteSubscription(42)).rejects.toThrow(
+      'No es posible eliminar esta suscripción porque tiene historial de cambios de fecha asociado.'
+    )
+    expect(countCalls('accounts', 'update')).toBe(0)
   })
 })

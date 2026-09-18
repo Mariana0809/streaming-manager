@@ -5,6 +5,7 @@ import Field from '../../../components/Field'
 import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
 import IconSelect from '../../../components/IconSelect'
+import Checkbox from '../../../components/Checkbox'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import Spinner from '../../../components/Spinner'
 import { getChangedFields } from '../../../utils/diffValues'
@@ -15,7 +16,6 @@ import {
   IconHash,
   IconCalendar,
   IconDollar,
-  IconCheck,
   IconPlusCircle,
 } from '../../../components/icons'
 import { addDays, daysBetween } from '../../../utils/dateMath'
@@ -265,16 +265,7 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
         </p>
       </Field>
 
-      <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-        <input
-          type="checkbox"
-          checked={form.isPaid}
-          onChange={handleChange('isPaid')}
-          className="h-4 w-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500/30 dark:border-gray-600 dark:bg-gray-800"
-        />
-        <IconCheck className="h-4 w-4 text-gray-400 dark:text-gray-500" />
-        Ya pagó
-      </label>
+      <Checkbox label="Ya pagó" checked={form.isPaid} onChange={handleChange('isPaid')} />
 
       {endDateChanged && (
         <Field label="Motivo del cambio de fecha" required>

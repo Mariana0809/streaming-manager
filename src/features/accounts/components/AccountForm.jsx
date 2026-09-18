@@ -5,11 +5,12 @@ import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
 import IconSelect from '../../../components/IconSelect'
 import PasswordInput from '../../../components/PasswordInput'
+import Checkbox from '../../../components/Checkbox'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import Spinner from '../../../components/Spinner'
 import { getChangedFields } from '../../../utils/diffValues'
 import { getFormValidationError } from '../../../utils/formValidation'
-import { IconPlatforms, IconMail, IconLayers, IconDollar, IconCheck, IconPlusCircle } from '../../../components/icons'
+import { IconPlatforms, IconMail, IconLayers, IconDollar, IconPlusCircle } from '../../../components/icons'
 
 const FIELD_LABELS = {
   platformName: 'Plataforma',
@@ -174,16 +175,7 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
         />
       </Field>
 
-      <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-        <input
-          type="checkbox"
-          checked={form.isActive}
-          onChange={handleChange('isActive')}
-          className="h-4 w-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500/30 dark:border-gray-600 dark:bg-gray-800"
-        />
-        <IconCheck className="h-4 w-4 text-gray-400 dark:text-gray-500" />
-        Cuenta activa
-      </label>
+      <Checkbox label="Cuenta activa" checked={form.isActive} onChange={handleChange('isActive')} />
 
       <div className="mt-2 flex gap-3">
         <Button type="button" variant="ghost" onClick={onCancel} className="flex-1 border border-gray-200 dark:border-gray-700">

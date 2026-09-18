@@ -240,7 +240,31 @@ export async function renewSubscription(id) {
   return updated
 }
 
+// Si esta era la última suscripción de la cuenta, nadie la está usando —
+// se desactiva sola, y queda disponible para reactivarla a mano cuando haga falta.
+async function deactivateAccountIfUnused(accountId) {
+  const { count, error: countError } = await supabase
+    .from('subscriptions')
+    .select('id', { count: 'exact', head: true })
+    .eq('account_id', accountId)
+
+  if (countError) throw countError
+  if (count > 0) return
+
+  const { error: updateError } = await supabase.from('accounts').update({ is_active: false }).eq('id', accountId)
+
+  if (updateError) throw updateError
+}
+
 export async function deleteSubscription(id) {
+  const { data: subscription, error: fetchError } = await supabase
+    .from('subscriptions')
+    .select('account_id')
+    .eq('id', id)
+    .single()
+
+  if (fetchError) throw fetchError
+
   const { error } = await supabase.from('subscriptions').delete().eq('id', id)
 
   if (error) {
@@ -252,4 +276,6 @@ export async function deleteSubscription(id) {
     }
     throw error
   }
+
+  await deactivateAccountIfUnused(subscription.account_id)
 }

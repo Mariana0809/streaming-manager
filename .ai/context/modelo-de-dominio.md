@@ -74,6 +74,7 @@ respuesta inmediata, pero el servicio es la única barrera confiable.
 | **Motivo obligatorio** | Si cambia `end_date`, hay que indicar por qué. Queda en `subscription_date_changes`. | `updateSubscription` |
 | **Renovación rápida** | Suma 30 días **al vencimiento anterior**, no a hoy. Marca como pagada y registra el pago con el precio que corresponda. | `renewSubscription` |
 | **Pago al crear** | Si se crea ya marcada como pagada, ese primer pago también se registra. | `createSubscription` |
+| **Cuenta sin uso se desactiva sola** | Al eliminar una suscripción, si esa era la única que usaba la cuenta, la cuenta pasa a `is_active: false`. No revisa suscripciones inactivas ni vencidas, solo cuenta si quedan filas. Se reactiva a mano. | `deactivateAccountIfUnused` |
 
 ### Por qué la renovación suma sobre el vencimiento anterior
 

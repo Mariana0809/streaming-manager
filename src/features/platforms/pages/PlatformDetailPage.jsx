@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { usePlatform } from '../hooks/usePlatform'
 import { updatePlatform, deletePlatform } from '../services/platformsService'
 import PlatformForm from '../components/PlatformForm'
@@ -74,6 +74,10 @@ function PlatformDetailPage() {
 
   return (
     <div>
+      <Link to="/plataformas" className="mb-4 inline-block text-sm text-violet-600 hover:underline">
+        ← Volver a Plataformas
+      </Link>
+
       <Card className="max-w-md">
         <div className="flex items-center gap-3">
           <PlatformIcon name={platform.name} iconUrl={platform.icon_url} />

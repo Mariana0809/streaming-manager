@@ -32,6 +32,7 @@ function AccountsPage() {
   const [isPanelOpen, setIsPanelOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
+  const [togglingId, setTogglingId] = useState(null)
   const [actionError, setActionError] = useState(null)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
@@ -98,6 +99,29 @@ function AccountsPage() {
       await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
     } finally {
       setDeletingId(null)
+    }
+  }
+
+  async function handleToggleActive(account) {
+    const activating = !account.is_active
+
+    const confirmed = await confirm({
+      title: activating ? 'Activar cuenta' : 'Desactivar cuenta',
+      message: activating
+        ? `¿Activar la cuenta ${account.email}?`
+        : `¿Desactivar la cuenta ${account.email}? Ya no va a estar disponible para nuevas suscripciones.`,
+      confirmLabel: activating ? 'Activar' : 'Desactivar',
+    })
+    if (!confirmed) return
+
+    setTogglingId(account.id)
+    try {
+      await updateAccount(account.id, { is_active: activating })
+      await refetch()
+    } catch (err) {
+      await alert({ title: 'No se pudo actualizar', message: getFriendlyError(err) })
+    } finally {
+      setTogglingId(null)
     }
   }
 
@@ -202,7 +226,9 @@ function AccountsPage() {
                   account={account}
                   onEdit={openEditPanel}
                   onDelete={handleDelete}
+                  onToggleActive={handleToggleActive}
                   isDeleting={deletingId === account.id}
+                  isToggling={togglingId === account.id}
                 />
               ))}
             </div>
@@ -211,7 +237,9 @@ function AccountsPage() {
               accounts={filteredAccounts}
               onEdit={openEditPanel}
               onDelete={handleDelete}
+              onToggleActive={handleToggleActive}
               deletingId={deletingId}
+              togglingId={togglingId}
             />
           )}
         </>

@@ -4,9 +4,9 @@ import Badge from '../../../components/Badge'
 import Button from '../../../components/Button'
 import PlatformIcon from '../../../components/PlatformIcon'
 import Spinner from '../../../components/Spinner'
-import { IconPencil, IconTrash } from '../../../components/icons'
+import { IconPencil, IconTrash, IconPower } from '../../../components/icons'
 
-function AccountCard({ account, onEdit, onDelete, isDeleting }) {
+function AccountCard({ account, onEdit, onDelete, onToggleActive, isDeleting, isToggling }) {
   return (
     <Card className="flex flex-col gap-3 p-5">
       <div className="flex items-center gap-4">
@@ -38,6 +38,15 @@ function AccountCard({ account, onEdit, onDelete, isDeleting }) {
       </div>
 
       <div className="flex justify-end gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
+        <Button
+          variant="ghost"
+          onClick={() => onToggleActive(account)}
+          disabled={isToggling}
+          className={`!px-2 ${account.is_active ? 'text-amber-600 hover:text-amber-700' : 'text-emerald-600 hover:text-emerald-700'}`}
+          aria-label={account.is_active ? `Desactivar cuenta ${account.email}` : `Activar cuenta ${account.email}`}
+        >
+          {isToggling ? <Spinner /> : <IconPower />}
+        </Button>
         <Button
           variant="ghost"
           onClick={() => onEdit(account)}

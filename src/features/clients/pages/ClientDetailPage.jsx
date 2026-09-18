@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useClient } from '../hooks/useClient'
 import { updateClient, deleteClient } from '../services/clientsService'
 import ClientForm from '../components/ClientForm'
@@ -77,6 +77,10 @@ function ClientDetailPage() {
 
   return (
     <div>
+      <Link to="/clientes" className="mb-4 inline-block text-sm text-violet-600 hover:underline">
+        ← Volver a Clientes
+      </Link>
+
       <Card className="max-w-md">
         <div className="flex items-center gap-3">
           <span

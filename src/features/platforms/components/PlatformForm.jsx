@@ -3,15 +3,17 @@ import Field from '../../../components/Field'
 import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
 import FileInput from '../../../components/FileInput'
-import { useConfirm } from '../../../components/ConfirmProvider'
+import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import Spinner from '../../../components/Spinner'
 import { getChangedFields } from '../../../utils/diffValues'
+import { getFormValidationError } from '../../../utils/formValidation'
 import { IconTag, IconDollar, IconPlusCircle } from '../../../components/icons'
 
 const FIELD_LABELS = { name: 'Nombre', salePrice: 'Precio venta' }
 
 function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLabel = 'Guardar plataforma' }) {
   const confirm = useConfirm()
+  const alert = useAlert()
   const [name, setName] = useState(initialValues?.name ?? '')
   const [salePrice, setSalePrice] = useState(initialValues ? String(initialValues.sale_price) : '')
   const [iconFile, setIconFile] = useState(null)
@@ -26,6 +28,12 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
 
   async function handleSubmit(event) {
     event.preventDefault()
+
+    const validationError = getFormValidationError(event.target)
+    if (validationError) {
+      await alert(validationError)
+      return
+    }
 
     if (initialValues) {
       const before = { name: initialValues.name, salePrice: initialValues.sale_price }
@@ -50,8 +58,10 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <Field label="Nombre">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      <p className="text-xs text-gray-500 dark:text-gray-400">Los campos marcados con * son obligatorios.</p>
+
+      <Field label="Nombre" required>
         <IconInput
           icon={IconTag}
           value={name}
@@ -61,7 +71,7 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
         />
       </Field>
 
-      <Field label="Precio de venta">
+      <Field label="Precio de venta" required>
         <IconInput
           icon={IconDollar}
           type="number"
@@ -82,7 +92,7 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
       </Field>
 
       <div className="mt-2 flex gap-3">
-        <Button type="button" variant="ghost" onClick={onCancel} className="flex-1 border border-gray-200">
+        <Button type="button" variant="ghost" onClick={onCancel} className="flex-1 border border-gray-200 dark:border-gray-700">
           Cancelar
         </Button>
         <Button type="submit" disabled={isSubmitting} className="flex-1">

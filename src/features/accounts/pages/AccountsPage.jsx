@@ -1,11 +1,9 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useAccounts } from '../hooks/useAccounts'
 import { createAccount, updateAccount, deleteAccount } from '../services/accountsService'
 import AccountForm from '../components/AccountForm'
-import Card from '../../../components/Card'
-import Badge from '../../../components/Badge'
-import PlatformIcon from '../../../components/PlatformIcon'
+import AccountCard from '../components/AccountCard'
+import AccountTable from '../components/AccountTable'
 import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
 import FilterChips from '../../../components/FilterChips'
@@ -16,8 +14,15 @@ import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
 import { getFriendlyError } from '../../../utils/errors'
-import Spinner from '../../../components/Spinner'
-import { IconAccounts, IconPencil, IconTrash, IconPlusCircle, IconSearch } from '../../../components/icons'
+import { IconAccounts, IconPlusCircle, IconSearch, IconDashboard, IconTable } from '../../../components/icons'
+
+function getStoredView() {
+  try {
+    return localStorage.getItem('accounts-view') === 'table' ? 'table' : 'cards'
+  } catch {
+    return 'cards'
+  }
+}
 
 function AccountsPage() {
   const confirm = useConfirm()
@@ -30,6 +35,16 @@ function AccountsPage() {
   const [actionError, setActionError] = useState(null)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [view, setViewState] = useState(getStoredView)
+
+  function setView(next) {
+    setViewState(next)
+    try {
+      localStorage.setItem('accounts-view', next)
+    } catch {
+      // localStorage puede fallar en modo privado del navegador; no es crítico
+    }
+  }
 
   function openCreatePanel() {
     setEditingAccount(null)
@@ -127,6 +142,35 @@ function AccountsPage() {
             placeholder="Buscar cuentas..."
           />
         </div>
+
+        <div className="inline-flex items-center gap-1 self-start rounded-lg border border-gray-200 bg-white p-1 dark:border-gray-700 dark:bg-gray-900">
+          <button
+            type="button"
+            onClick={() => setView('cards')}
+            aria-label="Ver en tarjetas"
+            aria-pressed={view === 'cards'}
+            className={`rounded-md p-1.5 transition ${
+              view === 'cards'
+                ? 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400'
+                : 'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'
+            }`}
+          >
+            <IconDashboard className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setView('table')}
+            aria-label="Ver en tabla"
+            aria-pressed={view === 'table'}
+            className={`rounded-md p-1.5 transition ${
+              view === 'table'
+                ? 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400'
+                : 'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'
+            }`}
+          >
+            <IconTable className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       <div className="mb-4">
@@ -142,70 +186,34 @@ function AccountsPage() {
       </div>
 
       {filteredAccounts.length === 0 ? (
-        <p className="text-gray-500">
+        <p className="text-gray-500 dark:text-gray-400">
           {accounts.length === 0 ? 'Todavía no hay cuentas cargadas.' : 'Ninguna cuenta coincide con la búsqueda.'}
         </p>
       ) : (
         <>
-          <p className="mb-3 text-sm text-gray-500">
+          <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
             Mostrando {filteredAccounts.length} de {accounts.length} cuentas
           </p>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredAccounts.map((account) => (
-              <Card key={account.id} className="flex flex-col gap-3 p-5">
-                <div className="flex items-center gap-4">
-                  <Link to={`/cuentas/${account.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                    <PlatformIcon
-                      name={account.platforms?.name ?? '?'}
-                      iconUrl={account.platforms?.icon_url}
-                    />
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-gray-900 hover:text-violet-600">
-                        {account.platforms?.name}
-                      </p>
-                      <p className="truncate text-sm text-gray-500">{account.email}</p>
-                      <Badge variant={account.is_active ? 'success' : 'neutral'} className="mt-1">
-                        {account.is_active ? 'Activa' : 'Inactiva'}
-                      </Badge>
-                    </div>
-                  </Link>
-
-                  <div className="h-12 w-px shrink-0 bg-gray-200" aria-hidden="true" />
-
-                  <div className="flex shrink-0 gap-5">
-                    <div>
-                      <p className="text-xs text-gray-500">Venta</p>
-                      <p className="text-lg font-bold text-gray-900">${account.platforms?.sale_price}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500">Costo</p>
-                      <p className="text-lg font-bold text-gray-900">${account.cost_price}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-end gap-2 border-t border-gray-100 pt-3">
-                  <Button
-                    variant="ghost"
-                    onClick={() => openEditPanel(account)}
-                    className="!px-2"
-                    aria-label={`Editar cuenta ${account.email}`}
-                  >
-                    <IconPencil />
-                  </Button>
-                  <Button
-                    variant="outline-danger"
-                    onClick={() => handleDelete(account)}
-                    disabled={deletingId === account.id}
-                    className="!px-2"
-                    aria-label={`Eliminar cuenta ${account.email}`}
-                  >
-                    {deletingId === account.id ? <Spinner /> : <IconTrash />}
-                  </Button>
-                </div>
-              </Card>
-            ))}
-          </div>
+          {view === 'cards' ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredAccounts.map((account) => (
+                <AccountCard
+                  key={account.id}
+                  account={account}
+                  onEdit={openEditPanel}
+                  onDelete={handleDelete}
+                  isDeleting={deletingId === account.id}
+                />
+              ))}
+            </div>
+          ) : (
+            <AccountTable
+              accounts={filteredAccounts}
+              onEdit={openEditPanel}
+              onDelete={handleDelete}
+              deletingId={deletingId}
+            />
+          )}
         </>
       )}
 

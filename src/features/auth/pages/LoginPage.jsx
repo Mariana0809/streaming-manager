@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthProvider'
+import { useTheme } from '../../../components/ThemeProvider'
 import { supabase } from '../../../lib/supabaseClient'
 import Field from '../../../components/Field'
 import Button from '../../../components/Button'
@@ -11,12 +12,21 @@ import { getFriendlyError } from '../../../utils/errors'
 import mstreamLogo from '../../../assets/mstream-logo.svg'
 
 // Franja de color en diagonal detrás de la tarjeta, con los mismos tonos
-// del logo (en vez del rosa liso del diseño de referencia).
+// del logo (en vez del rosa liso del diseño de referencia). El color de base
+// no puede ir por Tailwind (es un `style` inline), así que hay una versión
+// para cada tema y se elige según `theme`.
 const diagonalPatternLight = {
   clipPath: 'polygon(0 0, 58% 0, 42% 100%, 0 100%)',
   backgroundColor: '#F3F4F6',
   backgroundImage:
     'repeating-linear-gradient(45deg, rgba(17,24,39,0.05) 0, rgba(17,24,39,0.05) 1px, transparent 1px, transparent 14px)',
+}
+
+const diagonalPatternDark = {
+  clipPath: 'polygon(0 0, 58% 0, 42% 100%, 0 100%)',
+  backgroundColor: '#0B0F19',
+  backgroundImage:
+    'repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 14px)',
 }
 
 const diagonalPatternColor = {
@@ -28,6 +38,7 @@ const diagonalPatternColor = {
 
 function LoginPage() {
   const { user } = useAuth()
+  const { theme } = useTheme()
   const navigate = useNavigate()
   const location = useLocation()
   const [email, setEmail] = useState('')
@@ -58,18 +69,18 @@ function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gray-100 px-4">
-      <div className="absolute inset-0" style={diagonalPatternLight} aria-hidden="true" />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gray-100 px-4 dark:bg-gray-950">
+      <div className="absolute inset-0" style={theme === 'dark' ? diagonalPatternDark : diagonalPatternLight} aria-hidden="true" />
       <div className="absolute inset-0" style={diagonalPatternColor} aria-hidden="true" />
 
       <div className="relative w-full max-w-md">
-        <div className="relative rounded-2xl bg-white p-8 shadow-xl">
+        <div className="relative rounded-2xl bg-white p-8 shadow-xl dark:bg-gray-900">
           <div className="flex justify-center">
             <img src={mstreamLogo} alt="MStream" className="mx-auto h-16 w-auto" />
           </div>
 
-          <h1 className="mt-6 text-center text-xl font-bold text-gray-900">¡Bienvenido!</h1>
-          <p className="mt-1 text-center text-sm text-gray-500">Inicie sesión para continuar.</p>
+          <h1 className="mt-6 text-center text-xl font-bold text-gray-900 dark:text-gray-50">¡Bienvenido!</h1>
+          <p className="mt-1 text-center text-sm text-gray-500 dark:text-gray-400">Inicie sesión para continuar.</p>
 
           <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
             <Field label="Email">
@@ -94,7 +105,7 @@ function LoginPage() {
               />
             </Field>
 
-            {error && <p className="text-sm text-red-500">{error}</p>}
+            {error && <p className="text-sm text-red-500 dark:text-red-400">{error}</p>}
 
             <Button type="submit" disabled={isSubmitting} className="mt-2">
               {isSubmitting && <Spinner />}

@@ -19,6 +19,24 @@ export function IconUpload({ className = 'h-4 w-4' }) {
   )
 }
 
+export function IconPrinter({ className = 'h-4 w-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`shrink-0 ${className}`}
+    >
+      <polyline points="6,9 6,2 18,2 18,9" />
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+      <rect x="6" y="14" width="12" height="8" />
+    </svg>
+  )
+}
+
 export function IconDashboard({ className = 'h-5 w-5' }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`shrink-0 ${className}`}>
@@ -287,11 +305,48 @@ export function IconPencil({ className = 'h-4 w-4' }) {
   )
 }
 
+// Rejilla con divisores: para el interruptor de vista en tabla, distinto del
+// 2x2 de IconDashboard (esas son tarjetas separadas, esto es una sola grilla).
+export function IconTable({ className = 'h-4 w-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`shrink-0 ${className}`}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <line x1="3" y1="9" x2="21" y2="9" />
+      <line x1="9" y1="9" x2="9" y2="20" />
+      <line x1="15" y1="9" x2="15" y2="20" />
+    </svg>
+  )
+}
+
 export function IconRefresh({ className = 'h-4 w-4' }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>
       <path d="M20 12a8 8 0 1 1-2.34-5.66" />
       <polyline points="20,3 20,8 15,8" />
+    </svg>
+  )
+}
+
+export function IconSun({ className = 'h-4 w-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`shrink-0 ${className}`}>
+      <circle cx="12" cy="12" r="4" />
+      <line x1="12" y1="2" x2="12" y2="4.5" />
+      <line x1="12" y1="19.5" x2="12" y2="22" />
+      <line x1="2" y1="12" x2="4.5" y2="12" />
+      <line x1="19.5" y1="12" x2="22" y2="12" />
+      <line x1="4.9" y1="4.9" x2="6.6" y2="6.6" />
+      <line x1="17.4" y1="17.4" x2="19.1" y2="19.1" />
+      <line x1="4.9" y1="19.1" x2="6.6" y2="17.4" />
+      <line x1="17.4" y1="6.6" x2="19.1" y2="4.9" />
+    </svg>
+  )
+}
+
+export function IconMoon({ className = 'h-4 w-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>
+      <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" />
     </svg>
   )
 }

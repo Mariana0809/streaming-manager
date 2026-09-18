@@ -17,18 +17,18 @@ function SidePanel({ isOpen, onClose, title, description, children }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`fixed inset-y-0 right-0 z-[70] flex w-full max-w-md flex-col overflow-hidden rounded-l-2xl border-l border-gray-200 bg-white shadow-xl transition-transform duration-200 ${
+        className={`fixed inset-y-0 right-0 z-[70] flex w-full max-w-md flex-col overflow-hidden rounded-l-2xl border-l border-gray-200 bg-white shadow-xl transition-transform duration-200 dark:border-gray-800 dark:bg-gray-900 ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-gray-100 p-5">
+        <div className="flex items-start justify-between gap-3 border-b border-gray-100 p-5 dark:border-gray-800">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">{title}</h2>
-            {description && <p className="mt-1 text-sm text-gray-500">{description}</p>}
+            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-50">{title}</h2>
+            {description && <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{description}</p>}
           </div>
           <button
             onClick={onClose}
-            className="shrink-0 rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            className="shrink-0 rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-300"
             aria-label="Cerrar"
           >
             <IconClose />

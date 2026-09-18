@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import Card from '../../../components/Card'
 import Button from '../../../components/Button'
 import Spinner from '../../../components/Spinner'
-import { IconPhone, IconMail, IconPencil, IconTrash } from '../../../components/icons'
+import { IconPhone, IconPencil, IconTrash } from '../../../components/icons'
 import { colorFromString } from '../../../utils/colorFromString'
 import { getInitials } from '../../../utils/getInitials'
 
@@ -17,27 +17,24 @@ function ClientCard({ client, onEdit, onDelete, isDeleting }) {
         >
           {getInitials(client.name)}
         </span>
-        <Link to={`/clientes/${client.id}`} className="truncate font-semibold text-gray-900 hover:text-violet-600">
+        <Link
+          to={`/clientes/${client.id}`}
+          className="truncate font-semibold text-gray-900 hover:text-violet-600 dark:text-gray-100 dark:hover:text-violet-400"
+        >
           {client.name}
         </Link>
       </div>
 
-      <div className="space-y-2 border-t border-gray-100 pt-3 text-sm text-gray-600">
+      <div className="border-t border-gray-100 pt-3 text-sm text-gray-600 dark:border-gray-800 dark:text-gray-300">
         <div className="flex items-center gap-2">
           <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${bg} ${text}`}>
             <IconPhone className="h-3.5 w-3.5" />
           </span>
           {client.phone ?? 'sin teléfono'}
         </div>
-        <div className="flex items-center gap-2">
-          <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${bg} ${text}`}>
-            <IconMail className="h-3.5 w-3.5" />
-          </span>
-          <span className="truncate">{client.email ?? 'sin email'}</span>
-        </div>
       </div>
 
-      <div className="flex justify-end gap-2 border-t border-gray-100 pt-3">
+      <div className="flex justify-end gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
         <Button variant="ghost" onClick={() => onEdit(client)} className="!px-2" aria-label={`Editar ${client.name}`}>
           <IconPencil />
         </Button>

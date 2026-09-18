@@ -2,22 +2,30 @@ import { useState } from 'react'
 import Field from '../../../components/Field'
 import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
-import { useConfirm } from '../../../components/ConfirmProvider'
+import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import Spinner from '../../../components/Spinner'
 import { getChangedFields } from '../../../utils/diffValues'
-import { IconUser, IconPhone, IconMail, IconPlusCircle } from '../../../components/icons'
+import { getFormValidationError } from '../../../utils/formValidation'
+import { IconUser, IconPhone, IconPlusCircle } from '../../../components/icons'
 
-const FIELD_LABELS = { name: 'Nombre', phone: 'Teléfono', email: 'Email' }
+const FIELD_LABELS = { name: 'Nombre', phone: 'Teléfono' }
 
 function ClientForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLabel = 'Guardar cliente' }) {
   const confirm = useConfirm()
+  const alert = useAlert()
   const [name, setName] = useState(initialValues?.name ?? '')
   const [phone, setPhone] = useState(initialValues?.phone ?? '')
-  const [email, setEmail] = useState(initialValues?.email ?? '')
 
   async function handleSubmit(event) {
     event.preventDefault()
-    const payload = { name, phone, email }
+
+    const validationError = getFormValidationError(event.target)
+    if (validationError) {
+      await alert(validationError)
+      return
+    }
+
+    const payload = { name, phone }
 
     // Si estamos editando, mostramos qué cambió y pedimos confirmación
     // explícita antes de guardar. Si no cambió nada, no molestamos.
@@ -37,8 +45,10 @@ function ClientForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLab
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <Field label="Nombre">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      <p className="text-xs text-gray-500 dark:text-gray-400">Los campos marcados con * son obligatorios.</p>
+
+      <Field label="Nombre" required>
         <IconInput
           icon={IconUser}
           value={name}
@@ -55,18 +65,9 @@ function ClientForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLab
           placeholder="Ingresar teléfono"
         />
       </Field>
-      <Field label="Email">
-        <IconInput
-          icon={IconMail}
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          placeholder="Ingresar email"
-        />
-      </Field>
 
       <div className="mt-2 flex gap-3">
-        <Button type="button" variant="ghost" onClick={onCancel} className="flex-1 border border-gray-200">
+        <Button type="button" variant="ghost" onClick={onCancel} className="flex-1 border border-gray-200 dark:border-gray-700">
           Cancelar
         </Button>
         <Button type="submit" disabled={isSubmitting} className="flex-1">

@@ -20,10 +20,10 @@ import {
 import { daysUntil, formatDaysUntil, daysUntilVariant } from '../../../utils/dateMath'
 
 const STAT_COLORS = {
-  violet: 'bg-violet-50 text-violet-600',
-  emerald: 'bg-emerald-50 text-emerald-600',
-  amber: 'bg-amber-50 text-amber-600',
-  red: 'bg-red-50 text-red-600',
+  violet: 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400',
+  emerald: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400',
+  amber: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400',
+  red: 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400',
 }
 
 function StatCard({ icon: Icon, label, value, hint, color = 'violet' }) {
@@ -33,9 +33,9 @@ function StatCard({ icon: Icon, label, value, hint, color = 'violet' }) {
         <Icon className="h-5 w-5" />
       </span>
       <div className="min-w-0">
-        <p className="text-sm text-gray-500">{label}</p>
-        <p className="mt-0.5 text-2xl font-bold text-gray-900">{value}</p>
-        {hint && <p className="mt-0.5 text-xs text-gray-400">{hint}</p>}
+        <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
+        <p className="mt-0.5 text-2xl font-bold text-gray-900 dark:text-gray-50">{value}</p>
+        {hint && <p className="mt-0.5 text-xs text-gray-400 dark:text-gray-500">{hint}</p>}
       </div>
     </Card>
   )
@@ -81,7 +81,7 @@ function DashboardPage() {
       <PageHeader icon={IconDashboard} title="Dashboard" subtitle="Resumen general del negocio." />
 
       {overdue.length > 0 && (
-        <div className="mb-6 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+        <div className="mb-6 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700 dark:border-red-900 dark:bg-red-500/10 dark:text-red-300">
           <IconAlertTriangle className="h-5 w-5 shrink-0" />
           <p className="text-sm font-medium">
             Hay {overdue.length} {overdue.length === 1 ? 'suscripción vencida' : 'suscripciones vencidas'} sin
@@ -112,14 +112,14 @@ function DashboardPage() {
 
       <div className="mt-8">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-gray-800">Próximos vencimientos</h2>
+          <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100">Próximos vencimientos</h2>
           <Link to="/suscripciones" className="text-sm text-violet-600 hover:underline">
             Ver todas
           </Link>
         </div>
 
         {upcoming.length === 0 ? (
-          <Card className="text-gray-500">No hay suscripciones activas.</Card>
+          <Card className="text-gray-500 dark:text-gray-400">No hay suscripciones activas.</Card>
         ) : (
           <div className="space-y-2">
             {upcoming.map((sub) => {
@@ -132,8 +132,8 @@ function DashboardPage() {
                       iconUrl={sub.accounts?.platforms?.icon_url}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-gray-800">{sub.clients?.name}</p>
-                      <p className="truncate text-sm text-gray-500">
+                      <p className="truncate font-medium text-gray-800 dark:text-gray-100">{sub.clients?.name}</p>
+                      <p className="truncate text-sm text-gray-500 dark:text-gray-400">
                         {sub.accounts?.platforms?.name} · {sub.accounts?.email}
                       </p>
                     </div>

@@ -12,7 +12,7 @@ import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
 import { getFriendlyError } from '../../../utils/errors'
 import Spinner from '../../../components/Spinner'
-import { IconPhone, IconMail, IconPencil, IconTrash } from '../../../components/icons'
+import { IconPhone, IconPencil, IconTrash } from '../../../components/icons'
 import { colorFromString } from '../../../utils/colorFromString'
 import { getInitials } from '../../../utils/getInitials'
 
@@ -84,25 +84,19 @@ function ClientDetailPage() {
           >
             {getInitials(client.name)}
           </span>
-          <h1 className="text-xl font-bold text-gray-900">{client.name}</h1>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50">{client.name}</h1>
         </div>
 
-        <div className="mt-4 space-y-2 border-t border-gray-100 pt-4 text-sm text-gray-600">
+        <div className="mt-4 border-t border-gray-100 pt-4 text-sm text-gray-600 dark:border-gray-800 dark:text-gray-300">
           <div className="flex items-center gap-2">
             <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${bg} ${text}`}>
               <IconPhone className="h-3.5 w-3.5" />
             </span>
             {client.phone ?? 'sin datos'}
           </div>
-          <div className="flex items-center gap-2">
-            <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${bg} ${text}`}>
-              <IconMail className="h-3.5 w-3.5" />
-            </span>
-            {client.email ?? 'sin datos'}
-          </div>
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-gray-100 pt-4">
+        <div className="mt-6 flex gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
           <Button
             variant="ghost"
             onClick={() => setIsEditing(true)}

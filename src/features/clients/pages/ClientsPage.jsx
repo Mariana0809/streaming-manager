@@ -3,6 +3,7 @@ import { useClients } from '../hooks/useClients'
 import { createClient, updateClient, deleteClient } from '../services/clientsService'
 import ClientForm from '../components/ClientForm'
 import ClientCard from '../components/ClientCard'
+import ClientTable from '../components/ClientTable'
 import PageHeader from '../../../components/PageHeader'
 import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
@@ -12,7 +13,15 @@ import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
 import { getFriendlyError } from '../../../utils/errors'
-import { IconUsers, IconPlusCircle, IconSearch } from '../../../components/icons'
+import { IconUsers, IconPlusCircle, IconSearch, IconDashboard, IconTable } from '../../../components/icons'
+
+function getStoredView() {
+  try {
+    return localStorage.getItem('clients-view') === 'table' ? 'table' : 'cards'
+  } catch {
+    return 'cards'
+  }
+}
 
 function ClientsPage() {
   const confirm = useConfirm()
@@ -24,6 +33,16 @@ function ClientsPage() {
   const [submitError, setSubmitError] = useState(null)
   const [deletingId, setDeletingId] = useState(null)
   const [search, setSearch] = useState('')
+  const [view, setViewState] = useState(getStoredView)
+
+  function setView(next) {
+    setViewState(next)
+    try {
+      localStorage.setItem('clients-view', next)
+    } catch {
+      // localStorage puede fallar en modo privado del navegador; no es crítico
+    }
+  }
 
   function openCreatePanel() {
     setEditingClient(null)
@@ -84,9 +103,7 @@ function ClientsPage() {
     const term = search.trim().toLowerCase()
     if (!term) return clients
     return clients.filter((client) =>
-      [client.name, client.phone, client.email].some((value) =>
-        value?.toLowerCase().includes(term)
-      )
+      [client.name, client.phone].some((value) => value?.toLowerCase().includes(term))
     )
   }, [clients, search])
 
@@ -119,28 +136,66 @@ function ClientsPage() {
             placeholder="Buscar clientes..."
           />
         </div>
+
+        <div className="inline-flex items-center gap-1 self-start rounded-lg border border-gray-200 bg-white p-1 dark:border-gray-700 dark:bg-gray-900">
+          <button
+            type="button"
+            onClick={() => setView('cards')}
+            aria-label="Ver en tarjetas"
+            aria-pressed={view === 'cards'}
+            className={`rounded-md p-1.5 transition ${
+              view === 'cards'
+                ? 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400'
+                : 'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'
+            }`}
+          >
+            <IconDashboard className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setView('table')}
+            aria-label="Ver en tabla"
+            aria-pressed={view === 'table'}
+            className={`rounded-md p-1.5 transition ${
+              view === 'table'
+                ? 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400'
+                : 'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'
+            }`}
+          >
+            <IconTable className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       {filteredClients.length === 0 ? (
-        <p className="text-gray-500">
+        <p className="text-gray-500 dark:text-gray-400">
           {clients.length === 0 ? 'Todavía no hay clientes cargados.' : 'Ningún cliente coincide con la búsqueda.'}
         </p>
       ) : (
         <>
-          <p className="mb-3 text-sm text-gray-500">
+          <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
             Mostrando {filteredClients.length} de {clients.length} clientes
           </p>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredClients.map((client) => (
-              <ClientCard
-                key={client.id}
-                client={client}
-                onEdit={openEditPanel}
-                onDelete={handleDelete}
-                isDeleting={deletingId === client.id}
-              />
-            ))}
-          </div>
+          {view === 'cards' ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredClients.map((client) => (
+                <ClientCard
+                  key={client.id}
+                  client={client}
+                  onEdit={openEditPanel}
+                  onDelete={handleDelete}
+                  isDeleting={deletingId === client.id}
+                />
+              ))}
+            </div>
+          ) : (
+            <ClientTable
+              clients={filteredClients}
+              onEdit={openEditPanel}
+              onDelete={handleDelete}
+              deletingId={deletingId}
+            />
+          )}
         </>
       )}
 

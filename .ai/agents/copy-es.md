@@ -90,7 +90,7 @@ Se reutilizan tal cual, no se reinventan:
 | Buscador | `Buscar <cosas>...` |
 | Marcador de posición de un campo | `Ingresar <campo>` |
 | Elegir en un select | `Elegir <cosa>...` |
-| Dato faltante | `sin datos` / `sin teléfono` / `sin email` |
+| Dato faltante | `sin datos` / `sin teléfono` |
 | Confirmar borrado | `¿Eliminar <a X>? Esta acción no se puede deshacer.` |
 | Botón de confirmación de cambios | `Confirmar` |
 | Aviso de un solo botón | `Entendido` |
@@ -108,7 +108,7 @@ Los términos del negocio tienen una única forma correcta. No se alternan sinó
 | `subscription` | Suscripción |
 | `profile` | Perfil |
 | `sale_price` | Precio de venta / Precio de lista |
-| `cost_price` | Costo |
+| `cost_price` | Costo (en el formulario de cuenta: "Costo proveedor", para distinguirlo del precio de venta) |
 | `subscriptions.price` | Precio para este cliente (especial) |
 | `end_date` | Fecha de vencimiento |
 | `start_date` | Fecha de inicio |

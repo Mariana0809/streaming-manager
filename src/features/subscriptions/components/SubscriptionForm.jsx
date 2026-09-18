@@ -21,6 +21,7 @@ import {
 import { addDays, daysBetween } from '../../../utils/dateMath'
 import { getPinLength, validatePin } from '../../../utils/pinRules'
 import { resolvePrice } from '../utils/subscriptionPrice'
+import { getFormValidationError } from '../../../utils/formValidation'
 
 const MIN_SUBSCRIPTION_DAYS = 30
 
@@ -100,6 +101,12 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
   async function handleSubmit(event) {
     event.preventDefault()
 
+    const validationError = getFormValidationError(event.target)
+    if (validationError) {
+      await alert(validationError)
+      return
+    }
+
     const pinError = validatePin(form.profilePin, selectedPlatformName)
     if (pinError) {
       await alert({ title: 'PIN inválido', message: pinError })
@@ -166,8 +173,10 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <Field label="Cliente">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      <p className="text-xs text-gray-500 dark:text-gray-400">Los campos marcados con * son obligatorios.</p>
+
+      <Field label="Cliente" required>
         <IconSelect icon={IconUser} value={form.clientId} onChange={handleChange('clientId')} required>
           <option value="" disabled>
             Elegir cliente...
@@ -180,7 +189,7 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
         </IconSelect>
       </Field>
 
-      <Field label="Cuenta">
+      <Field label="Cuenta" required>
         <IconSelect icon={IconAccounts} value={form.accountId} onChange={handleChange('accountId')} required>
           <option value="" disabled>
             Elegir cuenta...
@@ -219,7 +228,7 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
         />
       </Field>
 
-      <Field label="Fecha inicio">
+      <Field label="Fecha inicio" required>
         <IconInput
           icon={IconCalendar}
           type="date"
@@ -229,7 +238,7 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
         />
       </Field>
 
-      <Field label="Fecha vencimiento">
+      <Field label="Fecha vencimiento" required>
         <IconInput
           icon={IconCalendar}
           type="date"
@@ -249,26 +258,26 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
           onChange={handleChange('price')}
           placeholder={listPrice === undefined ? 'Precio de lista' : `Precio de lista: $${listPrice}`}
         />
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
           {form.price === ''
             ? 'Vacío: paga el precio de lista de la plataforma.'
             : `Este cliente paga $${form.price} en vez del precio de lista.`}
         </p>
       </Field>
 
-      <label className="flex items-center gap-2 text-sm text-gray-700">
+      <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
         <input
           type="checkbox"
           checked={form.isPaid}
           onChange={handleChange('isPaid')}
-          className="h-4 w-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500/30"
+          className="h-4 w-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500/30 dark:border-gray-600 dark:bg-gray-800"
         />
-        <IconCheck className="h-4 w-4 text-gray-400" />
+        <IconCheck className="h-4 w-4 text-gray-400 dark:text-gray-500" />
         Ya pagó
       </label>
 
       {endDateChanged && (
-        <Field label="Motivo del cambio de fecha">
+        <Field label="Motivo del cambio de fecha" required>
           <IconInput
             icon={IconTag}
             value={dateChangeReason}
@@ -280,7 +289,7 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
       )}
 
       <div className="mt-2 flex gap-3">
-        <Button type="button" variant="ghost" onClick={onCancel} className="flex-1 border border-gray-200">
+        <Button type="button" variant="ghost" onClick={onCancel} className="flex-1 border border-gray-200 dark:border-gray-700">
           Cancelar
         </Button>
         <Button type="submit" disabled={isSubmitting} className="flex-1">

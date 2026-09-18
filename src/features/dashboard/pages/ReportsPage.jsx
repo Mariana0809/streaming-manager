@@ -55,17 +55,21 @@ function ReportsPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
-          <p className="text-sm text-gray-500">Ingresos (pagos registrados)</p>
-          <p className="mt-0.5 text-2xl font-bold text-emerald-600">{money(income)}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Ingresos (pagos registrados)</p>
+          <p className="mt-0.5 text-2xl font-bold text-emerald-600 dark:text-emerald-400">{money(income)}</p>
         </Card>
         <Card>
-          <p className="text-sm text-gray-500">Costo estimado</p>
-          <p className="mt-0.5 text-2xl font-bold text-gray-900">{money(cost)}</p>
-          <p className="mt-0.5 text-xs text-gray-400">Cuentas con al menos 1 suscripción activa</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Costo estimado</p>
+          <p className="mt-0.5 text-2xl font-bold text-gray-900 dark:text-gray-50">{money(cost)}</p>
+          <p className="mt-0.5 text-xs text-gray-400 dark:text-gray-500">Cuentas con al menos 1 suscripción activa</p>
         </Card>
         <Card>
-          <p className="text-sm text-gray-500">Ganancia estimada</p>
-          <p className={`mt-0.5 text-2xl font-bold ${profit >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Ganancia estimada</p>
+          <p
+            className={`mt-0.5 text-2xl font-bold ${
+              profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+            }`}
+          >
             {money(profit)}
           </p>
         </Card>
@@ -73,12 +77,12 @@ function ReportsPage() {
 
       {incomeByPlatform.length > 0 && (
         <Card className="mt-4">
-          <p className="mb-2 text-sm font-semibold text-gray-700">Ingresos por plataforma este mes</p>
-          <ul className="divide-y divide-gray-100">
+          <p className="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Ingresos por plataforma este mes</p>
+          <ul className="divide-y divide-gray-100 dark:divide-gray-800">
             {incomeByPlatform.map(({ name, amount }) => (
               <li key={name} className="flex items-center justify-between py-1.5 text-sm">
-                <span className="text-gray-600">{name}</span>
-                <span className="font-medium text-gray-800">{money(amount)}</span>
+                <span className="text-gray-600 dark:text-gray-300">{name}</span>
+                <span className="font-medium text-gray-800 dark:text-gray-100">{money(amount)}</span>
               </li>
             ))}
           </ul>

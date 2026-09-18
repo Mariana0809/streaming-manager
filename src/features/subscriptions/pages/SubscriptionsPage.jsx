@@ -8,6 +8,7 @@ import {
 } from '../services/subscriptionsService'
 import SubscriptionForm from '../components/SubscriptionForm'
 import SubscriptionCard from '../components/SubscriptionCard'
+import SubscriptionTable from '../components/SubscriptionTable'
 import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
 import FilterChips from '../../../components/FilterChips'
@@ -18,15 +19,31 @@ import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
 import { getFriendlyError } from '../../../utils/errors'
-import { IconSubscriptions, IconPlusCircle, IconSearch } from '../../../components/icons'
+import {
+  IconSubscriptions,
+  IconPlusCircle,
+  IconSearch,
+  IconDashboard,
+  IconTable,
+  IconPrinter,
+} from '../../../components/icons'
 import { inputClass } from '../../../utils/formStyles'
 import { addDays, daysUntil } from '../../../utils/dateMath'
+import { getSubscriptionPrice } from '../utils/subscriptionPrice'
 
 const SORT_OPTIONS = [
   { value: 'soonest', label: 'Más próximas' },
   { value: 'latest', label: 'Más lejanas' },
   { value: 'name', label: 'Nombre del cliente' },
 ]
+
+function getStoredView() {
+  try {
+    return localStorage.getItem('subscriptions-view') === 'table' ? 'table' : 'cards'
+  } catch {
+    return 'cards'
+  }
+}
 
 function SubscriptionsPage() {
   const confirm = useConfirm()
@@ -41,6 +58,16 @@ function SubscriptionsPage() {
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('soonest')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [view, setViewState] = useState(getStoredView)
+
+  function setView(next) {
+    setViewState(next)
+    try {
+      localStorage.setItem('subscriptions-view', next)
+    } catch {
+      // localStorage puede fallar en modo privado del navegador; no es crítico
+    }
+  }
 
   function openCreatePanel() {
     setEditingSubscription(null)
@@ -146,6 +173,10 @@ function SubscriptionsPage() {
     return sorted
   }, [subscriptions, search, sortBy, statusFilter])
 
+  function handlePrint() {
+    window.print()
+  }
+
   if (isLoading) {
     return <PageLoader label="Cargando suscripciones..." />
   }
@@ -186,6 +217,44 @@ function SubscriptionsPage() {
             </option>
           ))}
         </select>
+
+        <Button
+          variant="outline"
+          onClick={handlePrint}
+          disabled={visibleSubscriptions.length === 0}
+        >
+          <IconPrinter />
+          Imprimir / PDF
+        </Button>
+
+        <div className="inline-flex items-center gap-1 self-start rounded-lg border border-gray-200 bg-white p-1 dark:border-gray-700 dark:bg-gray-900">
+          <button
+            type="button"
+            onClick={() => setView('cards')}
+            aria-label="Ver en tarjetas"
+            aria-pressed={view === 'cards'}
+            className={`rounded-md p-1.5 transition ${
+              view === 'cards'
+                ? 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400'
+                : 'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'
+            }`}
+          >
+            <IconDashboard className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setView('table')}
+            aria-label="Ver en tabla"
+            aria-pressed={view === 'table'}
+            className={`rounded-md p-1.5 transition ${
+              view === 'table'
+                ? 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400'
+                : 'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'
+            }`}
+          >
+            <IconTable className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       <div className="mb-4">
@@ -201,29 +270,40 @@ function SubscriptionsPage() {
       </div>
 
       {visibleSubscriptions.length === 0 ? (
-        <p className="text-gray-500">
+        <p className="text-gray-500 dark:text-gray-400">
           {subscriptions.length === 0
             ? 'Todavía no hay suscripciones cargadas.'
             : 'Ninguna suscripción coincide con la búsqueda.'}
         </p>
       ) : (
         <>
-          <p className="mb-3 text-sm text-gray-500">
+          <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
             Mostrando {visibleSubscriptions.length} de {subscriptions.length} suscripciones
           </p>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleSubscriptions.map((sub) => (
-              <SubscriptionCard
-                key={sub.id}
-                subscription={sub}
-                onEdit={openEditPanel}
-                onDelete={handleDelete}
-                onRenew={handleRenew}
-                isDeleting={deletingId === sub.id}
-                isRenewing={renewingId === sub.id}
-              />
-            ))}
-          </div>
+          {view === 'cards' ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {visibleSubscriptions.map((sub) => (
+                <SubscriptionCard
+                  key={sub.id}
+                  subscription={sub}
+                  onEdit={openEditPanel}
+                  onDelete={handleDelete}
+                  onRenew={handleRenew}
+                  isDeleting={deletingId === sub.id}
+                  isRenewing={renewingId === sub.id}
+                />
+              ))}
+            </div>
+          ) : (
+            <SubscriptionTable
+              subscriptions={visibleSubscriptions}
+              onEdit={openEditPanel}
+              onDelete={handleDelete}
+              onRenew={handleRenew}
+              deletingId={deletingId}
+              renewingId={renewingId}
+            />
+          )}
         </>
       )}
 
@@ -251,6 +331,47 @@ function SubscriptionsPage() {
           </>
         )}
       </SidePanel>
+
+      {/* Solo se ve al imprimir (window.print, disparado por "Imprimir / PDF"):
+          una versión prolija para mandarle al proveedor, sin la barra lateral
+          ni los botones. Colores fijos, no dark:, porque el papel es siempre
+          claro. */}
+      <div className="print-area hidden print:block">
+        <div className="flex items-center justify-between border-b border-gray-300 pb-4">
+          <div>
+            <p className="text-lg font-bold text-gray-900">MStream</p>
+            <p className="text-sm text-gray-500">Reporte de suscripciones</p>
+          </div>
+          <p className="text-sm text-gray-500">
+            {new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}
+          </p>
+        </div>
+
+        <table className="mt-4 w-full text-left text-sm">
+          <thead>
+            <tr className="border-b border-gray-300 text-xs text-gray-500">
+              <th className="py-2 pr-3 font-medium">Cliente</th>
+              <th className="py-2 pr-3 font-medium">Plataforma</th>
+              <th className="py-2 pr-3 font-medium">Cuenta</th>
+              <th className="py-2 pr-3 font-medium">Vencimiento</th>
+              <th className="py-2 font-medium">Precio</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200">
+            {visibleSubscriptions.map((sub) => (
+              <tr key={sub.id}>
+                <td className="py-2 pr-3 text-gray-800">{sub.clients?.name}</td>
+                <td className="py-2 pr-3 text-gray-800">{sub.accounts?.platforms?.name}</td>
+                <td className="py-2 pr-3 text-gray-800">{sub.accounts?.email}</td>
+                <td className="py-2 pr-3 text-gray-800">{sub.end_date}</td>
+                <td className="py-2 text-gray-800">${getSubscriptionPrice(sub)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <p className="mt-4 text-xs text-gray-500">Total: {visibleSubscriptions.length} suscripciones</p>
+      </div>
     </div>
   )
 }

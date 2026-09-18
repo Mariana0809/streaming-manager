@@ -80,8 +80,8 @@ function AccountDetailPage() {
           <div className="flex items-center gap-3">
             <PlatformIcon name={account.platforms?.name ?? '?'} iconUrl={account.platforms?.icon_url} />
             <div>
-              <h1 className="text-xl font-bold text-gray-800">{account.platforms?.name}</h1>
-              <p className="text-sm text-gray-500">{account.email}</p>
+              <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100">{account.platforms?.name}</h1>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{account.email}</p>
             </div>
           </div>
           <Badge variant={account.is_active ? 'success' : 'neutral'} className="shrink-0">
@@ -91,26 +91,26 @@ function AccountDetailPage() {
 
         <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
           <div>
-            <dt className="text-gray-500">Contraseña</dt>
-            <dd className="font-medium text-gray-800">{account.password ?? 'sin datos'}</dd>
+            <dt className="text-gray-500 dark:text-gray-400">Contraseña</dt>
+            <dd className="font-medium text-gray-800 dark:text-gray-100">{account.password ?? 'sin datos'}</dd>
           </div>
           <div>
-            <dt className="text-gray-500">Máx. perfiles</dt>
-            <dd className="font-medium text-gray-800">{account.max_profiles}</dd>
+            <dt className="text-gray-500 dark:text-gray-400">Máx. perfiles</dt>
+            <dd className="font-medium text-gray-800 dark:text-gray-100">{account.max_profiles}</dd>
           </div>
           <div>
-            <dt className="text-gray-500">Precio venta</dt>
-            <dd className="font-medium text-gray-800">${account.platforms?.sale_price}</dd>
+            <dt className="text-gray-500 dark:text-gray-400">Precio venta</dt>
+            <dd className="font-medium text-gray-800 dark:text-gray-100">${account.platforms?.sale_price}</dd>
           </div>
           <div>
-            <dt className="text-gray-500">Costo</dt>
-            <dd className="font-medium text-gray-800">${account.cost_price}</dd>
+            <dt className="text-gray-500 dark:text-gray-400">Costo</dt>
+            <dd className="font-medium text-gray-800 dark:text-gray-100">${account.cost_price}</dd>
           </div>
         </dl>
 
         {!isEditing && <ErrorBanner error={actionError} className="mt-4" />}
 
-        <div className="mt-6 flex gap-3 border-t border-gray-100 pt-4">
+        <div className="mt-6 flex gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
           <Button
             variant="ghost"
             onClick={() => setIsEditing(true)}

@@ -28,7 +28,8 @@ src/utils/formStyles.js  la clase compartida de los inputs
 src/utils/colorFromString.js   color estable derivado de un nombre
 src/utils/platformColors.js    colores de marca conocidos
 src/utils/getInitials.js       iniciales para los avatares
-src/index.css            una linea: @import "tailwindcss"
+src/index.css            @import "tailwindcss" + la variante @custom-variant dark
+src/components/ThemeProvider.jsx   estado del modo oscuro, expone useTheme()
 src/assets/              logo e isotipo en SVG
 index.html               favicon, theme-color, lang, meta description
 ```
@@ -37,10 +38,10 @@ index.html               favicon, theme-color, lang, meta description
 
 | Componente | Para qué | Variantes / props |
 |---|---|---|
-| `Button` | Toda acción | `primary` · `danger` · `outline-danger` · `ghost` |
+| `Button` | Toda acción | `primary` · `danger` · `outline-danger` · `outline` · `ghost` |
 | `Card` | Contenedor de contenido | `className` extra |
 | `Badge` | Etiqueta de estado | `success` · `warning` · `danger` · `neutral` |
-| `Field` | Rótulo + control | `label`, `children` |
+| `Field` | Rótulo + control | `label`, `required` (agrega el `*`), `children` |
 | `IconInput` | Input con ícono a la izquierda | `icon`, y todo lo de `<input>` |
 | `IconSelect` | Select con ícono | `icon`, `children` |
 | `FileInput` | Subida de imagen con vista previa | `preview`, `accept`, `onChange` |
@@ -73,6 +74,42 @@ pedidos se resuelven componiendo lo que ya existe.
 - Los colores de plataforma salen de `getPlatformColors()`: marcas conocidas con su
   color real, el resto derivado del nombre con `colorFromString`. **Nunca se usa el
   logotipo de una marca**, solo su color.
+
+### Modo oscuro
+
+Manual, no sigue `prefers-color-scheme`. `ThemeProvider` (afuera de `AuthProvider`
+en `App.jsx`, para que también se vea en `/login`) guarda la elección en
+`localStorage` y alterna la clase `dark` en `<html>`.
+
+El control es `ThemeSwitch` (definido en `AdminLayout.jsx`, un solo consumidor):
+un interruptor con sol y luna fijos en los extremos —afuera del recorrido de la
+perilla, para que nunca queden tapados— y la perilla deslizándose entre los dos.
+Vive arriba a la derecha: fijo en la esquina en escritorio, y dentro de la barra
+superior (junto al botón de abrir menú) en celular. Ya no está en la barra
+lateral.
+
+Tabla de equivalencia — se usa siempre esta, no se improvisa por archivo:
+
+| Uso en claro | Equivalente en oscuro |
+|---|---|
+| `bg-gray-100` (fondo de la app) | `dark:bg-gray-950` |
+| `bg-white` (tarjeta, panel, diálogo) | `dark:bg-gray-900` |
+| `bg-gray-50` (fondo sutil / hover) | `dark:bg-gray-800` |
+| `text-gray-900` (título fuerte) | `dark:text-gray-50` |
+| `text-gray-800` / `700` (texto fuerte, rótulo) | `dark:text-gray-100` / `dark:text-gray-300` |
+| `text-gray-600` (cuerpo) | `dark:text-gray-300` |
+| `text-gray-500` (secundario) | `dark:text-gray-400` |
+| `text-gray-400` (terciario / ícono apagado) | `dark:text-gray-500` |
+| `border-gray-200` / `300` (borde de tarjeta / input) | `dark:border-gray-700` / `dark:border-gray-600` |
+| `border-gray-100` (separador interno) | `dark:border-gray-800` |
+| `violet-50` (fondo activo, ícono de `PageHeader`) | `dark:bg-violet-500/10` |
+| `violet-700` (texto activo) | `dark:text-violet-300` |
+| `Badge` y bloques semánticos (`emerald/amber/red-100` + `-700`) | `dark:bg-<color>-500/15 dark:text-<color>-300` |
+
+**Deliberadamente sin tocar:** los chips de color de `PlatformIcon`/`colorFromString`
+(la paleta de 9 colores + las marcas conocidas) y las sombras (`shadow-sm/md/xl`).
+Quedan livianos en los dos temas a propósito — son acentos de color puntuales, no
+superficies grandes, y forzarles una variante oscura no sumaba legibilidad.
 
 ### Forma y espaciado
 
@@ -113,9 +150,14 @@ pasar las grillas a tres o más columnas.
 
 ## Reglas del agente
 
-1. **Nada de CSS suelto.** Todo con clases de Tailwind. `index.css` tiene una sola
-   línea y así se queda. Los estilos calculados (los degradados de la pantalla de
-   ingreso) van en un objeto `style` a nivel de módulo, no inline en el JSX.
+1. **Nada de CSS suelto.** Todo con clases de Tailwind. `index.css` se mantiene
+   mínimo: la única excepción aceptada es `@custom-variant dark`, necesaria para
+   que el modo oscuro sea manual (clase `.dark`) en vez de seguir
+   `prefers-color-scheme`, que es el comportamiento por defecto de Tailwind v4 sin
+   esa línea. Los estilos calculados (los degradados de la pantalla de ingreso)
+   van en un objeto `style` a nivel de módulo, no inline en el JSX — si dependen
+   del tema (como el fondo de `/login`), se define un objeto por tema y se elige
+   con `useTheme()`, nunca con una condición armada a mano en el JSX.
 2. **Nada de valores arbitrarios**, salvo los colores de marca ya definidos en
    `platformColors.js`. Se usa la escala de Tailwind.
 3. **Los íconos van en `icons.jsx`**, hechos a mano con formas nativas (`path`,

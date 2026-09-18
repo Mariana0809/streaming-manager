@@ -46,33 +46,33 @@ export function ConfirmProvider({ children }) {
               role="alertdialog"
               aria-modal="true"
               aria-label={dialog.title}
-              className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl"
+              className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl dark:bg-gray-900"
             >
               {dialog.alertOnly ? (
                 <div className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-400">
                     <IconAlertTriangle className="h-5 w-5" />
                   </span>
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900">{dialog.title}</h3>
-                    {dialog.message && <p className="mt-1 text-sm text-gray-600">{dialog.message}</p>}
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-gray-50">{dialog.title}</h3>
+                    {dialog.message && <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">{dialog.message}</p>}
                   </div>
                 </div>
               ) : (
                 <>
-                  <h3 className="text-lg font-bold text-gray-900">{dialog.title}</h3>
-                  {dialog.message && <p className="mt-2 text-sm text-gray-600">{dialog.message}</p>}
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-gray-50">{dialog.title}</h3>
+                  {dialog.message && <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">{dialog.message}</p>}
                 </>
               )}
 
               {dialog.changes && dialog.changes.length > 0 && (
-                <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto rounded-lg bg-gray-50 p-3 text-sm">
+                <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto rounded-lg bg-gray-50 p-3 text-sm dark:bg-gray-800">
                   {dialog.changes.map((change) => (
                     <li key={change.label}>
-                      <span className="font-medium text-gray-700">{change.label}: </span>
-                      <span className="text-gray-400 line-through">{change.before || 'vacío'}</span>
+                      <span className="font-medium text-gray-700 dark:text-gray-300">{change.label}: </span>
+                      <span className="text-gray-400 line-through dark:text-gray-500">{change.before || 'vacío'}</span>
                       {' → '}
-                      <span className="font-medium text-gray-800">{change.after || 'vacío'}</span>
+                      <span className="font-medium text-gray-800 dark:text-gray-100">{change.after || 'vacío'}</span>
                     </li>
                   ))}
                 </ul>
@@ -92,7 +92,7 @@ export function ConfirmProvider({ children }) {
                     <Button
                       variant="ghost"
                       onClick={() => handleClose(false)}
-                      className="flex-1 border border-gray-200"
+                      className="flex-1 border border-gray-200 dark:border-gray-700"
                     >
                       {dialog.cancelLabel ?? 'Cancelar'}
                     </Button>

@@ -22,13 +22,13 @@ function ErrorState({ title = 'No fue posible cargar la información', error, on
   }
 
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-gray-200 bg-white px-6 py-12 text-center shadow-sm">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
+    <div className="flex flex-col items-center gap-3 rounded-xl border border-gray-200 bg-white px-6 py-12 text-center shadow-sm dark:border-gray-800 dark:bg-gray-900">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-400">
         <Icon className="h-6 w-6" />
       </span>
 
-      <h2 className="text-lg font-bold text-gray-900">{title}</h2>
-      <p className="max-w-md text-sm text-gray-500">{getFriendlyError(error)}</p>
+      <h2 className="text-lg font-bold text-gray-900 dark:text-gray-50">{title}</h2>
+      <p className="max-w-md text-sm text-gray-500 dark:text-gray-400">{getFriendlyError(error)}</p>
 
       {onRetry && (
         <Button onClick={handleRetry} disabled={isRetrying} className="mt-1">
@@ -39,8 +39,8 @@ function ErrorState({ title = 'No fue posible cargar la información', error, on
 
       {detail && (
         <details className="mt-2 max-w-md text-left">
-          <summary className="cursor-pointer text-xs text-gray-400 hover:text-gray-600">Detalle técnico</summary>
-          <p className="mt-1 break-words rounded-lg bg-gray-50 p-2 font-mono text-xs text-gray-500">{detail}</p>
+          <summary className="cursor-pointer text-xs text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300">Detalle técnico</summary>
+          <p className="mt-1 break-words rounded-lg bg-gray-50 p-2 font-mono text-xs text-gray-500 dark:bg-gray-800 dark:text-gray-400">{detail}</p>
         </details>
       )}
     </div>

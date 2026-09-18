@@ -1,1 +1,25 @@
 @import "tailwindcss";
+
+/* Excepción documentada a "index.css tiene una sola línea" (ver
+   ui-design-system.md): el modo oscuro es manual, no sigue las preferencias
+   del sistema operativo, así que Tailwind necesita esta variante para
+   reaccionar a la clase `dark` en <html> en vez de a `prefers-color-scheme`. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Otra excepción documentada: aísla lo que se imprime (ver
+   ui-design-system.md). Sin esto, `window.print()` sacaría la barra lateral y
+   el resto de la pantalla junto con el contenido — así solo se ve `.print-area`. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0;
+    padding: 2rem;
+  }
+}

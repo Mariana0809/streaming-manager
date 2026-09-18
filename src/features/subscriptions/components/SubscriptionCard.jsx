@@ -46,8 +46,8 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, isDeleting,
             iconUrl={subscription.accounts?.platforms?.icon_url}
           />
           <div className="min-w-0">
-            <p className="truncate font-semibold text-gray-800">{subscription.clients?.name}</p>
-            <p className="truncate text-sm text-gray-500">
+            <p className="truncate font-semibold text-gray-800 dark:text-gray-100">{subscription.clients?.name}</p>
+            <p className="truncate text-sm text-gray-500 dark:text-gray-400">
               {subscription.accounts?.platforms?.name} · {subscription.accounts?.email}
             </p>
           </div>
@@ -57,9 +57,9 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, isDeleting,
         </Badge>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
         <span>
-          Vence <span className="font-medium text-gray-800">{subscription.end_date}</span>
+          Vence <span className="font-medium text-gray-800 dark:text-gray-100">{subscription.end_date}</span>
         </span>
         <Badge variant={subscription.is_paid ? 'success' : 'warning'}>
           {subscription.is_paid ? 'Pagó' : 'No pagó'}
@@ -68,14 +68,14 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, isDeleting,
           {subscription.is_active ? 'Activa' : 'Inactiva'}
         </Badge>
         <span>
-          Precio <span className="font-medium text-gray-800">${price}</span>
+          Precio <span className="font-medium text-gray-800 dark:text-gray-100">${price}</span>
         </span>
         {hasCustomPrice(subscription) && <Badge variant="warning">Precio especial</Badge>}
       </div>
 
       {/* Todo lo de acá abajo detiene el clic para que no dispare la navegación al detalle */}
       <div onClick={(event) => event.stopPropagation()} className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2 border-t border-gray-100 pt-3">
+        <div className="flex items-center justify-between gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
           <button
             onClick={handleToggleHistory}
             className="flex items-center gap-1.5 text-xs font-medium text-violet-600 hover:underline"
@@ -115,7 +115,7 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, isDeleting,
         </div>
 
         {showHistory && (
-          <div className="rounded bg-gray-50 p-2 text-xs text-gray-600">
+          <div className="rounded bg-gray-50 p-2 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300">
             {isLoading && (
               <p className="flex items-center gap-2">
                 <Spinner className="h-3.5 w-3.5" />
@@ -125,8 +125,8 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, isDeleting,
             {!isLoading && changes?.length === 0 && <p>Sin cambios de fecha registrados.</p>}
             {!isLoading &&
               changes?.map((change) => (
-                <div key={change.id} className="border-b border-gray-200 py-1 last:border-0">
-                  <p className="font-medium text-gray-700">
+                <div key={change.id} className="border-b border-gray-200 py-1 last:border-0 dark:border-gray-700">
+                  <p className="font-medium text-gray-700 dark:text-gray-300">
                     {change.previous_end_date} → {change.new_end_date}
                   </p>
                   <p>{change.reason}</p>

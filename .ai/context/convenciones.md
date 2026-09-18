@@ -139,6 +139,29 @@ Detalles que importan y son fáciles de perder:
 - **El filtrado va en `useMemo`**, dependiendo de la lista y del término de búsqueda.
 - Cuando hay filtro, se muestra "Mostrando N de M".
 - El estado vacío distingue "todavía no hay nada" de "nada coincide con la búsqueda".
+- **Vista tarjetas/tabla (donde exista):** estado `view` (`'cards' | 'table'`),
+  persistido en `localStorage` bajo `'<feature>-view'`, mismo patrón que
+  `sidebar-collapsed` o `theme`. El interruptor son dos botones con
+  `IconDashboard` (tarjetas) e `IconTable` (tabla), `aria-pressed` marcando la
+  activa. La tabla vive junto a la tarjeta en `components/` de esa
+  funcionalidad (ej. `SubscriptionTable.jsx` al lado de `SubscriptionCard.jsx`)
+  y muestra la misma información, salvo lo que solo tiene sentido expandido
+  (ej. el historial de fecha de la tarjeta) — la tabla prioriza densidad.
+
+## Vista de impresión (donde exista)
+
+Para mandarle un listado a alguien afuera de la app (ej. un proveedor), se usa
+`window.print()` del navegador en vez de generar un archivo — así la usuaria
+elige "Guardar como PDF" o imprimir de verdad, sin agregar ninguna dependencia.
+
+- `index.css` aísla lo imprimible con `.print-area` (ver el comentario ahí):
+  todo lo demás se oculta al imprimir.
+- La página lleva un bloque `<div className="print-area hidden print:block">`
+  con una versión prolija de la lista (encabezado con el nombre de la app, la
+  fecha, una tabla, un total) — colores fijos sin `dark:`, porque el papel
+  siempre es claro.
+- El botón que lo dispara es `variant="outline"`, con `IconPrinter`, y se
+  deshabilita si no hay nada que mostrar.
 
 ## Manejo de errores en la interfaz
 
@@ -166,6 +189,18 @@ un `<details>` de "Detalle técnico".
 - El botón de envío: `{isSubmitting ? <Spinner /> : <IconPlusCircle />}` y el
   rótulo cambia a "Guardando...".
 - Cancelar es `variant="ghost"` con borde; guardar es `primary`. Ambos `flex-1`.
+- **Campos obligatorios:** `<Field label="..." required>` (agrega el `*`) además
+  del `required` nativo en el control. El formulario abre con la leyenda
+  `<p className="text-xs text-gray-500">Los campos marcados con * son
+  obligatorios.</p>` antes del primer `Field`. Un campo opcional no lleva `*`; si
+  ya lo aclara en el propio rótulo ("Perfil (opcional)"), no se duplica.
+- **El `<form>` lleva `noValidate`** y `handleSubmit` empieza con
+  `const validationError = getFormValidationError(event.target); if
+  (validationError) { await alert(validationError); return }`
+  (`utils/formValidation.js`). Así el aviso de campo faltante o de formato
+  inválido (ej. email mal escrito) usa el diálogo propio de la app, con un
+  mensaje distinto según el caso, en vez de la burbuja nativa del navegador.
+  Va antes de cualquier otra validación del formulario (PIN, duración, etc.).
 
 ## Estados de carga
 

@@ -139,8 +139,8 @@ function SubscriptionDetailPage() {
               iconUrl={subscription.accounts?.platforms?.icon_url}
             />
             <div>
-              <h1 className="text-xl font-bold text-gray-800">{subscription.clients?.name}</h1>
-              <p className="text-sm text-gray-500">
+              <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100">{subscription.clients?.name}</h1>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 {subscription.accounts?.platforms?.name} · {subscription.accounts?.email}
               </p>
             </div>
@@ -152,19 +152,19 @@ function SubscriptionDetailPage() {
 
         <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
           <div>
-            <dt className="text-gray-500">Perfil</dt>
-            <dd className="font-medium text-gray-800">{subscription.profile_name ?? 'sin datos'}</dd>
+            <dt className="text-gray-500 dark:text-gray-400">Perfil</dt>
+            <dd className="font-medium text-gray-800 dark:text-gray-100">{subscription.profile_name ?? 'sin datos'}</dd>
           </div>
           <div>
-            <dt className="text-gray-500">PIN del perfil</dt>
-            <dd className="font-medium text-gray-800">{subscription.pin ?? 'sin datos'}</dd>
+            <dt className="text-gray-500 dark:text-gray-400">PIN del perfil</dt>
+            <dd className="font-medium text-gray-800 dark:text-gray-100">{subscription.pin ?? 'sin datos'}</dd>
           </div>
           <div>
-            <dt className="text-gray-500">Contraseña de la cuenta</dt>
-            <dd className="font-medium text-gray-800">{subscription.accounts?.password ?? 'sin datos'}</dd>
+            <dt className="text-gray-500 dark:text-gray-400">Contraseña de la cuenta</dt>
+            <dd className="font-medium text-gray-800 dark:text-gray-100">{subscription.accounts?.password ?? 'sin datos'}</dd>
           </div>
           <div>
-            <dt className="text-gray-500">Estado</dt>
+            <dt className="text-gray-500 dark:text-gray-400">Estado</dt>
             <dd className="mt-1 flex gap-2">
               <Badge variant={subscription.is_paid ? 'success' : 'warning'}>
                 {subscription.is_paid ? 'Pagó' : 'No pagó'}
@@ -175,19 +175,19 @@ function SubscriptionDetailPage() {
             </dd>
           </div>
           <div>
-            <dt className="text-gray-500">Fecha inicio</dt>
-            <dd className="font-medium text-gray-800">{subscription.start_date}</dd>
+            <dt className="text-gray-500 dark:text-gray-400">Fecha inicio</dt>
+            <dd className="font-medium text-gray-800 dark:text-gray-100">{subscription.start_date}</dd>
           </div>
           <div>
-            <dt className="text-gray-500">Fecha vencimiento</dt>
-            <dd className="font-medium text-gray-800">{subscription.end_date}</dd>
+            <dt className="text-gray-500 dark:text-gray-400">Fecha vencimiento</dt>
+            <dd className="font-medium text-gray-800 dark:text-gray-100">{subscription.end_date}</dd>
           </div>
           <div>
-            <dt className="text-gray-500">Precio</dt>
-            <dd className="font-medium text-gray-800">
+            <dt className="text-gray-500 dark:text-gray-400">Precio</dt>
+            <dd className="font-medium text-gray-800 dark:text-gray-100">
               ${getSubscriptionPrice(subscription)}
               {hasCustomPrice(subscription) && (
-                <span className="ml-1 text-xs font-normal text-gray-500">
+                <span className="ml-1 text-xs font-normal text-gray-500 dark:text-gray-400">
                   (especial; lista ${subscription.accounts?.platforms?.sale_price})
                 </span>
               )}
@@ -195,55 +195,55 @@ function SubscriptionDetailPage() {
           </div>
         </dl>
 
-        <div className="mt-6 border-t border-gray-100 pt-4">
-          <h2 className="mb-2 text-sm font-semibold text-gray-700">Historial de cambios de fecha</h2>
+        <div className="mt-6 border-t border-gray-100 pt-4 dark:border-gray-800">
+          <h2 className="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Historial de cambios de fecha</h2>
           {isLoadingHistory && (
-            <p className="flex items-center gap-2 text-sm text-gray-500">
+            <p className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
               <Spinner className="h-3.5 w-3.5" />
               Cargando...
             </p>
           )}
           {!isLoadingHistory && changes?.length === 0 && (
-            <p className="text-sm text-gray-500">Sin cambios de fecha registrados.</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Sin cambios de fecha registrados.</p>
           )}
           {!isLoadingHistory && changes?.length > 0 && (
             <ul className="space-y-2">
               {changes.map((change) => (
-                <li key={change.id} className="rounded bg-gray-50 p-2 text-sm">
-                  <p className="font-medium text-gray-700">
+                <li key={change.id} className="rounded bg-gray-50 p-2 text-sm dark:bg-gray-800">
+                  <p className="font-medium text-gray-700 dark:text-gray-300">
                     {change.previous_end_date} → {change.new_end_date}
                   </p>
-                  <p className="text-gray-500">{change.reason}</p>
+                  <p className="text-gray-500 dark:text-gray-400">{change.reason}</p>
                 </li>
               ))}
             </ul>
           )}
         </div>
 
-        <div className="mt-6 border-t border-gray-100 pt-4">
-          <h2 className="mb-2 text-sm font-semibold text-gray-700">Historial de pagos</h2>
+        <div className="mt-6 border-t border-gray-100 pt-4 dark:border-gray-800">
+          <h2 className="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Historial de pagos</h2>
           {isLoadingPayments && (
-            <p className="flex items-center gap-2 text-sm text-gray-500">
+            <p className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
               <Spinner className="h-3.5 w-3.5" />
               Cargando...
             </p>
           )}
           {!isLoadingPayments && payments?.length === 0 && (
-            <p className="text-sm text-gray-500">Sin pagos registrados todavía.</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Sin pagos registrados todavía.</p>
           )}
           {!isLoadingPayments && payments?.length > 0 && (
             <ul className="space-y-2">
               {payments.map((payment) => (
-                <li key={payment.id} className="flex items-center justify-between rounded bg-gray-50 p-2 text-sm">
-                  <span className="text-gray-500">{payment.paid_at}</span>
-                  <span className="font-medium text-gray-800">${payment.amount}</span>
+                <li key={payment.id} className="flex items-center justify-between rounded bg-gray-50 p-2 text-sm dark:bg-gray-800">
+                  <span className="text-gray-500 dark:text-gray-400">{payment.paid_at}</span>
+                  <span className="font-medium text-gray-800 dark:text-gray-100">${payment.amount}</span>
                 </li>
               ))}
             </ul>
           )}
         </div>
 
-        <div className="mt-6 flex gap-3 border-t border-gray-100 pt-4">
+        <div className="mt-6 flex gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
           <Button
             variant="ghost"
             onClick={handleRenew}

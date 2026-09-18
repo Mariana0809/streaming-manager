@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { usePlatforms } from '../hooks/usePlatforms'
 import { useAccounts } from '../../accounts/hooks/useAccounts'
 import { createPlatform, updatePlatform, deletePlatform } from '../services/platformsService'
 import PlatformForm from '../components/PlatformForm'
-import Card from '../../../components/Card'
-import PlatformIcon from '../../../components/PlatformIcon'
+import PlatformCard from '../components/PlatformCard'
+import PlatformTable from '../components/PlatformTable'
 import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
 import SidePanel from '../../../components/SidePanel'
@@ -15,8 +14,15 @@ import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
 import { getFriendlyError } from '../../../utils/errors'
-import Spinner from '../../../components/Spinner'
-import { IconPlatforms, IconPencil, IconTrash, IconPlusCircle, IconSearch } from '../../../components/icons'
+import { IconPlatforms, IconPlusCircle, IconSearch, IconDashboard, IconTable } from '../../../components/icons'
+
+function getStoredView() {
+  try {
+    return localStorage.getItem('platforms-view') === 'table' ? 'table' : 'cards'
+  } catch {
+    return 'cards'
+  }
+}
 
 function PlatformsPage() {
   const confirm = useConfirm()
@@ -29,6 +35,16 @@ function PlatformsPage() {
   const [deletingId, setDeletingId] = useState(null)
   const [actionError, setActionError] = useState(null)
   const [search, setSearch] = useState('')
+  const [view, setViewState] = useState(getStoredView)
+
+  function setView(next) {
+    setViewState(next)
+    try {
+      localStorage.setItem('platforms-view', next)
+    } catch {
+      // localStorage puede fallar en modo privado del navegador; no es crítico
+    }
+  }
 
   function openCreatePanel() {
     setEditingPlatform(null)
@@ -129,63 +145,70 @@ function PlatformsPage() {
             placeholder="Buscar plataformas..."
           />
         </div>
+
+        <div className="inline-flex items-center gap-1 self-start rounded-lg border border-gray-200 bg-white p-1 dark:border-gray-700 dark:bg-gray-900">
+          <button
+            type="button"
+            onClick={() => setView('cards')}
+            aria-label="Ver en tarjetas"
+            aria-pressed={view === 'cards'}
+            className={`rounded-md p-1.5 transition ${
+              view === 'cards'
+                ? 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400'
+                : 'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'
+            }`}
+          >
+            <IconDashboard className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setView('table')}
+            aria-label="Ver en tabla"
+            aria-pressed={view === 'table'}
+            className={`rounded-md p-1.5 transition ${
+              view === 'table'
+                ? 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400'
+                : 'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'
+            }`}
+          >
+            <IconTable className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       {filteredPlatforms.length === 0 ? (
-        <p className="text-gray-500">
+        <p className="text-gray-500 dark:text-gray-400">
           {platforms.length === 0
             ? 'Todavía no hay plataformas cargadas.'
             : 'Ninguna plataforma coincide con la búsqueda.'}
         </p>
       ) : (
         <>
-          <p className="mb-3 text-sm text-gray-500">
+          <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
             Mostrando {filteredPlatforms.length} de {platforms.length} plataformas
           </p>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredPlatforms.map((platform) => {
-              const accountCount = accountCountByPlatform.get(platform.id) ?? 0
-              return (
-                <Card key={platform.id} className="flex flex-col gap-3 p-5">
-                  <Link to={`/plataformas/${platform.id}`} className="flex min-w-0 items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <PlatformIcon name={platform.name} iconUrl={platform.icon_url} />
-                      <div className="min-w-0">
-                        <p className="truncate font-semibold text-gray-900 hover:text-violet-600">{platform.name}</p>
-                        <p className="text-sm text-gray-500">
-                          {accountCount === 0
-                            ? 'Sin cuentas asociadas'
-                            : accountCount === 1
-                              ? '1 cuenta asociada'
-                              : `${accountCount} cuentas asociadas`}
-                        </p>
-                      </div>
-                    </div>
-                    <p className="shrink-0 text-lg font-bold text-gray-900">${platform.sale_price}</p>
-                  </Link>
-                  <div className="flex justify-end gap-2 border-t border-gray-100 pt-3">
-                    <Button
-                      variant="ghost"
-                      onClick={() => openEditPanel(platform)}
-                      className="!px-2"
-                      aria-label={`Editar ${platform.name}`}
-                    >
-                      <IconPencil />
-                    </Button>
-                    <Button
-                      variant="outline-danger"
-                      onClick={() => handleDelete(platform)}
-                      disabled={deletingId === platform.id}
-                      className="!px-2"
-                      aria-label={`Eliminar ${platform.name}`}
-                    >
-                      {deletingId === platform.id ? <Spinner /> : <IconTrash />}
-                    </Button>
-                  </div>
-                </Card>
-              )
-            })}
-          </div>
+          {view === 'cards' ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredPlatforms.map((platform) => (
+                <PlatformCard
+                  key={platform.id}
+                  platform={platform}
+                  accountCount={accountCountByPlatform.get(platform.id) ?? 0}
+                  onEdit={openEditPanel}
+                  onDelete={handleDelete}
+                  isDeleting={deletingId === platform.id}
+                />
+              ))}
+            </div>
+          ) : (
+            <PlatformTable
+              platforms={filteredPlatforms}
+              accountCountByPlatform={accountCountByPlatform}
+              onEdit={openEditPanel}
+              onDelete={handleDelete}
+              deletingId={deletingId}
+            />
+          )}
         </>
       )}
 

@@ -77,17 +77,17 @@ function PlatformDetailPage() {
       <Card className="max-w-md">
         <div className="flex items-center gap-3">
           <PlatformIcon name={platform.name} iconUrl={platform.icon_url} />
-          <h1 className="text-xl font-bold text-gray-900">{platform.name}</h1>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50">{platform.name}</h1>
         </div>
 
-        <div className="mt-4 border-t border-gray-100 pt-4">
-          <p className="text-sm text-gray-500">Precio de venta</p>
-          <p className="text-2xl font-bold text-gray-900">${platform.sale_price}</p>
+        <div className="mt-4 border-t border-gray-100 pt-4 dark:border-gray-800">
+          <p className="text-sm text-gray-500 dark:text-gray-400">Precio de venta</p>
+          <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">${platform.sale_price}</p>
         </div>
 
         {!isEditing && <ErrorBanner error={actionError} className="mt-4" />}
 
-        <div className="mt-6 flex gap-3 border-t border-gray-100 pt-4">
+        <div className="mt-6 flex gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
           <Button
             variant="ghost"
             onClick={() => setIsEditing(true)}

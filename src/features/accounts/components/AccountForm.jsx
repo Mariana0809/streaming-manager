@@ -4,16 +4,17 @@ import Field from '../../../components/Field'
 import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
 import IconSelect from '../../../components/IconSelect'
-import { useConfirm } from '../../../components/ConfirmProvider'
+import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import Spinner from '../../../components/Spinner'
 import { getChangedFields } from '../../../utils/diffValues'
+import { getFormValidationError } from '../../../utils/formValidation'
 import { IconPlatforms, IconMail, IconLock, IconLayers, IconDollar, IconCheck, IconPlusCircle } from '../../../components/icons'
 
 const FIELD_LABELS = {
   platformName: 'Plataforma',
   email: 'Email',
   maxProfiles: 'Máx. perfiles',
-  costPrice: 'Costo',
+  costPrice: 'Costo proveedor',
   isActive: 'Activa',
 }
 
@@ -40,6 +41,7 @@ function toFormValues(account) {
 
 function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLabel = 'Guardar cuenta' }) {
   const confirm = useConfirm()
+  const alert = useAlert()
   const { platforms } = usePlatforms()
   const [form, setForm] = useState(toFormValues(initialValues))
   const selectedPlatform = platforms.find((platform) => String(platform.id) === form.platformId)
@@ -53,6 +55,12 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
 
   async function handleSubmit(event) {
     event.preventDefault()
+
+    const validationError = getFormValidationError(event.target)
+    if (validationError) {
+      await alert(validationError)
+      return
+    }
 
     const payload = {
       platform_id: Number(form.platformId),
@@ -101,8 +109,10 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <Field label="Plataforma">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      <p className="text-xs text-gray-500 dark:text-gray-400">Los campos marcados con * son obligatorios.</p>
+
+      <Field label="Plataforma" required>
         <IconSelect icon={IconPlatforms} value={form.platformId} onChange={handleChange('platformId')} required>
           <option value="" disabled>
             Elegir...
@@ -114,13 +124,14 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
           ))}
         </IconSelect>
         {selectedPlatform && (
-          <p className="mt-1 text-xs text-gray-500">
-            Precio de venta de {selectedPlatform.name}: <span className="font-medium">${selectedPlatform.sale_price}</span>
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            Precio de venta de {selectedPlatform.name}:{' '}
+            <span className="font-medium dark:text-gray-300">${selectedPlatform.sale_price}</span>
           </p>
         )}
       </Field>
 
-      <Field label="Email de la cuenta">
+      <Field label="Email de la cuenta" required>
         <IconInput
           icon={IconMail}
           type="email"
@@ -131,7 +142,7 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
         />
       </Field>
 
-      <Field label="Contraseña">
+      <Field label="Contraseña" required>
         <IconInput
           icon={IconLock}
           value={form.password}
@@ -141,7 +152,7 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
         />
       </Field>
 
-      <Field label="Máx. perfiles">
+      <Field label="Máx. perfiles" required>
         <IconInput
           icon={IconLayers}
           type="number"
@@ -152,7 +163,7 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
         />
       </Field>
 
-      <Field label="Costo">
+      <Field label="Costo proveedor" required>
         <IconInput
           icon={IconDollar}
           type="number"
@@ -163,19 +174,19 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
         />
       </Field>
 
-      <label className="flex items-center gap-2 text-sm text-gray-700">
+      <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
         <input
           type="checkbox"
           checked={form.isActive}
           onChange={handleChange('isActive')}
-          className="h-4 w-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500/30"
+          className="h-4 w-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500/30 dark:border-gray-600 dark:bg-gray-800"
         />
-        <IconCheck className="h-4 w-4 text-gray-400" />
+        <IconCheck className="h-4 w-4 text-gray-400 dark:text-gray-500" />
         Cuenta activa
       </label>
 
       <div className="mt-2 flex gap-3">
-        <Button type="button" variant="ghost" onClick={onCancel} className="flex-1 border border-gray-200">
+        <Button type="button" variant="ghost" onClick={onCancel} className="flex-1 border border-gray-200 dark:border-gray-700">
           Cancelar
         </Button>
         <Button type="submit" disabled={isSubmitting} className="flex-1">

@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { usePlatforms } from '../../platforms/hooks/usePlatforms'
 import Field from '../../../components/Field'
-import Button from '../../../components/Button'
+import FormActions from '../../../components/FormActions'
+import FormBody from '../../../components/FormBody'
+import FormSection from '../../../components/FormSection'
 import IconInput from '../../../components/IconInput'
 import IconSelect from '../../../components/IconSelect'
 import PasswordInput from '../../../components/PasswordInput'
 import Checkbox from '../../../components/Checkbox'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
-import Spinner from '../../../components/Spinner'
 import { getChangedFields } from '../../../utils/diffValues'
 import { getFormValidationError } from '../../../utils/formValidation'
-import { IconPlatforms, IconMail, IconLayers, IconDollar, IconPlusCircle } from '../../../components/icons'
+import { IconPlatforms, IconMail, IconLayers, IconDollar } from '../../../components/icons'
 
 const FIELD_LABELS = {
   platformName: 'Plataforma',
@@ -111,81 +112,90 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
+      <FormBody>
       <p className="text-xs text-gray-500 dark:text-gray-400">Los campos marcados con * son obligatorios.</p>
 
-      <Field label="Plataforma" required>
-        <IconSelect icon={IconPlatforms} value={form.platformId} onChange={handleChange('platformId')} required>
-          <option value="" disabled>
-            Elegir...
-          </option>
-          {platforms.map((platform) => (
-            <option key={platform.id} value={platform.id}>
-              {platform.name}
+      <FormSection title="Datos de la cuenta">
+        <Field
+          label="Plataforma"
+          required
+          hint={
+            selectedPlatform && (
+              <>
+                Precio de venta de {selectedPlatform.name}:{' '}
+                <span className="font-medium dark:text-gray-300">${selectedPlatform.sale_price}</span>
+              </>
+            )
+          }
+        >
+          <IconSelect icon={IconPlatforms} value={form.platformId} onChange={handleChange('platformId')} required>
+            <option value="" disabled>
+              Elegir...
             </option>
-          ))}
-        </IconSelect>
-        {selectedPlatform && (
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Precio de venta de {selectedPlatform.name}:{' '}
-            <span className="font-medium dark:text-gray-300">${selectedPlatform.sale_price}</span>
-          </p>
-        )}
-      </Field>
+            {platforms.map((platform) => (
+              <option key={platform.id} value={platform.id}>
+                {platform.name}
+              </option>
+            ))}
+          </IconSelect>
+        </Field>
 
-      <Field label="Email de la cuenta" required>
-        <IconInput
-          icon={IconMail}
-          type="email"
-          value={form.email}
-          onChange={handleChange('email')}
-          required
-          placeholder="Ingresar email"
-        />
-      </Field>
+        <Field label="Email de la cuenta" required>
+          <IconInput
+            icon={IconMail}
+            type="email"
+            value={form.email}
+            onChange={handleChange('email')}
+            required
+            placeholder="Ingresar email"
+          />
+        </Field>
 
-      <Field label="Contraseña" required>
-        <PasswordInput
-          value={form.password}
-          onChange={handleChange('password')}
-          required
-          placeholder="Ingresar contraseña"
-        />
-      </Field>
+        <Field label="Contraseña" required>
+          <PasswordInput
+            value={form.password}
+            onChange={handleChange('password')}
+            required
+            placeholder="Ingresar contraseña"
+          />
+        </Field>
+      </FormSection>
 
-      <Field label="Máx. perfiles" required>
-        <IconInput
-          icon={IconLayers}
-          type="number"
-          min="1"
-          value={form.maxProfiles}
-          onChange={handleChange('maxProfiles')}
-          required
-        />
-      </Field>
+      <FormSection title="Cupo y costo" columns={2}>
+        <Field label="Máx. perfiles" required>
+          <IconInput
+            icon={IconLayers}
+            type="number"
+            min="1"
+            value={form.maxProfiles}
+            onChange={handleChange('maxProfiles')}
+            required
+          />
+        </Field>
 
-      <Field label="Costo proveedor" required>
-        <IconInput
-          icon={IconDollar}
-          type="number"
-          step="0.01"
-          value={form.costPrice}
-          onChange={handleChange('costPrice')}
-          required
-        />
-      </Field>
+        <Field label="Costo proveedor" required>
+          <IconInput
+            icon={IconDollar}
+            type="number"
+            step="0.01"
+            value={form.costPrice}
+            onChange={handleChange('costPrice')}
+            required
+          />
+        </Field>
+      </FormSection>
 
       <Checkbox label="Cuenta activa" checked={form.isActive} onChange={handleChange('isActive')} />
 
-      <div className="mt-2 flex gap-3">
-        <Button type="button" variant="ghost" onClick={onCancel} className="flex-1 border border-gray-200 dark:border-gray-700">
-          Cancelar
-        </Button>
-        <Button type="submit" disabled={isSubmitting} className="flex-1">
-          {isSubmitting ? <Spinner /> : <IconPlusCircle />}
-          {isSubmitting ? 'Guardando...' : submitLabel}
-        </Button>
-      </div>
+      </FormBody>
+
+      <FormActions
+        onCancel={onCancel}
+        isSubmitting={isSubmitting}
+        submitLabel={submitLabel}
+        isEditing={Boolean(initialValues)}
+      />
     </form>
   )
 }

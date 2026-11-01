@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import Field from '../../../components/Field'
-import Button from '../../../components/Button'
+import FormActions from '../../../components/FormActions'
+import FormBody from '../../../components/FormBody'
+import FormSection from '../../../components/FormSection'
 import IconInput from '../../../components/IconInput'
 import FileInput from '../../../components/FileInput'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
-import Spinner from '../../../components/Spinner'
 import { getChangedFields } from '../../../utils/diffValues'
 import { getFormValidationError } from '../../../utils/formValidation'
-import { IconTag, IconDollar, IconPlusCircle } from '../../../components/icons'
+import { IconTag, IconDollar } from '../../../components/icons'
 
 const FIELD_LABELS = { name: 'Nombre', salePrice: 'Precio venta' }
 
@@ -58,48 +59,52 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
+      <FormBody>
       <p className="text-xs text-gray-500 dark:text-gray-400">Los campos marcados con * son obligatorios.</p>
 
-      <Field label="Nombre" required>
-        <IconInput
-          icon={IconTag}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          required
-          placeholder="Ingresar nombre"
-        />
-      </Field>
+      <FormSection title="Datos de la plataforma">
+        <Field label="Nombre" required>
+          <IconInput
+            icon={IconTag}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            required
+            placeholder="Ingresar nombre"
+          />
+        </Field>
 
-      <Field label="Precio de venta" required>
-        <IconInput
-          icon={IconDollar}
-          type="number"
-          step="0.01"
-          value={salePrice}
-          onChange={(event) => setSalePrice(event.target.value)}
-          required
-          placeholder="Precio fijo que le cobra al cliente"
-        />
-      </Field>
+        <Field label="Precio de venta" required hint="Precio fijo que se le cobra al cliente.">
+          <IconInput
+            icon={IconDollar}
+            type="number"
+            step="0.01"
+            value={salePrice}
+            onChange={(event) => setSalePrice(event.target.value)}
+            required
+            placeholder="Ingresar precio"
+          />
+        </Field>
+      </FormSection>
 
-      <Field label="Ícono (opcional)">
-        <FileInput
-          preview={iconPreview}
-          onChange={handleFileChange}
-          accept="image/png,image/jpeg,image/webp,image/svg+xml"
-        />
-      </Field>
+      <FormSection title="Imagen">
+        <Field label="Ícono (opcional)">
+          <FileInput
+            preview={iconPreview}
+            onChange={handleFileChange}
+            accept="image/png,image/jpeg,image/webp,image/svg+xml"
+          />
+        </Field>
+      </FormSection>
 
-      <div className="mt-2 flex gap-3">
-        <Button type="button" variant="ghost" onClick={onCancel} className="flex-1 border border-gray-200 dark:border-gray-700">
-          Cancelar
-        </Button>
-        <Button type="submit" disabled={isSubmitting} className="flex-1">
-          {isSubmitting ? <Spinner /> : <IconPlusCircle />}
-          {isSubmitting ? 'Guardando...' : submitLabel}
-        </Button>
-      </div>
+      </FormBody>
+
+      <FormActions
+        onCancel={onCancel}
+        isSubmitting={isSubmitting}
+        submitLabel={submitLabel}
+        isEditing={Boolean(initialValues)}
+      />
     </form>
   )
 }

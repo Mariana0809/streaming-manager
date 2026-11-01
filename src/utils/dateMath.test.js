@@ -4,8 +4,11 @@ import {
   daysBetween,
   daysUntil,
   getMonthRange,
+  getWeekRange,
+  getYearRange,
   toDateString,
   formatDaysUntil,
+  formatDaysUntilLong,
   daysUntilVariant,
 } from './dateMath'
 
@@ -183,6 +186,41 @@ describe('getMonthRange', () => {
   })
 })
 
+describe('getWeekRange', () => {
+  it('va de lunes a domingo para un día de entre semana', () => {
+    // 2026-10-14 es miércoles
+    expect(getWeekRange(new Date(2026, 9, 14))).toEqual({ start: '2026-10-12', end: '2026-10-18' })
+  })
+
+  it('el lunes es el primer día de su semana', () => {
+    expect(getWeekRange(new Date(2026, 9, 12))).toEqual({ start: '2026-10-12', end: '2026-10-18' })
+  })
+
+  it('el domingo pertenece a la semana que termina ese día', () => {
+    expect(getWeekRange(new Date(2026, 9, 18, 23, 59, 59))).toEqual({ start: '2026-10-12', end: '2026-10-18' })
+  })
+
+  it('cruza el fin de mes', () => {
+    // 2026-10-29 es jueves
+    expect(getWeekRange(new Date(2026, 9, 29))).toEqual({ start: '2026-10-26', end: '2026-11-01' })
+  })
+
+  it('cruza el fin de año', () => {
+    // 2026-12-31 es jueves
+    expect(getWeekRange(new Date(2026, 11, 31))).toEqual({ start: '2026-12-28', end: '2027-01-03' })
+  })
+})
+
+describe('getYearRange', () => {
+  it('abarca del 1 de enero al 31 de diciembre', () => {
+    expect(getYearRange(new Date(2026, 5, 15))).toEqual({ start: '2026-01-01', end: '2026-12-31' })
+  })
+
+  it('el último día del año sigue en el mismo año', () => {
+    expect(getYearRange(new Date(2026, 11, 31, 23, 59, 59))).toEqual({ start: '2026-01-01', end: '2026-12-31' })
+  })
+})
+
 describe('formatDaysUntil', () => {
   it('describe una suscripción vencida', () => {
     expect(formatDaysUntil(-5)).toBe('Vencida hace 5d')
@@ -194,6 +232,22 @@ describe('formatDaysUntil', () => {
 
   it('describe un vencimiento futuro', () => {
     expect(formatDaysUntil(12)).toBe('Vence en 12d')
+  })
+})
+
+describe('formatDaysUntilLong', () => {
+  it('describe lo vencido con la unidad en singular o plural', () => {
+    expect(formatDaysUntilLong(-1)).toBe('Vencida hace 1 día')
+    expect(formatDaysUntilLong(-13)).toBe('Vencida hace 13 días')
+  })
+
+  it('usa palabras para hoy y mañana', () => {
+    expect(formatDaysUntilLong(0)).toBe('Vence hoy')
+    expect(formatDaysUntilLong(1)).toBe('Vence mañana')
+  })
+
+  it('describe un vencimiento futuro en días', () => {
+    expect(formatDaysUntilLong(7)).toBe('Vence en 7 días')
   })
 })
 

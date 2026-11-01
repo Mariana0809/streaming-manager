@@ -13,6 +13,8 @@
 --   4. subscription-payments.sql   historial de pagos
 --   5. precio-por-plataforma.sql   el precio de venta pasó de la cuenta a la plataforma
 --   6. precio-por-suscripcion.sql  precio acordado con un cliente puntual
+--   7. historial-fechas-cascade.sql  el historial de fechas se borra con su suscripción
+--   8. pagos-protegidos.sql          una suscripción con pagos no se puede eliminar
 --
 -- Ejecutar en Supabase (SQL Editor).
 
@@ -79,7 +81,7 @@ comment on column subscriptions.price is
 -- Toda modificación de la fecha de vencimiento queda registrada con su motivo.
 create table subscription_date_changes (
   id bigint generated always as identity primary key,
-  subscription_id bigint not null references subscriptions(id),
+  subscription_id bigint not null references subscriptions(id) on delete cascade,
   previous_end_date date not null,
   new_end_date date not null,
   reason text not null,
@@ -90,7 +92,7 @@ create index subscription_date_changes_subscription_id_idx on subscription_date_
 -- Cada cobro registrado. Es la fuente de los ingresos del reporte mensual.
 create table subscription_payments (
   id bigint generated always as identity primary key,
-  subscription_id bigint not null references subscriptions(id) on delete cascade,
+  subscription_id bigint not null references subscriptions(id) on delete restrict,
   amount numeric(10,2) not null,
   paid_at date not null default current_date,
   created_at timestamptz not null default now()

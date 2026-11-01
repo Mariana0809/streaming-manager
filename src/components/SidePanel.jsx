@@ -21,9 +21,9 @@ function SidePanel({ isOpen, onClose, title, description, children }) {
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-gray-100 p-5 dark:border-gray-800">
+        <div className="flex items-start justify-between gap-3 border-b border-gray-100 bg-gray-50 p-5 dark:border-gray-800 dark:bg-gray-800/40">
           <div>
-            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-50">{title}</h2>
+            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-50">{title}</h2>
             {description && <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{description}</p>}
           </div>
           <button
@@ -35,7 +35,8 @@ function SidePanel({ isOpen, onClose, title, description, children }) {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5">{children}</div>
+        {/* Cada formulario hace scroll por dentro (FormBody) y deja su botonera fija abajo. */}
+        <div className="flex min-h-0 flex-1 flex-col px-5 pt-5">{children}</div>
       </aside>
     </>
   )

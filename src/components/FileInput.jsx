@@ -5,20 +5,29 @@ function FileInput({ onChange, preview, accept }) {
   const inputRef = useRef(null)
 
   return (
-    <div className="flex items-center gap-3">
-      {preview && <img src={preview} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />}
-
+    <>
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="flex flex-1 items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-left text-sm text-gray-600 shadow-sm transition hover:border-gray-400 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-gray-500 dark:hover:bg-gray-700"
+        className="flex w-full items-center gap-3 rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-4 text-left transition hover:border-violet-400 hover:bg-violet-50/60 dark:border-gray-600 dark:bg-gray-800 dark:hover:border-violet-500 dark:hover:bg-violet-500/5"
       >
-        <IconUpload className="h-4 w-4 text-gray-400 dark:text-gray-500" />
-        {preview ? 'Cambiar imagen' : 'Elegir imagen'}
+        {preview ? (
+          <img src={preview} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+        ) : (
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300">
+            <IconUpload className="h-5 w-5" />
+          </span>
+        )}
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold text-gray-700 dark:text-gray-200">
+            {preview ? 'Cambiar imagen' : 'Elegir imagen'}
+          </span>
+          <span className="block text-xs text-gray-500 dark:text-gray-400">PNG, JPG, WEBP o SVG · máximo 2 MB</span>
+        </span>
       </button>
 
       <input ref={inputRef} type="file" accept={accept} onChange={onChange} className="hidden" />
-    </div>
+    </>
   )
 }
 

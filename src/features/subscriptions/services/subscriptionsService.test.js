@@ -12,6 +12,7 @@ const {
   createSubscription,
   updateSubscription,
   deleteSubscription,
+  setSubscriptionActive,
   renewSubscription,
   getPaymentsThisMonth,
   getSubscriptions,
@@ -467,6 +468,22 @@ describe('columnas que piden las consultas', () => {
     expect(findCall('subscriptions', 'select').columns).toContain('sale_price')
   })
 
+  it('la lista marca qué suscripciones tienen pagos y no expone el detalle de los pagos', async () => {
+    state.responses.subscriptions = [
+      ok([
+        { id: 1, subscription_payments: [{ id: 10 }] },
+        { id: 2, subscription_payments: [] },
+      ]),
+    ]
+
+    const result = await getSubscriptions()
+
+    expect(result).toEqual([
+      { id: 1, has_payments: true },
+      { id: 2, has_payments: false },
+    ])
+  })
+
   it('el detalle trae el precio de lista para poder mostrarlo', async () => {
     state.responses.subscriptions = [ok({ id: 42 })]
 
@@ -526,6 +543,45 @@ describe('precio por plataforma', () => {
   })
 })
 
+describe('dar de baja y reactivar una suscripción', () => {
+  it('desactivar solo cambia is_active y no consulta el cupo', async () => {
+    state.responses.subscriptions = [ok(null)]
+
+    await setSubscriptionActive(42, false)
+
+    const update = findCall('subscriptions', 'update')
+    expect(update.payload).toEqual({ is_active: false })
+    expect(update.filters).toContainEqual(['eq', 'id', 42])
+    expect(countCalls('accounts', 'select')).toBe(0)
+  })
+
+  it('no toca pagos ni historial al dar de baja', async () => {
+    state.responses.subscriptions = [ok(null)]
+
+    await setSubscriptionActive(42, false)
+
+    expect(countCalls('subscription_payments', 'delete')).toBe(0)
+    expect(countCalls('subscriptions', 'delete')).toBe(0)
+  })
+
+  it('reactiva cuando la cuenta tiene cupo', async () => {
+    state.responses.subscriptions = [ok({ account_id: 7 }), ok(null, { count: 1 }), ok(null)]
+    state.responses.accounts = [ok({ max_profiles: 2 })]
+
+    await setSubscriptionActive(42, true)
+
+    expect(findCall('subscriptions', 'update').payload).toEqual({ is_active: true })
+  })
+
+  it('rechaza reactivar si la cuenta ya está llena', async () => {
+    state.responses.subscriptions = [ok({ account_id: 7 }), ok(null, { count: 2 })]
+    state.responses.accounts = [ok({ max_profiles: 2 })]
+
+    await expect(setSubscriptionActive(42, true)).rejects.toThrow('No hay cupo disponible')
+    expect(countCalls('subscriptions', 'update')).toBe(0)
+  })
+})
+
 describe('la cuenta se desactiva sola al quedar sin suscripciones', () => {
   it('desactiva la cuenta si la suscripción eliminada era la última que la usaba', async () => {
     state.responses.subscriptions = [ok({ account_id: 7 }), ok(null), ok(null, { count: 0 })]
@@ -546,12 +602,17 @@ describe('la cuenta se desactiva sola al quedar sin suscripciones', () => {
     expect(countCalls('accounts', 'update')).toBe(0)
   })
 
-  it('traduce el error si la suscripción tiene historial de fecha asociado', async () => {
+  it('explica que no se puede eliminar si la suscripción tiene pagos registrados', async () => {
     state.responses.subscriptions = [ok({ account_id: 7 }), fails({ code: '23503' })]
 
-    await expect(deleteSubscription(42)).rejects.toThrow(
-      'No es posible eliminar esta suscripción porque tiene historial de cambios de fecha asociado.'
-    )
+    await expect(deleteSubscription(42)).rejects.toThrow('tiene pagos registrados')
+    expect(countCalls('accounts', 'update')).toBe(0)
+  })
+
+  it('no toca la cuenta si el borrado falla por otro motivo', async () => {
+    state.responses.subscriptions = [ok({ account_id: 7 }), fails({ code: '42501' })]
+
+    await expect(deleteSubscription(42)).rejects.toBeTruthy()
     expect(countCalls('accounts', 'update')).toBe(0)
   })
 })

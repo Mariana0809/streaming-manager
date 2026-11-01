@@ -42,10 +42,40 @@ export function getMonthRange(reference = new Date()) {
   }
 }
 
+// Semana (lunes a domingo) a la que pertenece `reference`, como "YYYY-MM-DD".
+export function getWeekRange(reference = new Date()) {
+  const year = reference.getFullYear()
+  const month = reference.getMonth()
+  const day = reference.getDate()
+  // getDay(): domingo = 0. Se cuenta desde el lunes, que es como se lee la semana acá.
+  const daysSinceMonday = (reference.getDay() + 6) % 7
+
+  return {
+    start: toDateString(new Date(year, month, day - daysSinceMonday)),
+    end: toDateString(new Date(year, month, day - daysSinceMonday + 6)),
+  }
+}
+
+// Primer y último día del año de `reference`, como "YYYY-MM-DD".
+export function getYearRange(reference = new Date()) {
+  const year = reference.getFullYear()
+
+  return { start: `${year}-01-01`, end: `${year}-12-31` }
+}
+
 export function formatDaysUntil(days) {
   if (days < 0) return `Vencida hace ${Math.abs(days)}d`
   if (days === 0) return 'Vence hoy'
   return `Vence en ${days}d`
+}
+
+// Versión con las palabras completas, para donde hay espacio (la tarjeta).
+export function formatDaysUntilLong(days) {
+  const unit = (n) => `${n} ${n === 1 ? 'día' : 'días'}`
+  if (days < 0) return `Vencida hace ${unit(Math.abs(days))}`
+  if (days === 0) return 'Vence hoy'
+  if (days === 1) return 'Vence mañana'
+  return `Vence en ${unit(days)}`
 }
 
 export function daysUntilVariant(days) {

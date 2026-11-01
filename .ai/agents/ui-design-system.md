@@ -81,12 +81,14 @@ Manual, no sigue `prefers-color-scheme`. `ThemeProvider` (afuera de `AuthProvide
 en `App.jsx`, para que también se vea en `/login`) guarda la elección en
 `localStorage` y alterna la clase `dark` en `<html>`.
 
-El control es `ThemeSwitch` (definido en `AdminLayout.jsx`, un solo consumidor):
-un interruptor con sol y luna fijos en los extremos —afuera del recorrido de la
-perilla, para que nunca queden tapados— y la perilla deslizándose entre los dos.
-Vive arriba a la derecha: fijo en la esquina en escritorio, y dentro de la barra
-superior (junto al botón de abrir menú) en celular. Ya no está en la barra
-lateral.
+El control es `ThemeSwitch` (definido en `AdminLayout.jsx`): un interruptor de
+una sola pieza, con el sol o la luna dentro de la perilla. En escritorio vive en
+el pie de la barra lateral, debajo del usuario y arriba de "Cerrar sesión", sin
+rótulo; con la barra colapsada no entra y queda un botón con el ícono del modo
+al que pasa. En celular está en la barra superior,
+junto al botón de abrir menú. Ya no hay nada fijo en la esquina: así los botones
+de acción de `PageHeader` llegan al borde derecho del contenido. La barra
+lateral es `sticky` a la altura de la pantalla, para que el pie se vea siempre.
 
 Tabla de equivalencia — se usa siempre esta, no se improvisa por archivo:
 
@@ -133,6 +135,7 @@ Los valores están fijados y no se cambian sin revisar el conjunto:
 50  barra lateral
 60  fondo oscuro del panel lateral
 70  panel lateral
+75  lista desplegable de IconSelect (va en un portal, por encima del panel lateral)
 80  fondo oscuro del dialogo
 90  dialogo de confirmacion
 ```

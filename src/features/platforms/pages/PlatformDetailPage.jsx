@@ -1,19 +1,21 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { usePlatform } from '../hooks/usePlatform'
 import { updatePlatform, deletePlatform } from '../services/platformsService'
 import PlatformForm from '../components/PlatformForm'
+import BackLink from '../../../components/BackLink'
 import Card from '../../../components/Card'
 import Button from '../../../components/Button'
 import PlatformIcon from '../../../components/PlatformIcon'
 import SidePanel from '../../../components/SidePanel'
+import Stat from '../../../components/Stat'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
 import { getFriendlyError } from '../../../utils/errors'
 import Spinner from '../../../components/Spinner'
-import { IconPencil, IconTrash } from '../../../components/icons'
+import { IconPencil, IconTrash, IconDollar } from '../../../components/icons'
 
 function PlatformDetailPage() {
   const confirm = useConfirm()
@@ -73,44 +75,38 @@ function PlatformDetailPage() {
   }
 
   return (
-    <div>
-      <Link to="/plataformas" className="mb-4 inline-block text-sm text-violet-600 hover:underline">
-        ← Volver a Plataformas
-      </Link>
+    <div className="max-w-5xl">
+      <BackLink to="/plataformas">Volver a Plataformas</BackLink>
 
-      <Card className="max-w-md">
-        <div className="flex items-center gap-3">
-          <PlatformIcon name={platform.name} iconUrl={platform.icon_url} />
-          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50">{platform.name}</h1>
-        </div>
+      <div className="flex flex-col gap-4">
+        <Card className="flex flex-col gap-5 p-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-4">
+              <PlatformIcon name={platform.name} iconUrl={platform.icon_url} />
+              <h1 className="truncate text-2xl font-bold text-gray-900 dark:text-gray-50">{platform.name}</h1>
+            </div>
 
-        <div className="mt-4 border-t border-gray-100 pt-4 dark:border-gray-800">
-          <p className="text-sm text-gray-500 dark:text-gray-400">Precio de venta</p>
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-50">${platform.sale_price}</p>
-        </div>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={() => setIsEditing(true)}>
+                <IconPencil />
+                Editar
+              </Button>
+              <Button variant="outline-danger" onClick={handleDelete} disabled={isDeleting}>
+                {isDeleting ? <Spinner /> : <IconTrash />}
+                Eliminar
+              </Button>
+            </div>
+          </div>
 
-        {!isEditing && <ErrorBanner error={actionError} className="mt-4" />}
+          <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-800">
+            <Stat icon={IconDollar} tone="violet" label="Precio de venta">
+              ${platform.sale_price}
+            </Stat>
+          </div>
+        </Card>
 
-        <div className="mt-6 flex gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
-          <Button
-            variant="ghost"
-            onClick={() => setIsEditing(true)}
-            className="!px-2"
-            aria-label="Editar plataforma"
-          >
-            <IconPencil />
-          </Button>
-          <Button
-            variant="outline-danger"
-            onClick={handleDelete}
-            disabled={isDeleting}
-            className="!px-2"
-            aria-label="Eliminar plataforma"
-          >
-            {isDeleting ? <Spinner /> : <IconTrash />}
-          </Button>
-        </div>
-      </Card>
+        {!isEditing && <ErrorBanner error={actionError} />}
+      </div>
 
       <SidePanel
         isOpen={isEditing}

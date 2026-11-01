@@ -6,6 +6,31 @@
    reaccionar a la clase `dark` en <html> en vez de a `prefers-color-scheme`. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Otra excepción documentada: la barra de scroll nativa (con flechas y fondo
+   blanco) desentona sobre todo en modo oscuro, y Tailwind no trae utilidades
+   para ella. Se usan las propiedades estándar, que cubren toda la app (página,
+   panel lateral, listas y tablas) sin repetir clases en cada contenedor. */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gray-300) transparent;
+  }
+  .dark,
+  .dark * {
+    scrollbar-color: var(--color-gray-700) transparent;
+  }
+
+  /* La barra de la página entera es transparente y deja ver el lienzo del
+     navegador, que por defecto es blanco: el fondo de la app vive en un
+     contenedor interno, así que se repite acá para que el lienzo coincida. */
+  html {
+    background-color: var(--color-gray-100);
+  }
+  html.dark {
+    background-color: var(--color-gray-950);
+  }
+}
+
 /* Otra excepción documentada: aísla lo que se imprime (ver
    ui-design-system.md). Sin esto, `window.print()` sacaría la barra lateral y
    el resto de la pantalla junto con el contenido — así solo se ve `.print-area`. */

@@ -4,18 +4,30 @@ import { useAccount } from '../hooks/useAccount'
 import { updateAccount, deleteAccount } from '../services/accountsService'
 import { useSubscriptions } from '../../subscriptions/hooks/useSubscriptions'
 import AccountForm from '../components/AccountForm'
+import BackLink from '../../../components/BackLink'
 import Card from '../../../components/Card'
 import Badge from '../../../components/Badge'
 import Button from '../../../components/Button'
 import PlatformIcon from '../../../components/PlatformIcon'
 import SidePanel from '../../../components/SidePanel'
+import Stat from '../../../components/Stat'
+import SectionTitle from '../../../components/SectionTitle'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
 import { getFriendlyError } from '../../../utils/errors'
 import Spinner from '../../../components/Spinner'
-import { IconPencil, IconTrash, IconPower } from '../../../components/icons'
+import {
+  IconPencil,
+  IconTrash,
+  IconPower,
+  IconDollar,
+  IconTag,
+  IconLayers,
+  IconLock,
+  IconSubscriptions,
+} from '../../../components/icons'
 import { daysUntil, formatDaysUntil, daysUntilVariant } from '../../../utils/dateMath'
 
 function AccountDetailPage() {
@@ -105,98 +117,100 @@ function AccountDetailPage() {
   }
 
   return (
-    <div>
-      <Link to="/cuentas" className="mb-4 inline-block text-sm text-violet-600 hover:underline">
-        ← Volver a Cuentas
-      </Link>
+    <div className="max-w-5xl">
+      <BackLink to="/cuentas">Volver a Cuentas</BackLink>
 
-      <Card className="max-w-xl">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <PlatformIcon name={account.platforms?.name ?? '?'} iconUrl={account.platforms?.icon_url} />
-            <div>
-              <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100">{account.platforms?.name}</h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400">{account.email}</p>
+      <div className="flex flex-col gap-4">
+        <Card className="flex flex-col gap-5 p-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-4">
+              <PlatformIcon name={account.platforms?.name ?? '?'} iconUrl={account.platforms?.icon_url} />
+              <div className="min-w-0">
+                <h1 className="truncate text-2xl font-bold text-gray-900 dark:text-gray-50">
+                  {account.platforms?.name}
+                </h1>
+                <p className="truncate text-sm text-gray-500 dark:text-gray-400">{account.email}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <Badge variant={account.is_active ? 'success' : 'neutral'}>
+                    {account.is_active ? 'Activa' : 'Inactiva'}
+                  </Badge>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                onClick={handleToggleActive}
+                disabled={isToggling}
+                className={account.is_active ? 'text-amber-600' : 'text-emerald-600'}
+              >
+                {isToggling ? <Spinner /> : <IconPower />}
+                {account.is_active ? 'Desactivar' : 'Activar'}
+              </Button>
+              <Button variant="outline" onClick={() => setIsEditing(true)}>
+                <IconPencil />
+                Editar
+              </Button>
+              <Button variant="outline-danger" onClick={handleDelete} disabled={isDeleting}>
+                {isDeleting ? <Spinner /> : <IconTrash />}
+                Eliminar
+              </Button>
             </div>
           </div>
-          <Badge variant={account.is_active ? 'success' : 'neutral'} className="shrink-0">
-            {account.is_active ? 'Activa' : 'Inactiva'}
-          </Badge>
+
+          <div className="grid gap-3 rounded-lg bg-gray-50 p-4 dark:bg-gray-800 sm:grid-cols-3">
+            <Stat icon={IconDollar} tone="violet" label="Precio de venta">
+              ${account.platforms?.sale_price}
+            </Stat>
+            <Stat icon={IconTag} tone="gray" label="Costo">
+              ${account.cost_price}
+            </Stat>
+            <Stat icon={IconLayers} tone="gray" label="Máx. perfiles">
+              {account.max_profiles}
+            </Stat>
+          </div>
+        </Card>
+
+        {!isEditing && <ErrorBanner error={actionError} />}
+
+        <div className="grid items-start gap-4 lg:grid-cols-2">
+          <Card className="p-5">
+            <SectionTitle icon={IconLock}>Datos de acceso</SectionTitle>
+            <Stat
+              icon={IconLock}
+              tone="violet"
+              label="Contraseña"
+              valueClassName="break-all font-mono text-gray-900 dark:text-gray-50"
+            >
+              {account.password ?? 'sin datos'}
+            </Stat>
+          </Card>
+
+          <Card className="p-5">
+            <SectionTitle icon={IconSubscriptions}>Suscripciones asociadas</SectionTitle>
+            {accountSubscriptions.length === 0 ? (
+              <p className="text-sm text-gray-500 dark:text-gray-400">Ninguna suscripción usa esta cuenta todavía.</p>
+            ) : (
+              <ul className="space-y-2">
+                {accountSubscriptions.map((sub) => (
+                  <li key={sub.id}>
+                    <Link
+                      to={`/suscripciones/${sub.id}`}
+                      className="flex items-center justify-between gap-3 rounded-lg bg-gray-50 p-3 text-sm transition hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700"
+                    >
+                      <span className="font-semibold text-gray-800 dark:text-gray-100">{sub.clients?.name}</span>
+                      <Badge variant={daysUntilVariant(daysUntil(sub.end_date))}>
+                        {formatDaysUntil(daysUntil(sub.end_date))}
+                      </Badge>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
         </div>
-
-        <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <dt className="text-gray-500 dark:text-gray-400">Contraseña</dt>
-            <dd className="font-medium text-gray-800 dark:text-gray-100">{account.password ?? 'sin datos'}</dd>
-          </div>
-          <div>
-            <dt className="text-gray-500 dark:text-gray-400">Máx. perfiles</dt>
-            <dd className="font-medium text-gray-800 dark:text-gray-100">{account.max_profiles}</dd>
-          </div>
-          <div>
-            <dt className="text-gray-500 dark:text-gray-400">Precio venta</dt>
-            <dd className="font-medium text-gray-800 dark:text-gray-100">${account.platforms?.sale_price}</dd>
-          </div>
-          <div>
-            <dt className="text-gray-500 dark:text-gray-400">Costo</dt>
-            <dd className="font-medium text-gray-800 dark:text-gray-100">${account.cost_price}</dd>
-          </div>
-        </dl>
-
-        <div className="mt-6 border-t border-gray-100 pt-4 dark:border-gray-800">
-          <h2 className="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Suscripciones asociadas</h2>
-          {accountSubscriptions.length === 0 ? (
-            <p className="text-sm text-gray-500 dark:text-gray-400">Ninguna suscripción usa esta cuenta todavía.</p>
-          ) : (
-            <ul className="space-y-2">
-              {accountSubscriptions.map((sub) => (
-                <li key={sub.id}>
-                  <Link
-                    to={`/suscripciones/${sub.id}`}
-                    className="flex items-center justify-between gap-3 rounded bg-gray-50 p-2 text-sm transition hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700"
-                  >
-                    <span className="font-medium text-gray-700 dark:text-gray-300">{sub.clients?.name}</span>
-                    <Badge variant={daysUntilVariant(daysUntil(sub.end_date))}>
-                      {formatDaysUntil(daysUntil(sub.end_date))}
-                    </Badge>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        {!isEditing && <ErrorBanner error={actionError} className="mt-4" />}
-
-        <div className="mt-6 flex gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
-          <Button
-            variant="ghost"
-            onClick={handleToggleActive}
-            disabled={isToggling}
-            className={`!px-2 ${account.is_active ? 'text-amber-600 hover:text-amber-700' : 'text-emerald-600 hover:text-emerald-700'}`}
-            aria-label={account.is_active ? 'Desactivar cuenta' : 'Activar cuenta'}
-          >
-            {isToggling ? <Spinner /> : <IconPower />}
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => setIsEditing(true)}
-            className="!px-2"
-            aria-label="Editar cuenta"
-          >
-            <IconPencil />
-          </Button>
-          <Button
-            variant="outline-danger"
-            onClick={handleDelete}
-            disabled={isDeleting}
-            className="!px-2"
-            aria-label="Eliminar cuenta"
-          >
-            {isDeleting ? <Spinner /> : <IconTrash />}
-          </Button>
-        </div>
-      </Card>
+      </div>
 
       <SidePanel
         isOpen={isEditing}

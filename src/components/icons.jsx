@@ -279,6 +279,15 @@ export function IconChevronDown({ className = 'h-4 w-4' }) {
   )
 }
 
+export function IconArrowLeft({ className = 'h-4 w-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>
+      <line x1="19" y1="12" x2="5" y2="12" />
+      <polyline points="12 19 5 12 12 5" />
+    </svg>
+  )
+}
+
 // Calendario con un "+": se usa para "Renovar" — comunica mejor "sumar
 // tiempo a la suscripción" que un ícono genérico de refrescar.
 export function IconCalendarPlus({ className = 'h-4 w-4' }) {

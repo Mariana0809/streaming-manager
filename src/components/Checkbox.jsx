@@ -6,7 +6,7 @@ import { IconCheck } from './icons'
 function Checkbox({ label, className = '', ...props }) {
   return (
     <label
-      className={`flex cursor-pointer select-none items-center gap-2 text-sm text-gray-700 dark:text-gray-300 ${className}`}
+      className={`flex cursor-pointer select-none items-center gap-2.5 text-sm font-medium text-gray-700 dark:text-gray-200 ${className}`}
     >
       <span className="relative inline-flex h-5 w-5 shrink-0 items-center justify-center">
         <input

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import Card from '../../../components/Card'
 import Button from '../../../components/Button'
 import Spinner from '../../../components/Spinner'
+import Stat from '../../../components/Stat'
 import { IconPhone, IconPencil, IconTrash } from '../../../components/icons'
 import { colorFromString } from '../../../utils/colorFromString'
 import { getInitials } from '../../../utils/getInitials'
@@ -10,7 +11,7 @@ function ClientCard({ client, onEdit, onDelete, isDeleting }) {
   const { bg, text } = colorFromString(client.name)
 
   return (
-    <Card className="flex flex-col gap-4">
+    <Card className="flex h-full flex-col gap-4">
       <div className="flex items-center gap-3">
         <span
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold ${bg} ${text}`}
@@ -19,30 +20,34 @@ function ClientCard({ client, onEdit, onDelete, isDeleting }) {
         </span>
         <Link
           to={`/clientes/${client.id}`}
-          className="truncate font-semibold text-gray-900 hover:text-violet-600 dark:text-gray-100 dark:hover:text-violet-400"
+          className="truncate font-semibold text-gray-900 hover:text-violet-600 dark:text-gray-50 dark:hover:text-violet-400"
         >
           {client.name}
         </Link>
       </div>
 
-      <div className="border-t border-gray-100 pt-3 text-sm text-gray-600 dark:border-gray-800 dark:text-gray-300">
-        <div className="flex items-center gap-2">
-          <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${bg} ${text}`}>
-            <IconPhone className="h-3.5 w-3.5" />
-          </span>
+      <div className="rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
+        <Stat icon={IconPhone} tone="violet" label="Teléfono">
           {client.phone ?? 'sin teléfono'}
-        </div>
+        </Stat>
       </div>
 
-      <div className="flex justify-end gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
-        <Button variant="ghost" onClick={() => onEdit(client)} className="!px-2" aria-label={`Editar ${client.name}`}>
+      <div className="mt-auto flex justify-end gap-1 border-t border-gray-100 pt-3 dark:border-gray-800">
+        <Button
+          variant="ghost"
+          onClick={() => onEdit(client)}
+          className="!px-2"
+          title="Editar"
+          aria-label={`Editar ${client.name}`}
+        >
           <IconPencil />
         </Button>
         <Button
-          variant="outline-danger"
+          variant="ghost"
           onClick={() => onDelete(client)}
           disabled={isDeleting}
-          className="!px-2"
+          className="!px-2 text-red-600 hover:text-red-700"
+          title="Eliminar"
           aria-label={`Eliminar ${client.name}`}
         >
           {isDeleting ? <Spinner /> : <IconTrash />}

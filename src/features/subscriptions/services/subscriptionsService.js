@@ -19,11 +19,16 @@ async function recordPayment(subscriptionId, amount) {
 export async function getSubscriptions() {
   const { data, error } = await supabase
     .from('subscriptions')
-    .select('*, clients(name), accounts(email, platforms(name, icon_url, sale_price))')
+    .select('*, clients(name), accounts(email, platforms(name, icon_url, sale_price)), subscription_payments(id)')
 
   if (error) throw error
 
-  return data
+  // Con pagos registrados no se puede eliminar (ver deleteSubscription): la
+  // lista solo necesita saber si hay alguno, no el detalle.
+  return data.map(({ subscription_payments: payments, ...subscription }) => ({
+    ...subscription,
+    has_payments: payments.length > 0,
+  }))
 }
 
 export async function getSubscriptionById(id) {
@@ -173,6 +178,26 @@ export async function updateSubscription(id, updates) {
   return data
 }
 
+// Desactivar libera el perfil de la cuenta; reactivar lo vuelve a ocupar, por
+// eso exige cupo. La baja conserva los pagos, a diferencia de eliminar.
+export async function setSubscriptionActive(id, isActive) {
+  if (isActive) {
+    const { data: current, error: currentError } = await supabase
+      .from('subscriptions')
+      .select('account_id')
+      .eq('id', id)
+      .single()
+
+    if (currentError) throw currentError
+
+    await assertAccountHasCapacity(current.account_id, id)
+  }
+
+  const { error } = await supabase.from('subscriptions').update({ is_active: isActive }).eq('id', id)
+
+  if (error) throw error
+}
+
 export async function getDateChanges(subscriptionId) {
   const { data, error } = await supabase
     .from('subscription_date_changes')
@@ -188,8 +213,11 @@ export async function getDateChanges(subscriptionId) {
 // Todos los pagos registrados dentro del mes calendario actual, con la
 // plataforma de cada uno (para el reporte de ganancias del Dashboard).
 export async function getPaymentsThisMonth() {
-  const { start, end } = getMonthRange()
+  return getPaymentsInRange(getMonthRange())
+}
 
+// Pagos con fecha entre `start` y `end` (ambas inclusive, "YYYY-MM-DD").
+export async function getPaymentsInRange({ start, end }) {
   const { data, error } = await supabase
     .from('subscription_payments')
     .select('amount, paid_at, subscriptions(accounts(platforms(name)))')
@@ -268,10 +296,10 @@ export async function deleteSubscription(id) {
   const { error } = await supabase.from('subscriptions').delete().eq('id', id)
 
   if (error) {
-    // 23503 = foreign_key_violation: hay un historial de cambio de fecha que la referencia
+    // 23503 = foreign_key_violation: los pagos cobrados protegen la suscripción
     if (error.code === '23503') {
       throw new AppError(
-        'No es posible eliminar esta suscripción porque tiene historial de cambios de fecha asociado.'
+        'No es posible eliminar esta suscripción porque tiene pagos registrados, que forman parte de sus reportes de ingresos. Si el cliente ya no continúa, dé de baja la suscripción en lugar de eliminarla.'
       )
     }
     throw error

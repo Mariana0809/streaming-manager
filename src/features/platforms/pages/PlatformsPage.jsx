@@ -14,7 +14,9 @@ import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
 import { getFriendlyError } from '../../../utils/errors'
-import { IconPlatforms, IconPlusCircle, IconSearch, IconDashboard, IconTable } from '../../../components/icons'
+import Toolbar from '../../../components/Toolbar'
+import ViewToggle from '../../../components/ViewToggle'
+import { IconPlatforms, IconPlusCircle, IconSearch } from '../../../components/icons'
 
 function getStoredView() {
   try {
@@ -130,14 +132,16 @@ function PlatformsPage() {
         icon={IconPlatforms}
         title="Plataformas"
         subtitle="Los servicios de streaming que administra."
+        actions={
+          <Button onClick={openCreatePanel}>
+            <IconPlusCircle />
+            Nueva plataforma
+          </Button>
+        }
       />
 
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Button onClick={openCreatePanel}>
-          <IconPlusCircle />
-          Nueva plataforma
-        </Button>
-        <div className="sm:max-w-xs sm:flex-1">
+      <Toolbar>
+        <div className="min-w-48 flex-1">
           <IconInput
             icon={IconSearch}
             value={search}
@@ -145,36 +149,8 @@ function PlatformsPage() {
             placeholder="Buscar plataformas..."
           />
         </div>
-
-        <div className="inline-flex items-center gap-1 self-start rounded-lg border border-gray-200 bg-white p-1 dark:border-gray-700 dark:bg-gray-900">
-          <button
-            type="button"
-            onClick={() => setView('cards')}
-            aria-label="Ver en tarjetas"
-            aria-pressed={view === 'cards'}
-            className={`rounded-md p-1.5 transition ${
-              view === 'cards'
-                ? 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400'
-                : 'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'
-            }`}
-          >
-            <IconDashboard className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setView('table')}
-            aria-label="Ver en tabla"
-            aria-pressed={view === 'table'}
-            className={`rounded-md p-1.5 transition ${
-              view === 'table'
-                ? 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400'
-                : 'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'
-            }`}
-          >
-            <IconTable className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
+        <ViewToggle value={view} onChange={setView} />
+      </Toolbar>
 
       {filteredPlatforms.length === 0 ? (
         <p className="text-gray-500 dark:text-gray-400">
@@ -184,9 +160,11 @@ function PlatformsPage() {
         </p>
       ) : (
         <>
-          <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
-            Mostrando {filteredPlatforms.length} de {platforms.length} plataformas
-          </p>
+          {filteredPlatforms.length !== platforms.length && (
+            <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
+              Mostrando {filteredPlatforms.length} de {platforms.length} plataformas
+            </p>
+          )}
           {view === 'cards' ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredPlatforms.map((platform) => (

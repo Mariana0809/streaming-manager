@@ -4,6 +4,7 @@ import {
   createSubscription,
   updateSubscription,
   deleteSubscription,
+  setSubscriptionActive,
   renewSubscription,
 } from '../services/subscriptionsService'
 import SubscriptionForm from '../components/SubscriptionForm'
@@ -11,9 +12,12 @@ import SubscriptionCard from '../components/SubscriptionCard'
 import SubscriptionTable from '../components/SubscriptionTable'
 import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
+import IconSelect from '../../../components/IconSelect'
 import FilterChips from '../../../components/FilterChips'
 import SidePanel from '../../../components/SidePanel'
 import PageHeader from '../../../components/PageHeader'
+import Toolbar from '../../../components/Toolbar'
+import ViewToggle from '../../../components/ViewToggle'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
@@ -23,11 +27,8 @@ import {
   IconSubscriptions,
   IconPlusCircle,
   IconSearch,
-  IconDashboard,
-  IconTable,
   IconPrinter,
 } from '../../../components/icons'
-import { inputClass } from '../../../utils/formStyles'
 import { addDays, daysUntil } from '../../../utils/dateMath'
 import { getSubscriptionPrice } from '../utils/subscriptionPrice'
 
@@ -54,6 +55,7 @@ function SubscriptionsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
   const [renewingId, setRenewingId] = useState(null)
+  const [togglingId, setTogglingId] = useState(null)
   const [actionError, setActionError] = useState(null)
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('soonest')
@@ -124,6 +126,29 @@ function SubscriptionsPage() {
     }
   }
 
+  async function handleToggleActive(subscription) {
+    const activating = !subscription.is_active
+
+    const confirmed = await confirm({
+      title: activating ? 'Reactivar suscripción' : 'Dar de baja la suscripción',
+      message: activating
+        ? `¿Reactivar la suscripción de ${subscription.clients?.name}? Volverá a ocupar un perfil de la cuenta.`
+        : `¿Dar de baja la suscripción de ${subscription.clients?.name}? Liberará su perfil en la cuenta y se conservarán sus pagos.`,
+      confirmLabel: activating ? 'Reactivar' : 'Dar de baja',
+    })
+    if (!confirmed) return
+
+    setTogglingId(subscription.id)
+    try {
+      await setSubscriptionActive(subscription.id, activating)
+      await refetch()
+    } catch (err) {
+      await alert({ title: 'No se pudo actualizar', message: getFriendlyError(err) })
+    } finally {
+      setTogglingId(null)
+    }
+  }
+
   async function handleRenew(subscription) {
     const newEndDate = addDays(subscription.end_date, 30)
 
@@ -191,14 +216,22 @@ function SubscriptionsPage() {
         icon={IconSubscriptions}
         title="Suscripciones"
         subtitle="Qué cliente está suscrito a qué cuenta, y cuándo vence."
+        actions={
+          <>
+            <Button variant="outline" onClick={handlePrint} disabled={visibleSubscriptions.length === 0}>
+              <IconPrinter />
+              Imprimir / PDF
+            </Button>
+            <Button onClick={openCreatePanel}>
+              <IconPlusCircle />
+              Nueva suscripción
+            </Button>
+          </>
+        }
       />
 
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Button onClick={openCreatePanel}>
-          <IconPlusCircle />
-          Nueva suscripción
-        </Button>
-        <div className="sm:max-w-xs sm:flex-1">
+      <Toolbar>
+        <div className="min-w-48 flex-1">
           <IconInput
             icon={IconSearch}
             value={search}
@@ -206,58 +239,6 @@ function SubscriptionsPage() {
             placeholder="Buscar suscripciones..."
           />
         </div>
-        <select
-          value={sortBy}
-          onChange={(event) => setSortBy(event.target.value)}
-          className={`${inputClass} sm:w-48`}
-        >
-          {SORT_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-
-        <Button
-          variant="outline"
-          onClick={handlePrint}
-          disabled={visibleSubscriptions.length === 0}
-        >
-          <IconPrinter />
-          Imprimir / PDF
-        </Button>
-
-        <div className="inline-flex items-center gap-1 self-start rounded-lg border border-gray-200 bg-white p-1 dark:border-gray-700 dark:bg-gray-900">
-          <button
-            type="button"
-            onClick={() => setView('cards')}
-            aria-label="Ver en tarjetas"
-            aria-pressed={view === 'cards'}
-            className={`rounded-md p-1.5 transition ${
-              view === 'cards'
-                ? 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400'
-                : 'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'
-            }`}
-          >
-            <IconDashboard className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setView('table')}
-            aria-label="Ver en tabla"
-            aria-pressed={view === 'table'}
-            className={`rounded-md p-1.5 transition ${
-              view === 'table'
-                ? 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400'
-                : 'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'
-            }`}
-          >
-            <IconTable className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-
-      <div className="mb-4">
         <FilterChips
           value={statusFilter}
           onChange={setStatusFilter}
@@ -267,7 +248,20 @@ function SubscriptionsPage() {
             { value: 'overdue', label: 'Vencidas' },
           ]}
         />
-      </div>
+        <IconSelect
+          value={sortBy}
+          onChange={(event) => setSortBy(event.target.value)}
+          aria-label="Ordenar suscripciones"
+          className="sm:w-48"
+        >
+          {SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </IconSelect>
+        <ViewToggle value={view} onChange={setView} />
+      </Toolbar>
 
       {visibleSubscriptions.length === 0 ? (
         <p className="text-gray-500 dark:text-gray-400">
@@ -277,9 +271,11 @@ function SubscriptionsPage() {
         </p>
       ) : (
         <>
-          <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
-            Mostrando {visibleSubscriptions.length} de {subscriptions.length} suscripciones
-          </p>
+          {visibleSubscriptions.length !== subscriptions.length && (
+            <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
+              Mostrando {visibleSubscriptions.length} de {subscriptions.length} suscripciones
+            </p>
+          )}
           {view === 'cards' ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {visibleSubscriptions.map((sub) => (
@@ -289,8 +285,10 @@ function SubscriptionsPage() {
                   onEdit={openEditPanel}
                   onDelete={handleDelete}
                   onRenew={handleRenew}
+                  onToggleActive={handleToggleActive}
                   isDeleting={deletingId === sub.id}
                   isRenewing={renewingId === sub.id}
+                  isToggling={togglingId === sub.id}
                 />
               ))}
             </div>
@@ -300,8 +298,10 @@ function SubscriptionsPage() {
               onEdit={openEditPanel}
               onDelete={handleDelete}
               onRenew={handleRenew}
+              onToggleActive={handleToggleActive}
               deletingId={deletingId}
               renewingId={renewingId}
+              togglingId={togglingId}
             />
           )}
         </>

@@ -2,22 +2,15 @@ import { useState } from 'react'
 import { useClients } from '../../clients/hooks/useClients'
 import { useAccounts } from '../../accounts/hooks/useAccounts'
 import Field from '../../../components/Field'
-import Button from '../../../components/Button'
+import FormActions from '../../../components/FormActions'
+import FormBody from '../../../components/FormBody'
+import FormSection from '../../../components/FormSection'
 import IconInput from '../../../components/IconInput'
 import IconSelect from '../../../components/IconSelect'
 import Checkbox from '../../../components/Checkbox'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
-import Spinner from '../../../components/Spinner'
 import { getChangedFields } from '../../../utils/diffValues'
-import {
-  IconUser,
-  IconAccounts,
-  IconTag,
-  IconHash,
-  IconCalendar,
-  IconDollar,
-  IconPlusCircle,
-} from '../../../components/icons'
+import { IconUser, IconAccounts, IconTag, IconHash, IconCalendar, IconDollar } from '../../../components/icons'
 import { addDays, daysBetween } from '../../../utils/dateMath'
 import { getPinLength, validatePin } from '../../../utils/pinRules'
 import { resolvePrice } from '../utils/subscriptionPrice'
@@ -173,121 +166,132 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
+      <FormBody>
       <p className="text-xs text-gray-500 dark:text-gray-400">Los campos marcados con * son obligatorios.</p>
 
-      <Field label="Cliente" required>
-        <IconSelect icon={IconUser} value={form.clientId} onChange={handleChange('clientId')} required>
-          <option value="" disabled>
-            Elegir cliente...
-          </option>
-          {clients.map((client) => (
-            <option key={client.id} value={client.id}>
-              {client.name}
+      <FormSection title="Cliente y cuenta">
+        <Field label="Cliente" required>
+          <IconSelect icon={IconUser} value={form.clientId} onChange={handleChange('clientId')} required>
+            <option value="" disabled>
+              Elegir cliente...
             </option>
-          ))}
-        </IconSelect>
-      </Field>
+            {clients.map((client) => (
+              <option key={client.id} value={client.id}>
+                {client.name}
+              </option>
+            ))}
+          </IconSelect>
+        </Field>
 
-      <Field label="Cuenta" required>
-        <IconSelect icon={IconAccounts} value={form.accountId} onChange={handleChange('accountId')} required>
-          <option value="" disabled>
-            Elegir cuenta...
-          </option>
-          {accounts.map((account) => (
-            <option key={account.id} value={account.id}>
-              {account.platforms?.name} — {account.email}
+        <Field label="Cuenta" required>
+          <IconSelect icon={IconAccounts} value={form.accountId} onChange={handleChange('accountId')} required>
+            <option value="" disabled>
+              Elegir cuenta...
             </option>
-          ))}
-        </IconSelect>
-      </Field>
+            {accounts.map((account) => (
+              <option key={account.id} value={account.id}>
+                {account.platforms?.name} — {account.email}
+              </option>
+            ))}
+          </IconSelect>
+        </Field>
+      </FormSection>
 
-      <Field label="Perfil (opcional)">
-        <IconInput
-          icon={IconTag}
-          value={form.profileName}
-          onChange={handleChange('profileName')}
-          placeholder="Ingresar perfil"
-        />
-      </Field>
-
-      <Field
-        label={
-          pinLength.min === pinLength.max
-            ? `PIN del perfil (opcional, ${pinLength.min} dígitos)`
-            : `PIN del perfil (opcional, ${pinLength.min}-${pinLength.max} dígitos)`
-        }
-      >
-        <IconInput
-          icon={IconHash}
-          value={form.profilePin}
-          onChange={handleChange('profilePin')}
-          placeholder="Ingresar PIN"
-          inputMode="numeric"
-          maxLength={pinLength.max}
-        />
-      </Field>
-
-      <Field label="Fecha inicio" required>
-        <IconInput
-          icon={IconCalendar}
-          type="date"
-          value={form.startDate}
-          onChange={handleChange('startDate')}
-          required
-        />
-      </Field>
-
-      <Field label="Fecha vencimiento" required>
-        <IconInput
-          icon={IconCalendar}
-          type="date"
-          value={form.endDate}
-          onChange={handleChange('endDate')}
-          required
-        />
-      </Field>
-
-      <Field label="Precio para este cliente (opcional)">
-        <IconInput
-          icon={IconDollar}
-          type="number"
-          step="0.01"
-          min="0"
-          value={form.price}
-          onChange={handleChange('price')}
-          placeholder={listPrice === undefined ? 'Precio de lista' : `Precio de lista: $${listPrice}`}
-        />
-        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-          {form.price === ''
-            ? 'Vacío: paga el precio de lista de la plataforma.'
-            : `Este cliente paga $${form.price} en vez del precio de lista.`}
-        </p>
-      </Field>
-
-      <Checkbox label="Ya pagó" checked={form.isPaid} onChange={handleChange('isPaid')} />
-
-      {endDateChanged && (
-        <Field label="Motivo del cambio de fecha" required>
+      <FormSection title="Perfil" columns={2}>
+        <Field label="Perfil (opcional)">
           <IconInput
             icon={IconTag}
-            value={dateChangeReason}
-            onChange={(event) => setDateChangeReason(event.target.value)}
-            required
-            placeholder="Ej: se atrasó 3 días la reasignación de cuenta"
+            value={form.profileName}
+            onChange={handleChange('profileName')}
+            placeholder="Ingresar perfil"
           />
         </Field>
-      )}
 
-      <div className="mt-2 flex gap-3">
-        <Button type="button" variant="ghost" onClick={onCancel} className="flex-1 border border-gray-200 dark:border-gray-700">
-          Cancelar
-        </Button>
-        <Button type="submit" disabled={isSubmitting} className="flex-1">
-          {isSubmitting ? <Spinner /> : <IconPlusCircle />}
-          {isSubmitting ? 'Guardando...' : submitLabel}
-        </Button>
-      </div>
+        <Field
+          label="PIN (opcional)"
+          hint={
+            pinLength.min === pinLength.max
+              ? `${pinLength.min} dígitos`
+              : `${pinLength.min} a ${pinLength.max} dígitos`
+          }
+        >
+          <IconInput
+            icon={IconHash}
+            value={form.profilePin}
+            onChange={handleChange('profilePin')}
+            placeholder="Ingresar PIN"
+            inputMode="numeric"
+            maxLength={pinLength.max}
+          />
+        </Field>
+      </FormSection>
+
+      <FormSection title="Fechas" columns={2}>
+        <Field label="Fecha inicio" required>
+          <IconInput
+            icon={IconCalendar}
+            type="date"
+            value={form.startDate}
+            onChange={handleChange('startDate')}
+            required
+          />
+        </Field>
+
+        <Field label="Fecha vencimiento" required>
+          <IconInput
+            icon={IconCalendar}
+            type="date"
+            value={form.endDate}
+            onChange={handleChange('endDate')}
+            required
+          />
+        </Field>
+
+        {endDateChanged && (
+          <Field label="Motivo del cambio de fecha" required className="sm:col-span-2">
+            <IconInput
+              icon={IconTag}
+              value={dateChangeReason}
+              onChange={(event) => setDateChangeReason(event.target.value)}
+              required
+              placeholder="Ej: se atrasó 3 días la reasignación de cuenta"
+            />
+          </Field>
+        )}
+      </FormSection>
+
+      <FormSection title="Cobro">
+        <Field
+          label="Precio para este cliente (opcional)"
+          hint={
+            form.price === ''
+              ? 'Vacío: paga el precio de lista de la plataforma.'
+              : `Este cliente paga $${form.price} en vez del precio de lista.`
+          }
+        >
+          <IconInput
+            icon={IconDollar}
+            type="number"
+            step="0.01"
+            min="0"
+            value={form.price}
+            onChange={handleChange('price')}
+            placeholder={listPrice === undefined ? 'Precio de lista' : `Precio de lista: $${listPrice}`}
+          />
+        </Field>
+
+        <Checkbox label="Ya pagó" checked={form.isPaid} onChange={handleChange('isPaid')} />
+      </FormSection>
+
+      </FormBody>
+
+      <FormActions
+        onCancel={onCancel}
+        isSubmitting={isSubmitting}
+        submitLabel={submitLabel}
+        isEditing={Boolean(initialValues)}
+      />
     </form>
   )
 }

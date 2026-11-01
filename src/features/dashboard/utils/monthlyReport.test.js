@@ -1,5 +1,62 @@
 import { describe, it, expect } from 'vitest'
-import { getMonthlyReport } from './monthlyReport'
+import { getMonthlyReport, getPercentage, getPeriodCost } from './monthlyReport'
+
+describe('getPeriodCost', () => {
+  it('el mes conserva el costo mensual', () => {
+    expect(getPeriodCost(76000, 'month')).toBe(76000)
+    expect(getPeriodCost(76000)).toBe(76000)
+  })
+
+  it('la semana es 7/30 del costo mensual, redondeada', () => {
+    expect(getPeriodCost(30000, 'week')).toBe(7000)
+    expect(getPeriodCost(76000, 'week')).toBe(17733)
+  })
+
+  it('el año son doce meses de costo', () => {
+    expect(getPeriodCost(76000, 'year')).toBe(912000)
+  })
+
+  it('sin costo mensual, ningún período tiene costo', () => {
+    expect(getPeriodCost(0, 'week')).toBe(0)
+    expect(getPeriodCost(0, 'year')).toBe(0)
+  })
+})
+
+describe('el reporte según el período', () => {
+  const accounts = [{ id: 1, cost_price: 30000 }]
+  const subscriptions = [{ account_id: 1, is_active: true }]
+
+  it('prorratea el costo y la ganancia, pero no los ingresos', () => {
+    const payments = [{ amount: 15000, subscriptions: null }]
+
+    const week = getMonthlyReport({ accounts, subscriptions, payments, period: 'week' })
+    const year = getMonthlyReport({ accounts, subscriptions, payments, period: 'year' })
+
+    expect(week).toMatchObject({ income: 15000, cost: 7000, profit: 8000 })
+    expect(year).toMatchObject({ income: 15000, cost: 360000, profit: -345000 })
+  })
+
+  it('sin indicar período se comporta como el mensual', () => {
+    expect(getMonthlyReport({ accounts, subscriptions, payments: [] }).cost).toBe(30000)
+  })
+})
+
+describe('getPercentage', () => {
+  it('calcula el porcentaje entero de una parte sobre el total', () => {
+    expect(getPercentage(9000, 85000)).toBe(11)
+    expect(getPercentage(75000, 85000)).toBe(88)
+  })
+
+  it('admite partes negativas (ganancia en pérdida)', () => {
+    expect(getPercentage(-5000, 10000)).toBe(-50)
+  })
+
+  it('devuelve null cuando no hay total contra qué medir', () => {
+    expect(getPercentage(100, 0)).toBeNull()
+    expect(getPercentage(0, 0)).toBeNull()
+    expect(getPercentage(100, -5)).toBeNull()
+  })
+})
 
 function pago(amount, platformName) {
   return {

@@ -3,14 +3,15 @@ import Badge from '../../../components/Badge'
 import Button from '../../../components/Button'
 import DataTable, { DataRow } from '../../../components/DataTable'
 import PlatformIcon from '../../../components/PlatformIcon'
+import Occupancy from './Occupancy'
 import Spinner from '../../../components/Spinner'
 import { IconPencil, IconTrash, IconPower } from '../../../components/icons'
 
-function AccountTable({ accounts, onEdit, onDelete, onToggleActive, deletingId, togglingId }) {
+function AccountTable({ accounts, occupancy, onEdit, onDelete, onToggleActive, deletingId, togglingId }) {
   const navigate = useNavigate()
 
   return (
-    <DataTable headers={['Cuenta', 'Estado', 'Venta', 'Costo']}>
+    <DataTable headers={['Cuenta', 'Estado', 'Perfiles', 'Venta', 'Costo']}>
       {accounts.map((account) => (
         <DataRow
           key={account.id}
@@ -30,6 +31,9 @@ function AccountTable({ accounts, onEdit, onDelete, onToggleActive, deletingId, 
             <Badge variant={account.is_active ? 'success' : 'neutral'}>
               {account.is_active ? 'Activa' : 'Inactiva'}
             </Badge>
+          </td>
+          <td className="w-px whitespace-nowrap px-4 py-3.5">
+            <Occupancy occupancy={occupancy.get(account.id)} showLabel={false} />
           </td>
           <td className="px-4 py-3.5 font-bold text-gray-900 dark:text-gray-50">${account.platforms?.sale_price}</td>
           <td className="px-4 py-3.5 font-medium text-gray-600 dark:text-gray-300">${account.cost_price}</td>

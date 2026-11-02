@@ -13,6 +13,7 @@ import SidePanel from '../../../components/SidePanel'
 import Stat from '../../../components/Stat'
 import SectionTitle from '../../../components/SectionTitle'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
+import { useToast } from '../../../components/ToastProvider'
 import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
@@ -33,6 +34,7 @@ import { daysUntil, formatDaysUntil, daysUntilVariant } from '../../../utils/dat
 function AccountDetailPage() {
   const confirm = useConfirm()
   const alert = useAlert()
+  const toast = useToast()
   const { id } = useParams()
   const navigate = useNavigate()
   const { account, isLoading, error, refetch } = useAccount(id)
@@ -58,6 +60,7 @@ function AccountDetailPage() {
     try {
       await updateAccount(id, accountData)
       await refetch()
+      toast.success('Cuenta actualizada correctamente.')
       closePanel()
     } catch (err) {
       setActionError(err)
@@ -78,6 +81,7 @@ function AccountDetailPage() {
     setIsDeleting(true)
     try {
       await deleteAccount(id)
+      toast.success('Cuenta eliminada correctamente.')
       navigate('/cuentas')
     } catch (err) {
       await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
@@ -101,6 +105,7 @@ function AccountDetailPage() {
     try {
       await updateAccount(id, { is_active: activating })
       await refetch()
+      toast.success(activating ? 'Cuenta activada correctamente.' : 'Cuenta desactivada correctamente.')
     } catch (err) {
       await alert({ title: 'No se pudo actualizar', message: getFriendlyError(err) })
     } finally {

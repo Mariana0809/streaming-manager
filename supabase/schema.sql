@@ -15,6 +15,7 @@
 --   6. precio-por-suscripcion.sql  precio acordado con un cliente puntual
 --   7. historial-fechas-cascade.sql  el historial de fechas se borra con su suscripción
 --   8. pagos-protegidos.sql          una suscripción con pagos no se puede eliminar
+--   9. restringir-a-propietaria.sql  las políticas RLS pasan a "solo la propietaria" (necesita su id de usuario)
 --
 -- Ejecutar en Supabase (SQL Editor).
 
@@ -116,6 +117,8 @@ on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------------
 -- Row Level Security: todo requiere sesión iniciada
+-- (restringir-a-propietaria.sql reemplaza estas políticas por unas que además
+-- exigen que el usuario sea la propietaria; no se puede dejar acá porque lleva su id)
 -- ---------------------------------------------------------------------------
 
 alter table platforms enable row level security;

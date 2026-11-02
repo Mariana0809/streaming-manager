@@ -76,7 +76,6 @@ function ClientForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLab
         onCancel={onCancel}
         isSubmitting={isSubmitting}
         submitLabel={submitLabel}
-        isEditing={Boolean(initialValues)}
       />
     </form>
   )

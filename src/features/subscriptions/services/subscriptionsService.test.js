@@ -543,6 +543,91 @@ describe('precio por plataforma', () => {
   })
 })
 
+describe('cobro al marcar como pagada una suscripción', () => {
+  // La edición pide primero los datos actuales y después devuelve la fila ya actualizada.
+  function edicion({ estabaPagada, price = null, salePrice = 8000 }) {
+    state.responses.subscriptions = [
+      ok({ account_id: 7, start_date: '2026-01-15', end_date: '2026-02-14', is_paid: estabaPagada }),
+      ok({ id: 42, price, accounts: { platforms: { sale_price: salePrice } } }),
+    ]
+    state.responses.subscription_payments = [ok(null)]
+  }
+
+  it('registra el pago al pasar de "no pagó" a "pagó", al precio de lista', async () => {
+    edicion({ estabaPagada: false })
+
+    await updateSubscription(42, { is_paid: true })
+
+    expect(countCalls('subscription_payments', 'insert')).toBe(1)
+    expect(findCall('subscription_payments', 'insert').payload).toEqual({ subscription_id: 42, amount: 8000 })
+  })
+
+  it('cobra el precio acordado si la suscripción lo tiene', async () => {
+    edicion({ estabaPagada: false, price: 7000 })
+
+    await updateSubscription(42, { is_paid: true, price: 7000 })
+
+    expect(findCall('subscription_payments', 'insert').payload.amount).toBe(7000)
+  })
+
+  it('respeta un precio acordado de 0', async () => {
+    edicion({ estabaPagada: false, price: 0 })
+
+    await updateSubscription(42, { is_paid: true, price: 0 })
+
+    expect(findCall('subscription_payments', 'insert').payload.amount).toBe(0)
+  })
+
+  it('no registra nada si ya estaba pagada', async () => {
+    edicion({ estabaPagada: true })
+
+    await updateSubscription(42, { is_paid: true })
+
+    expect(countCalls('subscription_payments', 'insert')).toBe(0)
+  })
+
+  it('no registra nada si la edición no toca el estado de pago', async () => {
+    edicion({ estabaPagada: false })
+
+    await updateSubscription(42, { profile_name: 'Perfil 2' })
+
+    expect(countCalls('subscription_payments', 'insert')).toBe(0)
+  })
+
+  // Destildar no desharía el pago y volver a tildar registraría otro.
+  it('rechaza volver a "No pagó" una suscripción ya pagada', async () => {
+    edicion({ estabaPagada: true })
+
+    await expect(updateSubscription(42, { is_paid: false })).rejects.toThrow('use Renovar')
+    expect(countCalls('subscriptions', 'update')).toBe(0)
+    expect(countCalls('subscription_payments', 'insert')).toBe(0)
+    expect(countCalls('subscription_payments', 'delete')).toBe(0)
+  })
+
+  it('una suscripción impaga puede seguir impaga al editarla', async () => {
+    edicion({ estabaPagada: false })
+
+    await updateSubscription(42, { is_paid: false })
+
+    expect(countCalls('subscription_payments', 'insert')).toBe(0)
+  })
+
+  // La renovación marca como pagada y registra su propio pago: no debe haber dos.
+  it('la renovación de una suscripción impaga registra un solo pago', async () => {
+    state.responses.subscriptions = [
+      ok({ end_date: '2026-01-10', price: null, accounts: { platforms: { sale_price: 8000 } } }),
+      ok({ account_id: 7, start_date: '2025-12-11', end_date: '2026-01-10', is_paid: false }),
+      ok({ id: 42, price: null, accounts: { platforms: { sale_price: 8000 } } }),
+    ]
+    state.responses.subscription_date_changes = [ok(null)]
+    state.responses.subscription_payments = [ok(null), ok(null)]
+
+    await renewSubscription(42)
+
+    expect(countCalls('subscription_payments', 'insert')).toBe(1)
+  })
+})
+
 describe('dar de baja y reactivar una suscripción', () => {
   it('desactivar solo cambia is_active y no consulta el cupo', async () => {
     state.responses.subscriptions = [ok(null)]

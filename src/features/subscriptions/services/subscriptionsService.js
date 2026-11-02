@@ -123,18 +123,28 @@ export async function createSubscription(subscription) {
   return data
 }
 
-export async function updateSubscription(id, updates) {
+// Al marcar como pagada una suscripción que no lo estaba se registra el cobro
+// (con el precio que le corresponde), igual que al darla de alta ya pagada: si
+// no, el reporte de ingresos quedaría corto. La renovación registra su propio
+// pago, por eso pasa `recordPaymentOnPaid: false`.
+export async function updateSubscription(id, updates, { recordPaymentOnPaid = true } = {}) {
   if (updates.account_id) {
     await assertAccountHasCapacity(updates.account_id, id)
   }
 
   const { data: current, error: currentError } = await supabase
     .from('subscriptions')
-    .select('account_id, start_date, end_date')
+    .select('account_id, start_date, end_date, is_paid')
     .eq('id', id)
     .single()
 
   if (currentError) throw currentError
+
+  // Destildar no deshace el pago ya registrado y volver a tildar registraría otro:
+  // una vez pagada, el siguiente cobro se registra con la renovación.
+  if (updates.is_paid === false && current.is_paid === true) {
+    throw new AppError('Una suscripción pagada no puede volver a "No pagó". Para registrar otro cobro, use Renovar.')
+  }
 
   const effectiveAccountId = updates.account_id ?? current.account_id
   const effectiveStartDate = updates.start_date ?? current.start_date
@@ -174,6 +184,11 @@ export async function updateSubscription(id, updates) {
     .single()
 
   if (error) throw error
+
+  // `=== false` y no `!current.is_paid`: solo cuenta pasar de "no pagó" a "pagó".
+  if (recordPaymentOnPaid && updates.is_paid === true && current.is_paid === false) {
+    await recordPayment(id, getSubscriptionPrice(data))
+  }
 
   return data
 }
@@ -261,7 +276,7 @@ export async function renewSubscription(id) {
     end_date: newEndDate,
     is_paid: true,
     date_change_reason: `Renovación rápida (+${MIN_SUBSCRIPTION_DAYS} días)`,
-  })
+  }, { recordPaymentOnPaid: false })
 
   await recordPayment(id, getSubscriptionPrice(current))
 

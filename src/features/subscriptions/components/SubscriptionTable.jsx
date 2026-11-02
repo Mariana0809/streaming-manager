@@ -4,7 +4,7 @@ import Button from '../../../components/Button'
 import DataTable, { DataRow } from '../../../components/DataTable'
 import PlatformIcon from '../../../components/PlatformIcon'
 import Spinner from '../../../components/Spinner'
-import { IconPencil, IconTrash, IconCalendarPlus, IconPower } from '../../../components/icons'
+import { IconPencil, IconTrash, IconRefresh, IconPower } from '../../../components/icons'
 import { daysUntil, formatDaysUntilLong } from '../../../utils/dateMath'
 import { getSubscriptionPrice, hasCustomPrice } from '../utils/subscriptionPrice'
 import { getDueTone } from '../utils/dueTone'
@@ -80,10 +80,10 @@ function SubscriptionTable({
                   onClick={() => onRenew(subscription)}
                   disabled={renewingId === subscription.id}
                   className="!px-2 text-violet-600 hover:text-violet-700"
-                  title="Renovar"
+                  title="Renovar 30 días"
                   aria-label={`Renovar suscripción de ${name}`}
                 >
-                  {renewingId === subscription.id ? <Spinner /> : <IconCalendarPlus />}
+                  {renewingId === subscription.id ? <Spinner /> : <IconRefresh />}
                 </Button>
                 <Button
                   variant="ghost"

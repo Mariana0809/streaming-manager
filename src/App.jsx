@@ -2,6 +2,7 @@ import { BrowserRouter } from 'react-router-dom'
 import AppRoutes from './routes/AppRoutes'
 import { ThemeProvider } from './components/ThemeProvider'
 import { ConfirmProvider } from './components/ConfirmProvider'
+import { ToastProvider } from './components/ToastProvider'
 import { AuthProvider } from './features/auth/AuthProvider'
 
 function App() {
@@ -10,7 +11,9 @@ function App() {
       <ThemeProvider>
         <AuthProvider>
           <ConfirmProvider>
-            <AppRoutes />
+            <ToastProvider>
+              <AppRoutes />
+            </ToastProvider>
           </ConfirmProvider>
         </AuthProvider>
       </ThemeProvider>

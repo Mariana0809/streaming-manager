@@ -10,7 +10,7 @@ import {
   IconPencil,
   IconTrash,
   IconCalendar,
-  IconCalendarPlus,
+  IconRefresh,
   IconDollar,
   IconClock,
   IconPower,
@@ -110,10 +110,10 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, onToggleAct
               onClick={() => onRenew(subscription)}
               disabled={isRenewing}
               className="!px-2 text-violet-600 hover:text-violet-700"
-              title="Renovar"
+              title="Renovar 30 días"
               aria-label={`Renovar suscripción de ${name}`}
             >
-              {isRenewing ? <Spinner /> : <IconCalendarPlus />}
+              {isRenewing ? <Spinner /> : <IconRefresh />}
             </Button>
             <Button
               variant="ghost"

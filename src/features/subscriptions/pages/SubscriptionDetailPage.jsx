@@ -19,6 +19,7 @@ import SidePanel from '../../../components/SidePanel'
 import Stat from '../../../components/Stat'
 import SectionTitle from '../../../components/SectionTitle'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
+import { useToast } from '../../../components/ToastProvider'
 import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
@@ -28,7 +29,7 @@ import {
   IconPencil,
   IconTrash,
   IconCalendar,
-  IconCalendarPlus,
+  IconRefresh,
   IconPower,
   IconUser,
   IconHash,
@@ -53,6 +54,7 @@ function Loading() {
 function SubscriptionDetailPage() {
   const confirm = useConfirm()
   const alert = useAlert()
+  const toast = useToast()
   const { id } = useParams()
   const navigate = useNavigate()
   const { subscription, isLoading, error, refetch } = useSubscription(id)
@@ -94,6 +96,7 @@ function SubscriptionDetailPage() {
     try {
       await updateSubscription(id, subscriptionData)
       await refetch()
+      toast.success('Suscripción actualizada correctamente.')
       closePanel()
     } catch (err) {
       setActionError(err)
@@ -114,6 +117,7 @@ function SubscriptionDetailPage() {
     setIsDeleting(true)
     try {
       await deleteSubscription(id)
+      toast.success('Suscripción eliminada correctamente.')
       navigate('/suscripciones')
     } catch (err) {
       await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
@@ -137,6 +141,7 @@ function SubscriptionDetailPage() {
     try {
       await setSubscriptionActive(id, activating)
       await refetch()
+      toast.success(activating ? 'Suscripción reactivada correctamente.' : 'Suscripción dada de baja correctamente.')
     } catch (err) {
       await alert({ title: 'No se pudo actualizar', message: getFriendlyError(err) })
     } finally {
@@ -156,10 +161,11 @@ function SubscriptionDetailPage() {
 
     setIsRenewing(true)
     try {
-      await renewSubscription(id)
+      const renewed = await renewSubscription(id)
       await refetch()
       await loadDateChanges()
       await refetchPayments()
+      toast.success(`Suscripción renovada. Nuevo vencimiento: ${renewed.end_date}.`)
     } catch (err) {
       await alert({ title: 'No se pudo renovar', message: getFriendlyError(err) })
     } finally {
@@ -210,7 +216,7 @@ function SubscriptionDetailPage() {
 
             <div className="flex flex-wrap gap-2">
               <Button onClick={handleRenew} disabled={isRenewing}>
-                {isRenewing ? <Spinner /> : <IconCalendarPlus />}
+                {isRenewing ? <Spinner /> : <IconRefresh />}
                 Renovar
               </Button>
               <Button

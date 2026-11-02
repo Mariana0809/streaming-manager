@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useAccounts } from '../hooks/useAccounts'
+import { useSubscriptions } from '../../subscriptions/hooks/useSubscriptions'
 import { createAccount, updateAccount, deleteAccount } from '../services/accountsService'
+import { getAccountOccupancy } from '../utils/accountOccupancy'
 import AccountForm from '../components/AccountForm'
 import AccountCard from '../components/AccountCard'
 import AccountTable from '../components/AccountTable'
@@ -10,6 +12,7 @@ import FilterChips from '../../../components/FilterChips'
 import SidePanel from '../../../components/SidePanel'
 import PageHeader from '../../../components/PageHeader'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
+import { useToast } from '../../../components/ToastProvider'
 import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
@@ -29,7 +32,14 @@ function getStoredView() {
 function AccountsPage() {
   const confirm = useConfirm()
   const alert = useAlert()
-  const { accounts, isLoading, error, refetch } = useAccounts()
+  const toast = useToast()
+  const { accounts, isLoading: isLoadingAccounts, error: accountsError, refetch } = useAccounts()
+  const {
+    subscriptions,
+    isLoading: isLoadingSubscriptions,
+    error: subscriptionsError,
+    refetch: refetchSubscriptions,
+  } = useSubscriptions()
   const [editingAccount, setEditingAccount] = useState(null)
   const [isPanelOpen, setIsPanelOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -75,6 +85,7 @@ function AccountsPage() {
       } else {
         await createAccount(accountData)
       }
+      toast.success(editingAccount ? 'Cuenta actualizada correctamente.' : 'Cuenta creada correctamente.')
       await refetch()
       closePanel()
     } catch (err) {
@@ -97,6 +108,7 @@ function AccountsPage() {
     try {
       await deleteAccount(account.id)
       await refetch()
+      toast.success('Cuenta eliminada correctamente.')
     } catch (err) {
       await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
     } finally {
@@ -120,6 +132,7 @@ function AccountsPage() {
     try {
       await updateAccount(account.id, { is_active: activating })
       await refetch()
+      toast.success(activating ? 'Cuenta activada correctamente.' : 'Cuenta desactivada correctamente.')
     } catch (err) {
       await alert({ title: 'No se pudo actualizar', message: getFriendlyError(err) })
     } finally {
@@ -127,24 +140,45 @@ function AccountsPage() {
     }
   }
 
+  const occupancy = useMemo(() => getAccountOccupancy(accounts, subscriptions), [accounts, subscriptions])
+
   const filteredAccounts = useMemo(() => {
     const term = search.trim().toLowerCase()
-    return accounts.filter((account) => {
+    const filtered = accounts.filter((account) => {
       const matchesSearch = term
         ? [account.platforms?.name, account.email].some((value) => value?.toLowerCase().includes(term))
         : true
+      // "Con cupo": una cuenta inactiva no se ofrece, aunque tenga perfiles libres.
       const matchesStatus =
-        statusFilter === 'all' ? true : statusFilter === 'active' ? account.is_active : !account.is_active
+        statusFilter === 'all'
+          ? true
+          : statusFilter === 'active'
+            ? account.is_active
+            : statusFilter === 'free'
+              ? account.is_active && (occupancy.get(account.id)?.free ?? 0) > 0
+              : !account.is_active
       return matchesSearch && matchesStatus
     })
-  }, [accounts, search, statusFilter])
+
+    // Las activas primero y las inactivas al final. sort es estable: dentro de
+    // cada grupo se conserva el orden con el que vienen de la base.
+    return filtered.sort((a, b) => Number(b.is_active) - Number(a.is_active))
+  }, [accounts, search, statusFilter, occupancy])
+
+  const isLoading = isLoadingAccounts || isLoadingSubscriptions
+  const error = accountsError || subscriptionsError
+
+  // La página junta dos consultas (cuentas y suscripciones), así que el reintento las repite.
+  function retry() {
+    return Promise.all([refetch(), refetchSubscriptions()])
+  }
 
   if (isLoading) {
     return <PageLoader label="Cargando cuentas..." />
   }
 
   if (error) {
-    return <ErrorState title="No fue posible cargar las cuentas" error={error} onRetry={refetch} />
+    return <ErrorState title="No fue posible cargar las cuentas" error={error} onRetry={retry} />
   }
 
   return (
@@ -175,6 +209,7 @@ function AccountsPage() {
           onChange={setStatusFilter}
           options={[
             { value: 'all', label: 'Todas' },
+            { value: 'free', label: 'Con cupo' },
             { value: 'active', label: 'Activas' },
             { value: 'inactive', label: 'Inactivas' },
           ]}
@@ -199,6 +234,7 @@ function AccountsPage() {
                 <AccountCard
                   key={account.id}
                   account={account}
+                  occupancy={occupancy.get(account.id)}
                   onEdit={openEditPanel}
                   onDelete={handleDelete}
                   onToggleActive={handleToggleActive}
@@ -210,6 +246,7 @@ function AccountsPage() {
           ) : (
             <AccountTable
               accounts={filteredAccounts}
+              occupancy={occupancy}
               onEdit={openEditPanel}
               onDelete={handleDelete}
               onToggleActive={handleToggleActive}

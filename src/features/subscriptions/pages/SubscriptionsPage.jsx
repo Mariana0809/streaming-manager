@@ -19,6 +19,7 @@ import PageHeader from '../../../components/PageHeader'
 import Toolbar from '../../../components/Toolbar'
 import ViewToggle from '../../../components/ViewToggle'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
+import { useToast } from '../../../components/ToastProvider'
 import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
@@ -49,6 +50,7 @@ function getStoredView() {
 function SubscriptionsPage() {
   const confirm = useConfirm()
   const alert = useAlert()
+  const toast = useToast()
   const { subscriptions, isLoading, error, refetch } = useSubscriptions()
   const [editingSubscription, setEditingSubscription] = useState(null)
   const [isPanelOpen, setIsPanelOpen] = useState(false)
@@ -97,6 +99,7 @@ function SubscriptionsPage() {
       } else {
         await createSubscription(subscriptionData)
       }
+      toast.success(editingSubscription ? 'Suscripción actualizada correctamente.' : 'Suscripción creada correctamente.')
       await refetch()
       closePanel()
     } catch (err) {
@@ -119,6 +122,7 @@ function SubscriptionsPage() {
     try {
       await deleteSubscription(subscription.id)
       await refetch()
+      toast.success('Suscripción eliminada correctamente.')
     } catch (err) {
       await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
     } finally {
@@ -142,6 +146,7 @@ function SubscriptionsPage() {
     try {
       await setSubscriptionActive(subscription.id, activating)
       await refetch()
+      toast.success(activating ? 'Suscripción reactivada correctamente.' : 'Suscripción dada de baja correctamente.')
     } catch (err) {
       await alert({ title: 'No se pudo actualizar', message: getFriendlyError(err) })
     } finally {
@@ -161,8 +166,9 @@ function SubscriptionsPage() {
 
     setRenewingId(subscription.id)
     try {
-      await renewSubscription(subscription.id)
+      const renewed = await renewSubscription(subscription.id)
       await refetch()
+      toast.success(`Suscripción renovada. Nuevo vencimiento: ${renewed.end_date}.`)
     } catch (err) {
       await alert({ title: 'No se pudo renovar', message: getFriendlyError(err) })
     } finally {
@@ -195,6 +201,9 @@ function SubscriptionsPage() {
     } else if (sortBy === 'name') {
       sorted.sort((a, b) => (a.clients?.name ?? '').localeCompare(b.clients?.name ?? ''))
     }
+    // Las activas primero y las dadas de baja al final. sort es estable: dentro
+    // de cada grupo queda el orden que eligió la usuaria.
+    sorted.sort((a, b) => Number(b.is_active) - Number(a.is_active))
     return sorted
   }, [subscriptions, search, sortBy, statusFilter])
 

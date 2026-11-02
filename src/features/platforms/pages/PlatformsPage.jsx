@@ -10,6 +10,7 @@ import IconInput from '../../../components/IconInput'
 import SidePanel from '../../../components/SidePanel'
 import PageHeader from '../../../components/PageHeader'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
+import { useToast } from '../../../components/ToastProvider'
 import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
@@ -29,6 +30,7 @@ function getStoredView() {
 function PlatformsPage() {
   const confirm = useConfirm()
   const alert = useAlert()
+  const toast = useToast()
   const { platforms, isLoading, error, refetch } = usePlatforms()
   const { accounts } = useAccounts()
   const [editingPlatform, setEditingPlatform] = useState(null)
@@ -74,6 +76,7 @@ function PlatformsPage() {
       } else {
         await createPlatform(platformData)
       }
+      toast.success(editingPlatform ? 'Plataforma actualizada correctamente.' : 'Plataforma creada correctamente.')
       await refetch()
       closePanel()
     } catch (err) {
@@ -96,6 +99,7 @@ function PlatformsPage() {
     try {
       await deletePlatform(platform.id)
       await refetch()
+      toast.success('Plataforma eliminada correctamente.')
     } catch (err) {
       await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
     } finally {

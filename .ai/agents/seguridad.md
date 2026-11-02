@@ -43,7 +43,7 @@ hay que proteger:
 |---|---|
 | `accounts.password` en texto plano en la base | La usuaria necesita leer la contraseña para pasársela al cliente. Cifrarla haría el sistema inútil para su propósito. |
 | La contraseña se muestra en el detalle de la suscripción | Mismo motivo: es la función principal de esa pantalla. |
-| Políticas RLS con `using (true)` para `authenticated` | Hay una sola usuaria. No existe "otro usuario" del que separar filas. |
+| Políticas RLS con `using (true)` para `authenticated` | Hay una sola usuaria. **Superado:** `supabase/restringir-a-propietaria.sql` las cambia por `auth.uid() = <id de la propietaria>`, para que una cuenta ajena no vea nada aunque logre registrarse. El registro público además se apaga en Supabase (Authentication). `schema.sql` conserva `using (true)` porque no puede llevar el id. |
 | El bucket `platform-icons` es público para lectura | Son logotipos de plataformas, no información privada. |
 | El PIN del perfil se muestra en pantalla | Es un dato operativo que hay que compartir con el cliente. |
 

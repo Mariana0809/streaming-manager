@@ -281,7 +281,25 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
           />
         </Field>
 
-        <Checkbox label="Ya pagó" checked={form.isPaid} onChange={handleChange('isPaid')} />
+        <div>
+          {/* Una vez pagada no se puede destildar: el pago ya registrado no se deshace. */}
+          <Checkbox
+            label="Ya pagó"
+            checked={form.isPaid}
+            onChange={handleChange('isPaid')}
+            disabled={Boolean(initialValues?.is_paid)}
+          />
+          {initialValues?.is_paid && (
+            <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+              Ya está pagada. Para registrar otro cobro, use Renovar.
+            </p>
+          )}
+          {form.isPaid && !initialValues?.is_paid && (
+            <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+              Al guardar se registrará un pago de ${resolvePrice(form.price, listPrice)}.
+            </p>
+          )}
+        </div>
       </FormSection>
 
       </FormBody>
@@ -290,7 +308,6 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
         onCancel={onCancel}
         isSubmitting={isSubmitting}
         submitLabel={submitLabel}
-        isEditing={Boolean(initialValues)}
       />
     </form>
   )

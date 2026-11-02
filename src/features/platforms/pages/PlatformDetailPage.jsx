@@ -10,6 +10,7 @@ import PlatformIcon from '../../../components/PlatformIcon'
 import SidePanel from '../../../components/SidePanel'
 import Stat from '../../../components/Stat'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
+import { useToast } from '../../../components/ToastProvider'
 import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
@@ -20,6 +21,7 @@ import { IconPencil, IconTrash, IconDollar } from '../../../components/icons'
 function PlatformDetailPage() {
   const confirm = useConfirm()
   const alert = useAlert()
+  const toast = useToast()
   const { id } = useParams()
   const navigate = useNavigate()
   const { platform, isLoading, error, refetch } = usePlatform(id)
@@ -39,6 +41,7 @@ function PlatformDetailPage() {
     try {
       await updatePlatform(id, platformData)
       await refetch()
+      toast.success('Plataforma actualizada correctamente.')
       closePanel()
     } catch (err) {
       setActionError(err)
@@ -59,6 +62,7 @@ function PlatformDetailPage() {
     setIsDeleting(true)
     try {
       await deletePlatform(id)
+      toast.success('Plataforma eliminada correctamente.')
       navigate('/plataformas')
     } catch (err) {
       await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })

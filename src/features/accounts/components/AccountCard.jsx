@@ -5,9 +5,10 @@ import Button from '../../../components/Button'
 import PlatformIcon from '../../../components/PlatformIcon'
 import Spinner from '../../../components/Spinner'
 import Stat from '../../../components/Stat'
+import Occupancy from './Occupancy'
 import { IconPencil, IconTrash, IconPower, IconDollar, IconTag } from '../../../components/icons'
 
-function AccountCard({ account, onEdit, onDelete, onToggleActive, isDeleting, isToggling }) {
+function AccountCard({ account, occupancy, onEdit, onDelete, onToggleActive, isDeleting, isToggling }) {
   return (
     <Card className={`flex h-full flex-col gap-4 ${account.is_active ? '' : 'opacity-75'}`}>
       <div className="flex items-start justify-between gap-3">
@@ -33,6 +34,8 @@ function AccountCard({ account, onEdit, onDelete, onToggleActive, isDeleting, is
           ${account.cost_price}
         </Stat>
       </div>
+
+      <Occupancy occupancy={occupancy} />
 
       <div className="mt-auto flex justify-end gap-1 border-t border-gray-100 pt-3 dark:border-gray-800">
         <Button

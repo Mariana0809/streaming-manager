@@ -103,7 +103,6 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
         onCancel={onCancel}
         isSubmitting={isSubmitting}
         submitLabel={submitLabel}
-        isEditing={Boolean(initialValues)}
       />
     </form>
   )

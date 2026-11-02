@@ -9,6 +9,7 @@ import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
 import SidePanel from '../../../components/SidePanel'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
+import { useToast } from '../../../components/ToastProvider'
 import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
@@ -28,6 +29,7 @@ function getStoredView() {
 function ClientsPage() {
   const confirm = useConfirm()
   const alert = useAlert()
+  const toast = useToast()
   const { clients, isLoading, error, refetch } = useClients()
   const [editingClient, setEditingClient] = useState(null)
   const [isPanelOpen, setIsPanelOpen] = useState(false)
@@ -72,6 +74,7 @@ function ClientsPage() {
       } else {
         await createClient(clientData)
       }
+      toast.success(editingClient ? 'Cliente actualizado correctamente.' : 'Cliente creado correctamente.')
       await refetch()
       closePanel()
     } catch (err) {
@@ -94,6 +97,7 @@ function ClientsPage() {
     try {
       await deleteClient(client.id)
       await refetch()
+      toast.success('Cliente eliminado correctamente.')
     } catch (err) {
       await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
     } finally {

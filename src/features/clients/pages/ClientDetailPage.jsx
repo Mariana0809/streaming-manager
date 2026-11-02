@@ -9,6 +9,7 @@ import Button from '../../../components/Button'
 import SidePanel from '../../../components/SidePanel'
 import Stat from '../../../components/Stat'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
+import { useToast } from '../../../components/ToastProvider'
 import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
@@ -21,6 +22,7 @@ import { getInitials } from '../../../utils/getInitials'
 function ClientDetailPage() {
   const confirm = useConfirm()
   const alert = useAlert()
+  const toast = useToast()
   const { id } = useParams()
   const navigate = useNavigate()
   const { client, isLoading, error, refetch } = useClient(id)
@@ -40,6 +42,7 @@ function ClientDetailPage() {
     try {
       await updateClient(id, clientData)
       await refetch()
+      toast.success('Cliente actualizado correctamente.')
       closePanel()
     } catch (err) {
       setActionError(err)
@@ -60,6 +63,7 @@ function ClientDetailPage() {
     setIsDeleting(true)
     try {
       await deleteClient(id)
+      toast.success('Cliente eliminado correctamente.')
       navigate('/clientes')
     } catch (err) {
       await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })

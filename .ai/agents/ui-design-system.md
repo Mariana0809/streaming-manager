@@ -138,6 +138,7 @@ Los valores están fijados y no se cambian sin revisar el conjunto:
 75  lista desplegable de IconSelect (va en un portal, por encima del panel lateral)
 80  fondo oscuro del dialogo
 90  dialogo de confirmacion
+100 aviso de exito centrado (ToastProvider), por encima de todo para que nunca quede tapado
 ```
 
 ### Responsive

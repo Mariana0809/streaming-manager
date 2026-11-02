@@ -194,7 +194,6 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
         onCancel={onCancel}
         isSubmitting={isSubmitting}
         submitLabel={submitLabel}
-        isEditing={Boolean(initialValues)}
       />
     </form>
   )

@@ -4,6 +4,7 @@ import Button from '../../../components/Button'
 import DataTable, { DataRow } from '../../../components/DataTable'
 import PlatformIcon from '../../../components/PlatformIcon'
 import Spinner from '../../../components/Spinner'
+import WhatsAppButton from './WhatsAppButton'
 import { IconPencil, IconTrash, IconRefresh, IconPower } from '../../../components/icons'
 import { daysUntil, formatDaysUntilLong } from '../../../utils/dateMath'
 import { getSubscriptionPrice, hasCustomPrice } from '../utils/subscriptionPrice'
@@ -75,6 +76,7 @@ function SubscriptionTable({
             </td>
             <td className="px-4 py-3.5" onClick={(event) => event.stopPropagation()}>
               <div className="flex justify-center gap-1">
+                <WhatsAppButton subscription={subscription} keepSpace />
                 <Button
                   variant="ghost"
                   onClick={() => onRenew(subscription)}

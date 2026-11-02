@@ -17,6 +17,7 @@ import PlatformIcon from '../../../components/PlatformIcon'
 import Button from '../../../components/Button'
 import SidePanel from '../../../components/SidePanel'
 import Stat from '../../../components/Stat'
+import WhatsAppButton from '../components/WhatsAppButton'
 import SectionTitle from '../../../components/SectionTitle'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import { useToast } from '../../../components/ToastProvider'
@@ -215,6 +216,7 @@ function SubscriptionDetailPage() {
             </div>
 
             <div className="flex flex-wrap gap-2">
+              <WhatsAppButton subscription={subscription} label="Avisar por WhatsApp" />
               <Button onClick={handleRenew} disabled={isRenewing}>
                 {isRenewing ? <Spinner /> : <IconRefresh />}
                 Renovar

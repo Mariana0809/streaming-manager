@@ -484,6 +484,18 @@ describe('columnas que piden las consultas', () => {
     ])
   })
 
+  // Sin el teléfono en la consulta, el botón de WhatsApp nunca aparecería y nada fallaría a la vista.
+  it('la lista y el detalle traen el teléfono del cliente', async () => {
+    state.responses.subscriptions = [ok([])]
+    await getSubscriptions()
+    expect(findCall('subscriptions', 'select').columns).toContain('clients(name, phone)')
+
+    state.calls = []
+    state.responses.subscriptions = [ok({ id: 42 })]
+    await getSubscriptionById(42)
+    expect(findCall('subscriptions', 'select').columns).toContain('clients(name, phone)')
+  })
+
   it('el detalle trae el precio de lista para poder mostrarlo', async () => {
     state.responses.subscriptions = [ok({ id: 42 })]
 

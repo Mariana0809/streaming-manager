@@ -6,6 +6,7 @@ import Button from '../../../components/Button'
 import PlatformIcon from '../../../components/PlatformIcon'
 import Spinner from '../../../components/Spinner'
 import Stat from '../../../components/Stat'
+import WhatsAppButton from './WhatsAppButton'
 import {
   IconPencil,
   IconTrash,
@@ -105,6 +106,7 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, onToggleAct
           </button>
 
           <div className="flex shrink-0 gap-1">
+            <WhatsAppButton subscription={subscription} />
             <Button
               variant="ghost"
               onClick={() => onRenew(subscription)}

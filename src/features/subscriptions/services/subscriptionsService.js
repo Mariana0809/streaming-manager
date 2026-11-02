@@ -19,7 +19,7 @@ async function recordPayment(subscriptionId, amount) {
 export async function getSubscriptions() {
   const { data, error } = await supabase
     .from('subscriptions')
-    .select('*, clients(name), accounts(email, platforms(name, icon_url, sale_price)), subscription_payments(id)')
+    .select('*, clients(name, phone), accounts(email, platforms(name, icon_url, sale_price)), subscription_payments(id)')
 
   if (error) throw error
 
@@ -37,7 +37,7 @@ export async function getSubscriptionById(id) {
     // Acá sí traemos la contraseña de la cuenta (a diferencia de getSubscriptions,
     // que es la lista) porque el detalle la muestra para que la revendedora
     // pueda compartirla con el cliente.
-    .select('*, clients(name), accounts(email, password, platforms(name, icon_url, sale_price))')
+    .select('*, clients(name, phone), accounts(email, password, platforms(name, icon_url, sale_price))')
     .eq('id', id)
     .single()
 

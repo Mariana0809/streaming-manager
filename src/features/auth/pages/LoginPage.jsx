@@ -45,14 +45,13 @@ function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-linear-to-br from-violet-100 via-gray-100 to-indigo-100 px-4 dark:from-gray-950 dark:via-violet-950 dark:to-gray-950">
-      {/* Manchas de color en los tonos del logo, flotando despacio */}
-      <span aria-hidden="true" className="absolute -left-24 -top-24 h-96 w-96 animate-float rounded-full bg-fuchsia-500/40 blur-3xl motion-reduce:animate-none" />
-      <span aria-hidden="true" className="absolute -bottom-32 right-0 h-[28rem] w-[28rem] animate-float rounded-full bg-blue-500/40 blur-3xl motion-reduce:animate-none" style={{ animationDelay: '-4s' }} />
-      <span aria-hidden="true" className="absolute right-1/4 top-10 h-72 w-72 animate-float rounded-full bg-cyan-400/30 blur-3xl motion-reduce:animate-none" style={{ animationDelay: '-7s' }} />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-linear-to-br from-amber-50 via-orange-50 to-rose-100 px-4 dark:from-neutral-900 dark:via-stone-900 dark:to-violet-950">
+      {/* Dos manchas cálidas y suaves, flotando despacio */}
+      <span aria-hidden="true" className="absolute -left-24 -top-24 h-96 w-96 animate-float rounded-full bg-rose-300/30 blur-3xl motion-reduce:animate-none dark:bg-rose-400/10" />
+      <span aria-hidden="true" className="absolute -bottom-32 -right-16 h-[28rem] w-[28rem] animate-float rounded-full bg-amber-200/50 blur-3xl motion-reduce:animate-none dark:bg-amber-400/10" style={{ animationDelay: '-4s' }} />
 
       <div className="relative w-full max-w-md animate-fade-up motion-reduce:animate-none">
-        <div className="relative rounded-[2rem] border border-white/60 bg-white/80 p-10 shadow-2xl shadow-violet-600/20 backdrop-blur-xl dark:border-violet-500/20 dark:bg-gray-900/70">
+        <div className="relative rounded-[2rem] border border-white/60 bg-white/80 p-10 shadow-2xl shadow-violet-600/20 backdrop-blur-xl dark:border-violet-500/20 dark:bg-gray-900/80">
           <div className="flex justify-center animate-fade-up motion-reduce:animate-none" style={delays.logo}>
             <img src={mstreamLogo} alt="MStream" className="mx-auto h-16 w-auto" />
           </div>

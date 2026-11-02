@@ -11,12 +11,12 @@ import Checkbox from '../../../components/Checkbox'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import { getChangedFields } from '../../../utils/diffValues'
 import { getFormValidationError } from '../../../utils/formValidation'
-import { IconPlatforms, IconMail, IconLayers, IconDollar } from '../../../components/icons'
+import { PROFILES_PER_ACCOUNT } from '../utils/profileLimit'
+import { IconPlatforms, IconMail, IconDollar } from '../../../components/icons'
 
 const FIELD_LABELS = {
   platformName: 'Plataforma',
   email: 'Email',
-  maxProfiles: 'Máx. perfiles',
   costPrice: 'Costo proveedor',
   isActive: 'Activa',
 }
@@ -25,7 +25,6 @@ const emptyForm = {
   platformId: '',
   email: '',
   password: '',
-  maxProfiles: '1',
   costPrice: '',
   isActive: true,
 }
@@ -36,7 +35,6 @@ function toFormValues(account) {
     platformId: String(account.platform_id),
     email: account.email,
     password: account.password,
-    maxProfiles: String(account.max_profiles),
     costPrice: String(account.cost_price),
     isActive: account.is_active,
   }
@@ -69,7 +67,7 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
       platform_id: Number(form.platformId),
       email: form.email,
       password: form.password,
-      max_profiles: Number(form.maxProfiles),
+      max_profiles: PROFILES_PER_ACCOUNT,
       cost_price: Number(form.costPrice),
       is_active: form.isActive,
     }
@@ -79,14 +77,12 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
       const before = {
         platformName: initialValues.platforms?.name,
         email: initialValues.email,
-        maxProfiles: initialValues.max_profiles,
         costPrice: initialValues.cost_price,
         isActive: initialValues.is_active ? 'Sí' : 'No',
       }
       const after = {
         platformName: selectedPlatform?.name,
         email: form.email,
-        maxProfiles: form.maxProfiles,
         costPrice: form.costPrice,
         isActive: form.isActive ? 'Sí' : 'No',
       }
@@ -162,19 +158,12 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
         </Field>
       </FormSection>
 
-      <FormSection title="Cupo y costo" columns={2}>
-        <Field label="Máx. perfiles" required>
-          <IconInput
-            icon={IconLayers}
-            type="number"
-            min="1"
-            value={form.maxProfiles}
-            onChange={handleChange('maxProfiles')}
-            required
-          />
-        </Field>
-
-        <Field label="Costo proveedor" required>
+      <FormSection title="Costo">
+        <Field
+          label="Costo proveedor"
+          required
+          hint={`Cada cuenta tiene ${PROFILES_PER_ACCOUNT} perfiles.`}
+        >
           <IconInput
             icon={IconDollar}
             type="number"

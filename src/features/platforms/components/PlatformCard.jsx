@@ -9,14 +9,17 @@ import { IconPencil, IconTrash, IconDollar, IconLayers } from '../../../componen
 function PlatformCard({ platform, accountCount, onEdit, onDelete, isDeleting }) {
   return (
     <Card className="flex h-full flex-col gap-4">
-      <Link to={`/plataformas/${platform.id}`} className="flex min-w-0 items-center gap-3">
+      <Link
+        to={`/plataformas/${platform.id}`}
+        className="-mx-5 -mt-5 flex min-w-0 items-center gap-3 bg-linear-to-br from-violet-100 to-indigo-50 dark:from-violet-500/20 dark:to-indigo-500/5 p-4"
+      >
         <PlatformIcon name={platform.name} iconUrl={platform.icon_url} />
-        <p className="truncate font-semibold text-gray-900 hover:text-violet-600 dark:text-gray-50 dark:hover:text-violet-400">
+        <p className="truncate font-bold text-gray-900 dark:text-white hover:underline">
           {platform.name}
         </p>
       </Link>
 
-      <div className="grid grid-cols-2 gap-3 rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
+      <div className="grid grid-cols-2 gap-3 rounded-xl bg-violet-50/70 p-3.5 ring-1 ring-violet-100 dark:bg-violet-500/5 dark:ring-violet-500/15">
         <Stat icon={IconDollar} tone="violet" label="Precio de venta">
           ${platform.sale_price}
         </Stat>
@@ -25,21 +28,20 @@ function PlatformCard({ platform, accountCount, onEdit, onDelete, isDeleting }) 
         </Stat>
       </div>
 
-      <div className="mt-auto flex justify-end gap-1 border-t border-gray-100 pt-3 dark:border-gray-800">
+      <div className="mt-auto flex justify-end gap-2 pt-1">
         <Button
-          variant="ghost"
+          variant="icon"
           onClick={() => onEdit(platform)}
-          className="!px-2"
-          title="Editar"
+                    title="Editar"
           aria-label={`Editar ${platform.name}`}
         >
           <IconPencil />
         </Button>
         <Button
-          variant="ghost"
+          variant="icon"
           onClick={() => onDelete(platform)}
           disabled={isDeleting}
-          className="!px-2 text-red-600 hover:text-red-700"
+          tone="danger"
           title="Eliminar"
           aria-label={`Eliminar ${platform.name}`}
         >

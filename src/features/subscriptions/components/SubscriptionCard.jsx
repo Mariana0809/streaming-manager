@@ -54,15 +54,15 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, onToggleAct
         subscription.is_active ? '' : 'opacity-75'
       }`}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="-mx-5 -mt-5 flex items-start justify-between gap-3 bg-linear-to-br from-violet-100 to-indigo-50 dark:from-violet-500/20 dark:to-indigo-500/5 p-4">
         <div className="flex min-w-0 items-center gap-3">
           <PlatformIcon
             name={subscription.accounts?.platforms?.name ?? '?'}
             iconUrl={subscription.accounts?.platforms?.icon_url}
           />
           <div className="min-w-0">
-            <p className="truncate font-semibold text-gray-900 dark:text-gray-50">{name}</p>
-            <p className="truncate text-sm text-gray-500 dark:text-gray-400">
+            <p className="truncate font-bold text-gray-900 dark:text-white">{name}</p>
+            <p className="truncate text-sm text-gray-500 dark:text-violet-200">
               {subscription.accounts?.platforms?.name} · {subscription.accounts?.email}
             </p>
           </div>
@@ -76,7 +76,7 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, onToggleAct
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
+      <div className="grid grid-cols-2 gap-3 rounded-xl bg-violet-50/70 p-3.5 ring-1 ring-violet-100 dark:bg-violet-500/5 dark:ring-violet-500/15">
         <Stat
           icon={IconCalendar}
           tone={tone.tone}
@@ -94,7 +94,7 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, onToggleAct
 
       {/* Todo lo de acá abajo detiene el clic para que no dispare la navegación al detalle */}
       <div onClick={(event) => event.stopPropagation()} className="mt-auto flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
+        <div className="flex items-center justify-between gap-2 pt-1">
           <button
             onClick={handleToggleHistory}
             aria-expanded={showHistory}
@@ -105,23 +105,23 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, onToggleAct
             Cambios de fecha
           </button>
 
-          <div className="flex shrink-0 gap-1">
+          <div className="flex shrink-0 gap-2">
             <WhatsAppButton subscription={subscription} />
             <Button
-              variant="ghost"
+              variant="icon"
               onClick={() => onRenew(subscription)}
               disabled={isRenewing}
-              className="!px-2 text-violet-600 hover:text-violet-700"
+              tone="brand"
               title="Renovar 30 días"
               aria-label={`Renovar suscripción de ${name}`}
             >
               {isRenewing ? <Spinner /> : <IconRefresh />}
             </Button>
             <Button
-              variant="ghost"
+              variant="icon"
               onClick={() => onToggleActive(subscription)}
               disabled={isToggling}
-              className={`!px-2 ${subscription.is_active ? 'text-amber-600 hover:text-amber-700' : 'text-emerald-600 hover:text-emerald-700'}`}
+              tone={subscription.is_active ? 'warning' : 'success'}
               title={subscription.is_active ? 'Dar de baja' : 'Reactivar'}
               aria-label={
                 subscription.is_active ? `Dar de baja la suscripción de ${name}` : `Reactivar suscripción de ${name}`
@@ -130,20 +130,19 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, onToggleAct
               {isToggling ? <Spinner /> : <IconPower />}
             </Button>
             <Button
-              variant="ghost"
+              variant="icon"
               onClick={() => onEdit(subscription)}
-              className="!px-2"
-              title="Editar"
+                            title="Editar"
               aria-label={`Editar suscripción de ${name}`}
             >
               <IconPencil />
             </Button>
             {!subscription.has_payments && (
               <Button
-                variant="ghost"
+                variant="icon"
                 onClick={() => onDelete(subscription)}
                 disabled={isDeleting}
-                className="!px-2 text-red-600 hover:text-red-700"
+                tone="danger"
                 title="Eliminar"
                 aria-label={`Eliminar suscripción de ${name}`}
               >

@@ -1,4 +1,5 @@
 import { IconDashboard, IconTable } from './icons'
+import { selectedText } from '../utils/selectionStyles'
 
 const OPTIONS = [
   { value: 'cards', label: 'Ver en tarjetas', icon: IconDashboard },
@@ -21,7 +22,7 @@ function ViewToggle({ value, onChange, className = '' }) {
           aria-pressed={value === optionValue}
           className={`rounded-md p-1.5 transition ${
             value === optionValue
-              ? 'bg-white text-violet-600 shadow-sm dark:bg-gray-900 dark:text-violet-300'
+              ? `bg-white shadow-sm dark:bg-gray-900 ${selectedText}`
               : 'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300'
           }`}
         >

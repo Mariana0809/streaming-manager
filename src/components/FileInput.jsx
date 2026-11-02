@@ -9,7 +9,7 @@ function FileInput({ onChange, preview, accept }) {
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="flex w-full items-center gap-3 rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-4 text-left transition hover:border-violet-400 hover:bg-violet-50/60 dark:border-gray-600 dark:bg-gray-800 dark:hover:border-violet-500 dark:hover:bg-violet-500/5"
+        className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-violet-200 bg-white p-4 text-left transition hover:border-violet-400 hover:bg-violet-50/60 dark:border-violet-500/25 dark:bg-gray-800/60 dark:hover:border-violet-500 dark:hover:bg-violet-500/5"
       >
         {preview ? (
           <img src={preview} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />

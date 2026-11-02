@@ -79,7 +79,7 @@ function PlatformDetailPage() {
   }
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <BackLink to="/plataformas">Volver a Plataformas</BackLink>
 
       <div className="flex flex-col gap-4">
@@ -102,7 +102,7 @@ function PlatformDetailPage() {
             </div>
           </div>
 
-          <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-800">
+          <div className="rounded-xl bg-violet-50/70 p-4 ring-1 ring-violet-100 dark:bg-violet-500/5 dark:ring-violet-500/15">
             <Stat icon={IconDollar} tone="violet" label="Precio de venta">
               ${platform.sale_price}
             </Stat>

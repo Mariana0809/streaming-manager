@@ -1,6 +1,7 @@
 import { Children, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { inputClass } from '../utils/formStyles'
+import { selectedSoft, selectedText, selectedFocus } from '../utils/selectionStyles'
 import { IconCheck, IconChevronDown } from './icons'
 
 // La lista nativa de un <select> la dibuja el sistema operativo y no se puede
@@ -146,7 +147,7 @@ function IconSelect({
         onKeyDown={handleKeyDown}
         className={`${inputClass} flex items-center justify-between gap-2 text-left disabled:cursor-not-allowed disabled:opacity-50 ${
           Icon ? 'pl-9' : ''
-        } ${isOpen ? 'border-violet-500 ring-2 ring-violet-500/30' : ''}`}
+        } ${isOpen ? selectedFocus : ''}`}
       >
         <span className={`truncate ${selected ? '' : 'text-gray-400 dark:text-gray-500'}`}>
           {selected ? selected.label : placeholder?.label}
@@ -195,12 +196,12 @@ function IconSelect({
                   onClick={() => choose(option)}
                   className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm transition ${
                     isActive
-                      ? 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300'
+                      ? selectedSoft
                       : 'text-gray-700 dark:text-gray-200'
                   } ${isSelected ? 'font-semibold' : ''} ${option.disabled ? 'cursor-not-allowed opacity-50' : ''}`}
                 >
                   <span className="truncate">{option.label}</span>
-                  {isSelected && <IconCheck className="h-4 w-4 text-violet-600 dark:text-violet-300" />}
+                  {isSelected && <IconCheck className={`h-4 w-4 ${selectedText}`} />}
                 </li>
               )
             })}

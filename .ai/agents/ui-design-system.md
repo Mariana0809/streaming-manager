@@ -39,6 +39,7 @@ index.html               favicon, theme-color, lang, meta description
 | Componente | Para qué | Variantes / props |
 |---|---|---|
 | `Button` | Toda acción | `primary` · `danger` · `outline-danger` · `outline` · `ghost` |
+| `ButtonLink` | Enlace con aspecto de botón (volver, "Ver todas", accesos del dashboard) | las mismas variantes que `Button`; estilos en `utils/buttonStyles.js` |
 | `Card` | Contenedor de contenido | `className` extra |
 | `Badge` | Etiqueta de estado | `success` · `warning` · `danger` · `neutral` |
 | `Field` | Rótulo + control | `label`, `required` (agrega el `*`), `children` |
@@ -71,6 +72,26 @@ pedidos se resuelven componiendo lo que ya existe.
 - **Grises:** `gray-900` títulos, `gray-800` texto fuerte, `gray-600` texto normal,
   `gray-500` secundario, `gray-400` terciario, `gray-200` bordes, `gray-100`
   separadores, `gray-100` fondo de la aplicación.
+- **Color por acción** (botones de ícono: `<Button variant="icon" tone="...">`).
+  Siempre el mismo, en tarjetas, tablas y detalles:
+
+  | Acción | `tone` | Color |
+  |---|---|---|
+  | Editar, ver | `neutral` | gris |
+  | Renovar, acción de marca | `brand` | violeta |
+  | Activar, reactivar, avisar por WhatsApp | `success` | verde |
+  | Desactivar, dar de baja | `warning` | ámbar |
+  | Eliminar | `danger` | rojo |
+
+  La acción principal de una pantalla es `primary` (violeta); la secundaria,
+  `outline`.
+- **Dos roles, dos colores.** Lo que se **selecciona** (chip de filtro, ítem activo
+  del menú, vista de tarjetas/tabla, opción de una lista, casilla, interruptor
+  de tema) es **lila suave** (violeta claro translúcido con borde); sus clases viven en `utils/selectionStyles.js`. Lo que
+  **ejecuta una acción** (Nuevo, Guardar, Renovar) es **violeta**, la marca
+  (`utils/buttonStyles.js`). No se mezclan: un chip nunca es violeta ni un botón
+  de acción sólido. Los degradados de cabecera van de `violet` a
+  `indigo`. No se escribe un `text-red-600` suelto en un botón: se pasa `tone`.
 - Los colores de plataforma salen de `getPlatformColors()`: marcas conocidas con su
   color real, el resto derivado del nombre con `colorFromString`. **Nunca se usa el
   logotipo de una marca**, solo su color.
@@ -115,8 +136,11 @@ superficies grandes, y forzarles una variante oscura no sumaba legibilidad.
 
 ### Forma y espaciado
 
-- Radios: `rounded-lg` en controles, `rounded-xl` en tarjetas, `rounded-2xl` en
+- Radios: `rounded-xl` en controles y botones, `rounded-2xl` en tarjetas,
   diálogos y el panel lateral, `rounded-full` en avatares y chips.
+- Tarjetas: al pasar el mouse se elevan (`-translate-y-0.5`) y el borde toma
+  `violet-200`. Los títulos de sección pueden llevar un rótulo corto en
+  mayúsculas (`text-xs uppercase tracking-wider text-violet-600`).
 - Sombras: `shadow-sm` en reposo, `shadow-md` al pasar el mouse por una tarjeta,
   `shadow-xl` en lo que flota.
 - Espaciado en múltiplos de 2 de la escala de Tailwind: `gap-2`, `gap-3`, `gap-4`;

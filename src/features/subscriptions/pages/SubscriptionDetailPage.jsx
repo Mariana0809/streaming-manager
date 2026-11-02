@@ -186,7 +186,7 @@ function SubscriptionDetailPage() {
   const tone = getDueTone(days)
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <BackLink to="/suscripciones">Volver a Suscripciones</BackLink>
 
       <div className="flex flex-col gap-4">
@@ -244,7 +244,7 @@ function SubscriptionDetailPage() {
             </div>
           </div>
 
-          <div className="grid gap-3 rounded-lg bg-gray-50 p-4 dark:bg-gray-800 sm:grid-cols-3">
+          <div className="grid gap-3 rounded-xl bg-violet-50/70 p-4 ring-1 ring-violet-100 dark:bg-violet-500/5 dark:ring-violet-500/15 sm:grid-cols-3">
             <Stat icon={IconCalendar} tone={tone.tone} label="Vencimiento" valueClassName={tone.text}>
               {formatDaysUntilLong(days)}
             </Stat>
@@ -265,51 +265,29 @@ function SubscriptionDetailPage() {
           </div>
         </Card>
 
-        <div className="grid items-start gap-4 lg:grid-cols-2">
-          <div className="flex flex-col gap-4">
-            <Card className="p-5">
-              <SectionTitle icon={IconLock}>Datos de acceso</SectionTitle>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Stat icon={IconUser} tone="violet" label="Perfil">
-                  {subscription.profile_name ?? 'sin datos'}
-                </Stat>
-                <Stat icon={IconHash} tone="violet" label="PIN del perfil" valueClassName="font-mono text-gray-900 dark:text-gray-50">
-                  {subscription.pin ?? 'sin datos'}
-                </Stat>
-                <Stat
-                  icon={IconLock}
-                  tone="violet"
-                  label="Contraseña de la cuenta"
-                  className="sm:col-span-2"
-                  valueClassName="break-all font-mono text-gray-900 dark:text-gray-50"
-                >
-                  {subscription.accounts?.password ?? 'sin datos'}
-                </Stat>
-              </div>
-            </Card>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Card className="h-full p-5">
+            <SectionTitle icon={IconLock}>Datos de acceso</SectionTitle>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Stat icon={IconUser} tone="violet" label="Perfil">
+                {subscription.profile_name ?? 'sin datos'}
+              </Stat>
+              <Stat icon={IconHash} tone="violet" label="PIN del perfil" valueClassName="font-mono text-gray-900 dark:text-gray-50">
+                {subscription.pin ?? 'sin datos'}
+              </Stat>
+              <Stat
+                icon={IconLock}
+                tone="violet"
+                label="Contraseña de la cuenta"
+                className="sm:col-span-2"
+                valueClassName="break-all font-mono text-gray-900 dark:text-gray-50"
+              >
+                {subscription.accounts?.password ?? 'sin datos'}
+              </Stat>
+            </div>
+          </Card>
 
-            <Card className="p-5">
-              <SectionTitle icon={IconCalendar}>Cambios de fecha de vencimiento</SectionTitle>
-              {isLoadingHistory && <Loading />}
-              {!isLoadingHistory && changes?.length === 0 && (
-                <p className="text-sm text-gray-500 dark:text-gray-400">Sin cambios de fecha registrados.</p>
-              )}
-              {!isLoadingHistory && changes?.length > 0 && (
-                <ul className="space-y-2">
-                  {changes.map((change) => (
-                    <li key={change.id} className="rounded-lg bg-gray-50 p-3 text-sm dark:bg-gray-800">
-                      <p className="font-semibold text-gray-800 dark:text-gray-100">
-                        {change.previous_end_date} → {change.new_end_date}
-                      </p>
-                      <p className="text-gray-500 dark:text-gray-400">{change.reason}</p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-          </div>
-
-          <Card className="p-5">
+          <Card className="h-full p-5">
             <SectionTitle icon={IconDollar}>Pagos registrados</SectionTitle>
             {isLoadingPayments && <Loading />}
             {!isLoadingPayments && payments?.length === 0 && (
@@ -320,7 +298,7 @@ function SubscriptionDetailPage() {
                 {payments.map((payment) => (
                   <li
                     key={payment.id}
-                    className="flex items-center justify-between gap-3 rounded-lg bg-gray-50 p-3 text-sm dark:bg-gray-800"
+                    className="flex items-center justify-between gap-3 rounded-xl bg-violet-50/70 p-3 ring-1 ring-violet-100 dark:bg-violet-500/5 dark:ring-violet-500/15 text-sm"
                   >
                     <span className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
                       <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">
@@ -329,6 +307,26 @@ function SubscriptionDetailPage() {
                       {payment.paid_at}
                     </span>
                     <span className="font-bold text-gray-900 dark:text-gray-50">${payment.amount}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          <Card className="p-5 lg:col-span-2">
+            <SectionTitle icon={IconCalendar}>Cambios de fecha de vencimiento</SectionTitle>
+            {isLoadingHistory && <Loading />}
+            {!isLoadingHistory && changes?.length === 0 && (
+              <p className="text-sm text-gray-500 dark:text-gray-400">Sin cambios de fecha registrados.</p>
+            )}
+            {!isLoadingHistory && changes?.length > 0 && (
+              <ul className="space-y-2">
+                {changes.map((change) => (
+                  <li key={change.id} className="rounded-xl bg-violet-50/70 p-3 ring-1 ring-violet-100 dark:bg-violet-500/5 dark:ring-violet-500/15 text-sm">
+                    <p className="font-semibold text-gray-800 dark:text-gray-100">
+                      {change.previous_end_date} → {change.new_end_date}
+                    </p>
+                    <p className="text-gray-500 dark:text-gray-400">{change.reason}</p>
                   </li>
                 ))}
               </ul>

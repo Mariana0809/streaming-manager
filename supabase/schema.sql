@@ -39,7 +39,7 @@ create table accounts (
   platform_id bigint not null references platforms(id),
   email text not null,
   password text not null,
-  max_profiles integer not null default 1,
+  max_profiles integer not null default 5 constraint accounts_max_profiles_check check (max_profiles = 5),
   -- Lo que cobró el proveedor por esta cuenta. Varía de cuenta en cuenta,
   -- por eso vive acá y no en la plataforma.
   cost_price numeric(10,2) not null,

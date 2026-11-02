@@ -15,6 +15,7 @@ import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
 import { getFriendlyError } from '../../../utils/errors'
 import Toolbar from '../../../components/Toolbar'
+import EmptyState from '../../../components/EmptyState'
 import ViewToggle from '../../../components/ViewToggle'
 import { IconUsers, IconPlusCircle, IconSearch } from '../../../components/icons'
 
@@ -148,9 +149,11 @@ function ClientsPage() {
       </Toolbar>
 
       {filteredClients.length === 0 ? (
-        <p className="text-gray-500 dark:text-gray-400">
-          {clients.length === 0 ? 'Todavía no hay clientes cargados.' : 'Ningún cliente coincide con la búsqueda.'}
-        </p>
+        clients.length === 0 ? (
+          <EmptyState icon={IconUsers} title="Sin clientes" message="Agregue su primer cliente para empezar." />
+        ) : (
+          <EmptyState title="Sin resultados" message="Pruebe con otro nombre o limpie la búsqueda." />
+        )
       ) : (
         <>
           {filteredClients.length !== clients.length && (

@@ -82,7 +82,7 @@ function ClientDetailPage() {
   const { bg, text } = colorFromString(client.name)
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <BackLink to="/clientes">Volver a Clientes</BackLink>
 
       <Card className="flex flex-col gap-5 p-5">
@@ -108,7 +108,7 @@ function ClientDetailPage() {
           </div>
         </div>
 
-        <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-800">
+        <div className="rounded-xl bg-violet-50/70 p-4 ring-1 ring-violet-100 dark:bg-violet-500/5 dark:ring-violet-500/15">
           <Stat icon={IconPhone} tone="violet" label="Teléfono">
             {client.phone ?? 'sin datos'}
           </Stat>

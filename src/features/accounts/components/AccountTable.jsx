@@ -18,7 +18,7 @@ function AccountTable({ accounts, occupancy, onEdit, onDelete, onToggleActive, d
           onClick={() => navigate(`/cuentas/${account.id}`)}
           className={account.is_active ? '' : 'opacity-75'}
         >
-          <td className="px-4 py-3.5">
+          <td className="px-5 py-4">
             <div className="flex min-w-0 items-center gap-3">
               <PlatformIcon name={account.platforms?.name ?? '?'} iconUrl={account.platforms?.icon_url} size="sm" />
               <div className="min-w-0">
@@ -27,42 +27,41 @@ function AccountTable({ accounts, occupancy, onEdit, onDelete, onToggleActive, d
               </div>
             </div>
           </td>
-          <td className="px-4 py-3.5">
+          <td className="px-5 py-4">
             <Badge variant={account.is_active ? 'success' : 'neutral'}>
               {account.is_active ? 'Activa' : 'Inactiva'}
             </Badge>
           </td>
-          <td className="w-px whitespace-nowrap px-4 py-3.5">
+          <td className="w-px whitespace-nowrap px-5 py-4">
             <Occupancy occupancy={occupancy.get(account.id)} showLabel={false} />
           </td>
-          <td className="px-4 py-3.5 font-bold text-gray-900 dark:text-gray-50">${account.platforms?.sale_price}</td>
-          <td className="px-4 py-3.5 font-medium text-gray-600 dark:text-gray-300">${account.cost_price}</td>
-          <td className="px-4 py-3.5" onClick={(event) => event.stopPropagation()}>
-            <div className="flex justify-center gap-1">
+          <td className="px-5 py-4 font-bold text-gray-900 dark:text-gray-50">${account.platforms?.sale_price}</td>
+          <td className="px-5 py-4 font-medium text-gray-600 dark:text-gray-300">${account.cost_price}</td>
+          <td className="px-5 py-4" onClick={(event) => event.stopPropagation()}>
+            <div className="flex justify-center gap-1.5">
               <Button
-                variant="ghost"
+                variant="icon"
                 onClick={() => onToggleActive(account)}
                 disabled={togglingId === account.id}
-                className={`!px-2 ${account.is_active ? 'text-amber-600 hover:text-amber-700' : 'text-emerald-600 hover:text-emerald-700'}`}
+                tone={account.is_active ? 'warning' : 'success'}
                 title={account.is_active ? 'Desactivar' : 'Activar'}
                 aria-label={account.is_active ? `Desactivar cuenta ${account.email}` : `Activar cuenta ${account.email}`}
               >
                 {togglingId === account.id ? <Spinner /> : <IconPower />}
               </Button>
               <Button
-                variant="ghost"
+                variant="icon"
                 onClick={() => onEdit(account)}
-                className="!px-2"
                 title="Editar"
                 aria-label={`Editar cuenta ${account.email}`}
               >
                 <IconPencil />
               </Button>
               <Button
-                variant="ghost"
+                variant="icon"
                 onClick={() => onDelete(account)}
                 disabled={deletingId === account.id}
-                className="!px-2 text-red-600 hover:text-red-700"
+                tone="danger"
                 title="Eliminar"
                 aria-label={`Eliminar cuenta ${account.email}`}
               >

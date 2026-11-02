@@ -4,7 +4,7 @@ function PageHeader({ icon: Icon, title, subtitle, actions }) {
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-violet-500 to-violet-700 text-white shadow-sm">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-violet-500 to-violet-700 text-white shadow-md shadow-violet-600/30">
           <Icon className="h-5 w-5" />
         </span>
         <div className="min-w-0">

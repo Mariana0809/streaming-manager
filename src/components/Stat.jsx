@@ -18,7 +18,7 @@ function Stat({
 }) {
   return (
     <div className={`flex min-w-0 items-center gap-2.5 ${className}`}>
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${TONES[tone]}`}>
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${TONES[tone]}`}>
         <Icon className="h-4 w-4" />
       </span>
       <div className="min-w-0">

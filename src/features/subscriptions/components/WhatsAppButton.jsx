@@ -9,7 +9,7 @@ function WhatsAppButton({ subscription, label, keepSpace = false }) {
   const url = getRenewalWhatsAppUrl(subscription)
 
   if (!url) {
-    return keepSpace ? <span className="w-8" aria-hidden="true" /> : null
+    return keepSpace ? <span className="w-9" aria-hidden="true" /> : null
   }
 
   const link = { href: url, target: '_blank', rel: 'noopener noreferrer' }
@@ -18,7 +18,7 @@ function WhatsAppButton({ subscription, label, keepSpace = false }) {
     return (
       <a
         {...link}
-        className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-emerald-600 transition hover:bg-emerald-50 dark:border-gray-700 dark:bg-gray-900 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+        className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-emerald-600 shadow-sm transition hover:bg-emerald-50 dark:border-gray-700 dark:bg-gray-900 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
       >
         <IconMessage />
         {label}
@@ -31,7 +31,7 @@ function WhatsAppButton({ subscription, label, keepSpace = false }) {
       {...link}
       title="Avisar por WhatsApp"
       aria-label={`Avisar por WhatsApp a ${subscription.clients?.name}`}
-      className="inline-flex items-center justify-center rounded-lg px-2 py-2 text-sm font-medium text-emerald-600 transition hover:text-emerald-700 hover:underline dark:text-emerald-400 dark:hover:text-emerald-300"
+      className="inline-flex items-center justify-center rounded-xl bg-current/5 px-2.5 py-2 text-sm font-medium text-emerald-600 transition hover:bg-current/15 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
     >
       <IconMessage />
     </a>

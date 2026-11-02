@@ -30,6 +30,7 @@ import {
   IconSubscriptions,
 } from '../../../components/icons'
 import { daysUntil, formatDaysUntil, daysUntilVariant } from '../../../utils/dateMath'
+import { PROFILES_PER_ACCOUNT } from '../utils/profileLimit'
 
 function AccountDetailPage() {
   const confirm = useConfirm()
@@ -122,7 +123,7 @@ function AccountDetailPage() {
   }
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <BackLink to="/cuentas">Volver a Cuentas</BackLink>
 
       <div className="flex flex-col gap-4">
@@ -164,22 +165,22 @@ function AccountDetailPage() {
             </div>
           </div>
 
-          <div className="grid gap-3 rounded-lg bg-gray-50 p-4 dark:bg-gray-800 sm:grid-cols-3">
+          <div className="grid gap-3 rounded-xl bg-violet-50/70 p-4 ring-1 ring-violet-100 dark:bg-violet-500/5 dark:ring-violet-500/15 sm:grid-cols-3">
             <Stat icon={IconDollar} tone="violet" label="Precio de venta">
               ${account.platforms?.sale_price}
             </Stat>
             <Stat icon={IconTag} tone="gray" label="Costo">
               ${account.cost_price}
             </Stat>
-            <Stat icon={IconLayers} tone="gray" label="Máx. perfiles">
-              {account.max_profiles}
+            <Stat icon={IconLayers} tone="gray" label="Perfiles">
+              {PROFILES_PER_ACCOUNT}
             </Stat>
           </div>
         </Card>
 
         {!isEditing && <ErrorBanner error={actionError} />}
 
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           <Card className="p-5">
             <SectionTitle icon={IconLock}>Datos de acceso</SectionTitle>
             <Stat
@@ -202,7 +203,7 @@ function AccountDetailPage() {
                   <li key={sub.id}>
                     <Link
                       to={`/suscripciones/${sub.id}`}
-                      className="flex items-center justify-between gap-3 rounded-lg bg-gray-50 p-3 text-sm transition hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700"
+                      className="flex items-center justify-between gap-3 rounded-xl bg-violet-50/70 p-3 ring-1 ring-violet-100 dark:bg-violet-500/5 dark:ring-violet-500/15 text-sm transition hover:bg-violet-100/70 dark:hover:bg-violet-500/10"
                     >
                       <span className="font-semibold text-gray-800 dark:text-gray-100">{sub.clients?.name}</span>
                       <Badge variant={daysUntilVariant(daysUntil(sub.end_date))}>

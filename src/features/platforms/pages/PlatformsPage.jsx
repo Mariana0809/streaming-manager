@@ -16,6 +16,7 @@ import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
 import { getFriendlyError } from '../../../utils/errors'
 import Toolbar from '../../../components/Toolbar'
+import EmptyState from '../../../components/EmptyState'
 import ViewToggle from '../../../components/ViewToggle'
 import { IconPlatforms, IconPlusCircle, IconSearch } from '../../../components/icons'
 
@@ -157,11 +158,11 @@ function PlatformsPage() {
       </Toolbar>
 
       {filteredPlatforms.length === 0 ? (
-        <p className="text-gray-500 dark:text-gray-400">
-          {platforms.length === 0
-            ? 'Todavía no hay plataformas cargadas.'
-            : 'Ninguna plataforma coincide con la búsqueda.'}
-        </p>
+        platforms.length === 0 ? (
+          <EmptyState icon={IconPlatforms} title="Sin plataformas" message="Agregue su primera plataforma para empezar." />
+        ) : (
+          <EmptyState title="Sin resultados" message="Pruebe con otro nombre o limpie la búsqueda." />
+        )
       ) : (
         <>
           {filteredPlatforms.length !== platforms.length && (

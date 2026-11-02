@@ -46,7 +46,7 @@ export function ConfirmProvider({ children }) {
               role="alertdialog"
               aria-modal="true"
               aria-label={dialog.title}
-              className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl dark:bg-gray-900"
+              className="w-full max-w-sm rounded-3xl border border-violet-100 bg-white p-6 shadow-2xl dark:border-violet-500/20 dark:bg-gray-900"
             >
               {dialog.alertOnly ? (
                 <div className="flex items-start gap-3">
@@ -66,7 +66,7 @@ export function ConfirmProvider({ children }) {
               )}
 
               {dialog.changes && dialog.changes.length > 0 && (
-                <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto rounded-lg bg-gray-50 p-3 text-sm dark:bg-gray-800">
+                <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto rounded-xl bg-violet-50/70 p-3 text-sm ring-1 ring-violet-100 dark:bg-violet-500/5 dark:ring-violet-500/15">
                   {dialog.changes.map((change) => (
                     <li key={change.label}>
                       <span className="font-medium text-gray-700 dark:text-gray-300">{change.label}: </span>

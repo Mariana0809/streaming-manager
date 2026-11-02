@@ -38,7 +38,7 @@ function SubscriptionTable({
             onClick={() => navigate(`/suscripciones/${subscription.id}`)}
             className={subscription.is_active ? '' : 'opacity-75'}
           >
-            <td className="px-4 py-3.5">
+            <td className="px-5 py-4">
               <div className="flex min-w-0 items-center gap-3">
                 <PlatformIcon
                   name={subscription.accounts?.platforms?.name ?? '?'}
@@ -48,7 +48,7 @@ function SubscriptionTable({
                 <span className="truncate font-semibold text-gray-900 dark:text-gray-50">{name}</span>
               </div>
             </td>
-            <td className="max-w-56 px-4 py-3.5">
+            <td className="max-w-56 px-5 py-4">
               <p className="truncate font-medium text-gray-700 dark:text-gray-200">
                 {subscription.accounts?.platforms?.name}
               </p>
@@ -56,11 +56,11 @@ function SubscriptionTable({
             </td>
             <td
               title={`Fecha exacta: ${subscription.end_date}`}
-              className={`whitespace-nowrap px-4 py-3.5 font-semibold ${tone.text}`}
+              className={`whitespace-nowrap px-5 py-4 font-semibold ${tone.text}`}
             >
               {formatDaysUntilLong(days)}
             </td>
-            <td className="px-4 py-3.5">
+            <td className="px-5 py-4">
               <div className="flex flex-wrap gap-1">
                 <Badge variant={subscription.is_active ? 'success' : 'neutral'}>
                   {subscription.is_active ? 'Activa' : 'Inactiva'}
@@ -68,30 +68,30 @@ function SubscriptionTable({
                 {!subscription.is_paid && <Badge variant="warning">No pagó</Badge>}
               </div>
             </td>
-            <td className="px-4 py-3.5">
+            <td className="px-5 py-4">
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-gray-900 dark:text-gray-50">${getSubscriptionPrice(subscription)}</span>
                 {hasCustomPrice(subscription) && <Badge variant="warning">Especial</Badge>}
               </div>
             </td>
-            <td className="px-4 py-3.5" onClick={(event) => event.stopPropagation()}>
-              <div className="flex justify-center gap-1">
+            <td className="px-5 py-4" onClick={(event) => event.stopPropagation()}>
+              <div className="flex justify-center gap-1.5">
                 <WhatsAppButton subscription={subscription} keepSpace />
                 <Button
-                  variant="ghost"
+                  variant="icon"
                   onClick={() => onRenew(subscription)}
                   disabled={renewingId === subscription.id}
-                  className="!px-2 text-violet-600 hover:text-violet-700"
+                  tone="brand"
                   title="Renovar 30 días"
                   aria-label={`Renovar suscripción de ${name}`}
                 >
                   {renewingId === subscription.id ? <Spinner /> : <IconRefresh />}
                 </Button>
                 <Button
-                  variant="ghost"
+                  variant="icon"
                   onClick={() => onToggleActive(subscription)}
                   disabled={togglingId === subscription.id}
-                  className={`!px-2 ${subscription.is_active ? 'text-amber-600 hover:text-amber-700' : 'text-emerald-600 hover:text-emerald-700'}`}
+                  tone={subscription.is_active ? 'warning' : 'success'}
                   title={subscription.is_active ? 'Dar de baja' : 'Reactivar'}
                   aria-label={
                     subscription.is_active
@@ -102,9 +102,8 @@ function SubscriptionTable({
                   {togglingId === subscription.id ? <Spinner /> : <IconPower />}
                 </Button>
                 <Button
-                  variant="ghost"
+                  variant="icon"
                   onClick={() => onEdit(subscription)}
-                  className="!px-2"
                   title="Editar"
                   aria-label={`Editar suscripción de ${name}`}
                 >
@@ -115,10 +114,10 @@ function SubscriptionTable({
                   <span className="w-8" aria-hidden="true" />
                 ) : (
                   <Button
-                    variant="ghost"
+                    variant="icon"
                     onClick={() => onDelete(subscription)}
                     disabled={deletingId === subscription.id}
-                    className="!px-2 text-red-600 hover:text-red-700"
+                    tone="danger"
                     title="Eliminar"
                     aria-label={`Eliminar suscripción de ${name}`}
                   >

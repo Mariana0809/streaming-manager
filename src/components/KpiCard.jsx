@@ -23,7 +23,7 @@ function KpiCard({
   if (compact) {
     return (
       <Card className="flex items-center gap-4 p-4">
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${CHIP_TONES[tone]}`}>
+        <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${CHIP_TONES[tone]}`}>
           <Icon className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -39,7 +39,7 @@ function KpiCard({
   return (
     <Card className="flex flex-col gap-3 p-5">
       <div className="flex items-center justify-between gap-3">
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${CHIP_TONES[tone]}`}>
+        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${CHIP_TONES[tone]}`}>
           <Icon className="h-5 w-5" />
         </span>
         {badge}

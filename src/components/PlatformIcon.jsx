@@ -3,7 +3,7 @@ import { getInitials } from '../utils/getInitials'
 
 const SIZES = {
   sm: 'h-8 w-8 text-xs',
-  md: 'h-11 w-11 text-sm',
+  md: 'h-12 w-12 text-sm',
 }
 
 function PlatformIcon({ name, iconUrl, size = 'md' }) {
@@ -12,7 +12,7 @@ function PlatformIcon({ name, iconUrl, size = 'md' }) {
       <img
         src={iconUrl}
         alt={name}
-        className={`shrink-0 rounded-full object-cover ${SIZES[size]}`}
+        className={`shrink-0 rounded-xl object-cover shadow-md ring-1 ring-black/5 ${SIZES[size]}`}
       />
     )
   }
@@ -22,7 +22,7 @@ function PlatformIcon({ name, iconUrl, size = 'md' }) {
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold ${SIZES[size]} ${bg} ${text}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-xl font-bold shadow-md ring-1 ring-black/5 ${SIZES[size]} ${bg} ${text}`}
     >
       {getInitials(name)}
     </span>

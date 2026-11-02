@@ -68,7 +68,7 @@ respuesta inmediata, pero el servicio es la única barrera confiable.
 
 | Regla | Detalle | Dónde |
 |---|---|---|
-| **Cupo de perfiles** | Una cuenta no puede tener más suscripciones *activas* que su `max_profiles`. Al editar, la propia suscripción no se cuenta. | `assertAccountHasCapacity` |
+| **Cupo de perfiles** | Toda cuenta tiene **5 perfiles** (`PROFILES_PER_ACCOUNT`, fijado también en la base). Una cuenta no puede tener más suscripciones *activas* que su `max_profiles`. Al editar, la propia suscripción no se cuenta. | `assertAccountHasCapacity` |
 | **Duración mínima** | Una suscripción dura **al menos 30 días** desde su inicio. Puede extenderse, nunca acortarse por debajo de 30. | `assertMinimumDuration` |
 | **PIN válido** | Numérico, del largo que exige la plataforma de la cuenta. Vacío es válido. | `assertValidPin` |
 | **Motivo obligatorio** | Si cambia `end_date`, hay que indicar por qué. Queda en `subscription_date_changes`. | `updateSubscription` |

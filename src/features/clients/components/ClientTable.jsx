@@ -16,7 +16,7 @@ function ClientTable({ clients, onEdit, onDelete, deletingId }) {
 
         return (
           <DataRow key={client.id} onClick={() => navigate(`/clientes/${client.id}`)}>
-            <td className="px-4 py-3.5">
+            <td className="px-5 py-4">
               <div className="flex min-w-0 items-center gap-3">
                 <span
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${bg} ${text}`}
@@ -26,23 +26,22 @@ function ClientTable({ clients, onEdit, onDelete, deletingId }) {
                 <span className="truncate font-semibold text-gray-900 dark:text-gray-50">{client.name}</span>
               </div>
             </td>
-            <td className="px-4 py-3.5 text-gray-600 dark:text-gray-300">{client.phone ?? 'sin teléfono'}</td>
-            <td className="px-4 py-3.5" onClick={(event) => event.stopPropagation()}>
-              <div className="flex justify-center gap-1">
+            <td className="px-5 py-4 text-gray-600 dark:text-gray-300">{client.phone ?? 'sin teléfono'}</td>
+            <td className="px-5 py-4" onClick={(event) => event.stopPropagation()}>
+              <div className="flex justify-center gap-1.5">
                 <Button
-                  variant="ghost"
+                  variant="icon"
                   onClick={() => onEdit(client)}
-                  className="!px-2"
                   title="Editar"
                   aria-label={`Editar ${client.name}`}
                 >
                   <IconPencil />
                 </Button>
                 <Button
-                  variant="ghost"
+                  variant="icon"
                   onClick={() => onDelete(client)}
                   disabled={deletingId === client.id}
-                  className="!px-2 text-red-600 hover:text-red-700"
+                  tone="danger"
                   title="Eliminar"
                   aria-label={`Eliminar ${client.name}`}
                 >

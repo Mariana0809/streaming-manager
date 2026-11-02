@@ -2,7 +2,7 @@
 // negativos devuelven el ancho que le quita el padding del panel, para que la
 // barra de scroll quede en el borde y no pegada al contenido.
 function FormBody({ children }) {
-  return <div className="-mx-5 flex flex-1 flex-col gap-5 overflow-y-auto px-5 pb-6">{children}</div>
+  return <div className="-mx-5 flex flex-1 flex-col gap-4 overflow-y-auto px-5 pb-6">{children}</div>
 }
 
 export default FormBody

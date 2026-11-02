@@ -2,11 +2,12 @@ import { Link } from 'react-router-dom'
 import { useClients } from '../../clients/hooks/useClients'
 import { useAccounts } from '../../accounts/hooks/useAccounts'
 import { useSubscriptions } from '../../subscriptions/hooks/useSubscriptions'
+import ButtonLink from '../../../components/ButtonLink'
 import Badge from '../../../components/Badge'
-import KpiCard from '../../../components/KpiCard'
 import PlatformIcon from '../../../components/PlatformIcon'
 import PageHeader from '../../../components/PageHeader'
 import PageLoader from '../../../components/PageLoader'
+import EmptyState from '../../../components/EmptyState'
 import ErrorState from '../../../components/ErrorState'
 import {
   IconDashboard,
@@ -68,91 +69,85 @@ function DashboardPage() {
 
   const hasAlert = overdue.length > 0
 
+  // Indicadores secundarios dentro del banner.
+  const tiles = [
+    { icon: IconCalendar, label: 'Por vencer', value: expiringSoon.length, note: '7 días' },
+    { icon: IconAlertTriangle, label: 'Vencidas', value: overdue.length, note: 'Sin renovar' },
+    { icon: IconDollar, label: 'Sin pagar', value: unpaid.length, note: 'Por cobrar' },
+  ]
+
   return (
     <div>
-      <PageHeader icon={IconDashboard} title="Dashboard" subtitle="Resumen general del negocio." />
+      <PageHeader
+        icon={IconDashboard}
+        title="Dashboard"
+        subtitle={`${plural(clients.length, 'cliente', 'clientes')} · ${plural(accounts.length, 'cuenta', 'cuentas')}`}
+        actions={
+          <>
+            <ButtonLink to="/clientes">
+              <IconUsers className="h-4 w-4" />
+              Clientes
+            </ButtonLink>
+            <ButtonLink to="/cuentas">
+              <IconAccounts className="h-4 w-4" />
+              Cuentas
+            </ButtonLink>
+          </>
+        }
+      />
 
-      <section className="relative overflow-hidden rounded-2xl bg-linear-to-br from-violet-600 via-violet-700 to-indigo-800 p-6 text-white shadow-lg">
-        {/* Círculos decorativos del fondo */}
-        <span aria-hidden="true" className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10" />
-        <span aria-hidden="true" className="absolute -bottom-16 right-24 h-40 w-40 rounded-full bg-white/5" />
+      <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-violet-100 via-violet-50 to-indigo-100 p-6 text-gray-900 shadow-sm ring-1 ring-violet-200 dark:from-violet-500/25 dark:via-violet-500/10 dark:to-indigo-500/15 dark:text-white dark:ring-violet-500/20">
+        <span aria-hidden="true" className="absolute -right-10 -top-16 h-44 w-44 rounded-full bg-violet-300/30 dark:bg-violet-400/10" />
 
-        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <p className="text-sm font-medium text-violet-100">Suscripciones activas</p>
-            <p className="mt-1 text-6xl font-bold leading-none">{activeSubscriptions.length}</p>
-            <p className="mt-3 flex items-center gap-2 text-sm font-medium text-violet-100">
-              {hasAlert && <IconAlertTriangle className="h-4 w-4 shrink-0 text-amber-300" />}
+            <p className="text-xs font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-200">Suscripciones activas</p>
+            <p className="mt-1 text-5xl font-extrabold leading-none tracking-tight">{activeSubscriptions.length}</p>
+            <p className="mt-3 flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-violet-100">
+              {hasAlert ? (
+                <IconAlertTriangle className="h-4 w-4 shrink-0 text-amber-500 dark:text-amber-300" />
+              ) : (
+                <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-emerald-500 dark:bg-emerald-300" />
+              )}
               {getSummary({ overdue: overdue.length, expiringSoon: expiringSoon.length })}
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Link
-              to="/clientes"
-              className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-2 text-sm font-medium transition hover:bg-white/25"
-            >
-              <IconUsers className="h-4 w-4" />
-              {plural(clients.length, 'cliente', 'clientes')}
-            </Link>
-            <Link
-              to="/cuentas"
-              className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-2 text-sm font-medium transition hover:bg-white/25"
-            >
-              <IconAccounts className="h-4 w-4" />
-              {plural(accounts.length, 'cuenta', 'cuentas')}
-            </Link>
+          <div className="grid grid-cols-3 gap-3 lg:w-3/5">
+            {tiles.map(({ icon: Icon, label, value, note }) => (
+              <div key={label} className="rounded-2xl bg-white/70 p-4 ring-1 ring-violet-200 backdrop-blur dark:bg-white/5 dark:ring-violet-500/20">
+                <div className="flex items-center gap-2 text-violet-700 dark:text-violet-200">
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="truncate text-xs font-medium">{label}</span>
+                </div>
+                <p className="mt-2 text-3xl font-bold leading-none">{value}</p>
+                <p className="mt-1 truncate text-xs text-gray-500 dark:text-violet-200/80">{note}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Lo que requiere atención: por vencer, vencidas y sin pagar. */}
-      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <KpiCard
-          compact
-          icon={IconCalendar}
-          tone="amber"
-          label="Por vencer (7 días)"
-          value={expiringSoon.length}
-          note="Incluye las ya vencidas"
-        />
-        <KpiCard
-          compact
-          icon={IconAlertTriangle}
-          tone="red"
-          label="Vencidas"
-          value={overdue.length}
-          note={overdue.length === 0 ? 'Ninguna sin renovar' : 'Sin renovar'}
-        />
-        <KpiCard
-          compact
-          icon={IconDollar}
-          tone="amber"
-          label="Sin pagar"
-          value={unpaid.length}
-          note={unpaid.length === 0 ? 'Todos al día con el pago' : 'Pendientes de cobro'}
-        />
-      </div>
-
-      <section className="mt-8">
-        <div className="mb-4 flex items-center justify-between gap-3">
+      <section className="mt-6">
+        <div className="mb-3 flex items-center justify-between gap-3">
           <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-300">
+              Seguimiento
+            </p>
             <h2 className="text-lg font-bold text-gray-900 dark:text-gray-50">Próximos vencimientos</h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Las suscripciones activas que vencen primero.</p>
           </div>
-          <Link
-            to="/suscripciones"
-            className="group inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-violet-600 shadow-sm transition hover:border-violet-300 hover:bg-violet-50 dark:border-gray-700 dark:bg-gray-900 dark:text-violet-300 dark:hover:border-violet-500/50 dark:hover:bg-violet-500/10"
-          >
+          <ButtonLink to="/suscripciones" className="group shrink-0">
             Ver todas
             <IconArrowLeft className="h-4 w-4 rotate-180 transition-transform group-hover:translate-x-0.5" />
-          </Link>
+          </ButtonLink>
         </div>
 
         {upcoming.length === 0 ? (
-          <p className="rounded-xl border border-gray-200 bg-white p-5 text-sm text-gray-500 shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
-            No hay suscripciones activas.
-          </p>
+          <EmptyState
+            icon={IconCalendar}
+            title="Sin suscripciones activas"
+            message="Cuando registre una, aparecerá aquí con su vencimiento."
+          />
         ) : (
           <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {upcoming.map((sub) => {
@@ -163,7 +158,7 @@ function DashboardPage() {
                 <li key={sub.id}>
                   <Link
                     to={`/suscripciones/${sub.id}`}
-                    className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm transition hover:border-violet-300 hover:shadow-md dark:border-gray-800 dark:bg-gray-900 dark:hover:border-violet-500/50"
+                    className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-lg dark:border-violet-500/15 dark:bg-gray-900 dark:hover:border-violet-500/40"
                   >
                     <PlatformIcon
                       name={sub.accounts?.platforms?.name ?? '?'}
@@ -175,11 +170,11 @@ function DashboardPage() {
                         {sub.accounts?.platforms?.name} · {sub.accounts?.email}
                       </p>
                     </div>
-                    <div className="flex shrink-0 flex-col items-end gap-1">
+                    <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">
+                      {!sub.is_paid && <Badge variant="warning">No pagó</Badge>}
                       <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${tone.pill}`}>
                         {formatDaysUntilLong(days)}
                       </span>
-                      {!sub.is_paid && <Badge variant="warning">No pagó</Badge>}
                     </div>
                   </Link>
                 </li>

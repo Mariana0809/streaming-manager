@@ -12,41 +12,37 @@ function ClientCard({ client, onEdit, onDelete, isDeleting }) {
 
   return (
     <Card className="flex h-full flex-col gap-4">
-      <div className="flex items-center gap-3">
+      <div className="-mx-5 -mt-5 flex items-center gap-3 bg-linear-to-br from-violet-100 to-indigo-50 dark:from-violet-500/20 dark:to-indigo-500/5 p-4">
         <span
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold ${bg} ${text}`}
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-sm font-bold shadow-md ring-1 ring-black/5 ${bg} ${text}`}
         >
           {getInitials(client.name)}
         </span>
-        <Link
-          to={`/clientes/${client.id}`}
-          className="truncate font-semibold text-gray-900 hover:text-violet-600 dark:text-gray-50 dark:hover:text-violet-400"
-        >
+        <Link to={`/clientes/${client.id}`} className="truncate font-bold text-gray-900 dark:text-white hover:underline">
           {client.name}
         </Link>
       </div>
 
-      <div className="rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
+      <div className="rounded-xl bg-violet-50/70 p-3.5 ring-1 ring-violet-100 dark:bg-violet-500/5 dark:ring-violet-500/15">
         <Stat icon={IconPhone} tone="violet" label="Teléfono">
           {client.phone ?? 'sin teléfono'}
         </Stat>
       </div>
 
-      <div className="mt-auto flex justify-end gap-1 border-t border-gray-100 pt-3 dark:border-gray-800">
+      <div className="mt-auto flex justify-end gap-2 pt-1">
         <Button
-          variant="ghost"
+          variant="icon"
           onClick={() => onEdit(client)}
-          className="!px-2"
-          title="Editar"
+                    title="Editar"
           aria-label={`Editar ${client.name}`}
         >
           <IconPencil />
         </Button>
         <Button
-          variant="ghost"
+          variant="icon"
           onClick={() => onDelete(client)}
           disabled={isDeleting}
-          className="!px-2 text-red-600 hover:text-red-700"
+          tone="danger"
           title="Eliminar"
           aria-label={`Eliminar ${client.name}`}
         >

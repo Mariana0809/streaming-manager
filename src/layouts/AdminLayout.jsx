@@ -3,6 +3,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthProvider'
 import { useConfirm } from '../components/ConfirmProvider'
 import { useTheme } from '../components/ThemeProvider'
+import { selectedNav } from '../utils/selectionStyles'
 import mstreamIcon from '../assets/mstream-icon.svg'
 import {
   IconDashboard,
@@ -48,8 +49,8 @@ function ThemeSwitch({ theme, toggleTheme, className = '' }) {
       aria-checked={isDark}
       aria-label={label}
       title={label}
-      className={`relative inline-flex h-7 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
-        isDark ? 'bg-violet-600' : 'bg-gray-300'
+      className={`relative inline-flex h-7 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/40 ${
+        isDark ? 'bg-violet-400' : 'bg-gray-300'
       } ${className}`}
     >
       <span
@@ -58,7 +59,7 @@ function ThemeSwitch({ theme, toggleTheme, className = '' }) {
         }`}
       >
         {isDark ? (
-          <IconMoon className="h-3 w-3 text-violet-600" />
+          <IconMoon className="h-3 w-3 text-violet-400" />
         ) : (
           <IconSun className="h-3 w-3 text-amber-500" />
         )}
@@ -68,7 +69,7 @@ function ThemeSwitch({ theme, toggleTheme, className = '' }) {
 }
 
 // Fila de la barra lateral. `group` hace que el ícono y la etiqueta reaccionen al hover de la fila.
-const ITEM_CLASS = 'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition'
+const ITEM_CLASS = 'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition'
 const NEUTRAL_HOVER =
   'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100'
 
@@ -119,7 +120,7 @@ function AdminLayout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-100 dark:bg-gray-950">
+    <div className="flex min-h-screen bg-linear-to-b from-violet-100/70 via-gray-100 to-gray-100 dark:from-violet-950/50 dark:via-gray-950 dark:to-gray-950">
       {/* Barra superior, solo visible en celular (en escritorio el cambio de
           tema vive en la barra lateral). */}
       <header className="fixed inset-x-0 top-0 z-30 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-gray-900 sm:hidden">
@@ -171,7 +172,7 @@ function AdminLayout() {
           </button>
         </div>
 
-        <nav className="flex flex-1 flex-col gap-1 px-3 py-2">
+        <nav className="flex flex-1 flex-col gap-1.5 px-3 py-2">
           {navItems.map(({ to, label, Icon }) => (
             <NavLink
               key={to}
@@ -181,8 +182,8 @@ function AdminLayout() {
               className={({ isActive }) =>
                 `${ITEM_CLASS} ${
                   isActive
-                    ? 'bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300'
-                    : 'text-gray-600 hover:bg-violet-50 hover:text-violet-700 dark:text-gray-400 dark:hover:bg-violet-500/10 dark:hover:text-violet-300'
+                    ? selectedNav
+                    : 'text-gray-600 hover:bg-violet-50 hover:text-violet-700 dark:text-gray-400 dark:hover:bg-violet-400/10 dark:hover:text-violet-200'
                 } ${isCollapsed ? 'sm:justify-center' : ''}`
               }
             >
@@ -202,7 +203,7 @@ function AdminLayout() {
               {user?.email?.[0] ?? '?'}
             </span>
             <div className={`min-w-0 flex-1 ${isCollapsed ? 'sm:hidden' : ''}`}>
-              <p className="text-xs leading-tight text-gray-400 dark:text-gray-500">Sesión iniciada</p>
+              <p className="text-xs leading-tight text-gray-400 dark:text-gray-500">Panel de administración</p>
               <p className="truncate text-sm font-semibold leading-tight text-gray-800 dark:text-gray-100">{user?.email}</p>
             </div>
             <NavTooltip isCollapsed={isCollapsed}>{user?.email}</NavTooltip>

@@ -7,7 +7,7 @@ import Spinner from './Spinner'
 // ("Guardar cambios", "Agregar cuenta") ya dice qué hace el botón.
 function FormActions({ onCancel, isSubmitting, submitLabel }) {
   return (
-    <div className="-mx-5 flex shrink-0 gap-3 border-t border-gray-100 bg-white px-5 pb-6 pt-4 dark:border-gray-800 dark:bg-gray-900">
+    <div className="-mx-5 flex shrink-0 gap-3 bg-linear-to-t from-white via-white to-white/0 px-5 pb-6 pt-5 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900/0">
       <Button type="button" variant="outline" onClick={onCancel} className="grow basis-0">
         Cancelar
       </Button>

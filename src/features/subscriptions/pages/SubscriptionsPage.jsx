@@ -17,6 +17,7 @@ import FilterChips from '../../../components/FilterChips'
 import SidePanel from '../../../components/SidePanel'
 import PageHeader from '../../../components/PageHeader'
 import Toolbar from '../../../components/Toolbar'
+import EmptyState from '../../../components/EmptyState'
 import ViewToggle from '../../../components/ViewToggle'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import { useToast } from '../../../components/ToastProvider'
@@ -273,11 +274,11 @@ function SubscriptionsPage() {
       </Toolbar>
 
       {visibleSubscriptions.length === 0 ? (
-        <p className="text-gray-500 dark:text-gray-400">
-          {subscriptions.length === 0
-            ? 'Todavía no hay suscripciones cargadas.'
-            : 'Ninguna suscripción coincide con la búsqueda.'}
-        </p>
+        subscriptions.length === 0 ? (
+          <EmptyState icon={IconSubscriptions} title="Sin suscripciones" message="Registre su primera suscripción para empezar." />
+        ) : (
+          <EmptyState title="Sin resultados" message="Pruebe con otro término o cambie el filtro." />
+        )
       ) : (
         <>
           {visibleSubscriptions.length !== subscriptions.length && (

@@ -18,6 +18,7 @@ import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
 import { getFriendlyError } from '../../../utils/errors'
 import Toolbar from '../../../components/Toolbar'
+import EmptyState from '../../../components/EmptyState'
 import ViewToggle from '../../../components/ViewToggle'
 import { IconAccounts, IconPlusCircle, IconSearch } from '../../../components/icons'
 
@@ -218,9 +219,11 @@ function AccountsPage() {
       </Toolbar>
 
       {filteredAccounts.length === 0 ? (
-        <p className="text-gray-500 dark:text-gray-400">
-          {accounts.length === 0 ? 'Todavía no hay cuentas cargadas.' : 'Ninguna cuenta coincide con la búsqueda.'}
-        </p>
+        accounts.length === 0 ? (
+          <EmptyState icon={IconAccounts} title="Sin cuentas" message="Agregue su primera cuenta para empezar." />
+        ) : (
+          <EmptyState title="Sin resultados" message="Pruebe con otro término o cambie el filtro." />
+        )
       ) : (
         <>
           {filteredAccounts.length !== accounts.length && (

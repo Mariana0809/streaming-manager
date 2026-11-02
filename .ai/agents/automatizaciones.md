@@ -29,9 +29,19 @@ supabase/functions/notify-expiring-subscriptions/index.ts
 
 `notify-expiring-subscriptions` revisa las suscripciones activas que vencen dentro
 de los próximos 3 días (incluidas las ya vencidas, porque su `end_date` quedó en el
-pasado) y manda un único mensaje de Telegram a la usuaria, con una línea por
-suscripción: estado, cliente, plataforma, correo de la cuenta, vencimiento y si
-pagó.
+pasado) y manda a la usuaria un mensaje de Telegram (varios, si la lista es larga)
+con una línea por suscripción: estado, cliente, plataforma, correo de la cuenta,
+vencimiento y si pagó. Cada línea trae un enlace "Avisar por WhatsApp" que abre el
+chat del cliente con el aviso de renovación ya escrito (`wa.me`): la usuaria solo
+toca enviar; la función no envía nada a los clientes.
+
+"Hoy" se calcula en `America/Bogota`, porque la función corre en UTC. El armado del
+teléfono y del mensaje es una copia de `src/features/subscriptions/utils/whatsapp.js`
+(el archivo tiene que ser autocontenido): **si se cambia el texto del mensaje, se
+cambia en los dos lugares.**
+
+**Publicar en Vercel no actualiza esta función.** Cada cambio en `index.ts` hay que
+volver a pegarlo en el editor del Dashboard de Supabase y desplegarlo.
 
 Necesita dos secretos configurados en Supabase (Edge Functions → Manage secrets):
 
@@ -67,8 +77,9 @@ Esto **no es la aplicación de React**. Reglas propias:
 2. **Toda respuesta se devuelve como JSON**, con el estado HTTP correcto. Los
    errores de la base van con `500` y su mensaje.
 3. **Nunca se devuelven datos sensibles en la respuesta HTTP.** Contraseñas ni
-   PINes, aunque la respuesta parezca privada. Hoy la función devuelve la respuesta
-   cruda de Telegram: si se agrega algo que pueda contener datos, se recorta.
+   PINes, aunque la respuesta parezca privada. La función ya no devuelve la
+   respuesta de Telegram (el mensaje lleva nombres y teléfonos): solo `sent`, `count`
+   y cuántos mensajes salieron.
 4. **Salida temprana cuando no hay nada que hacer**, con una razón legible:
    `{ sent: false, reason: 'nada por vencer' }`. Evita mandar mensajes vacíos.
 5. **Las fechas se comparan como texto `YYYY-MM-DD`**, igual que en el resto del
@@ -83,12 +94,23 @@ Esto **no es la aplicación de React**. Reglas propias:
    emojis de estado (🔴/🟡) sí se usan acá, porque en un mensaje de chat cumplen
    una función de lectura rápida.
 
-## Si hace falta programar la ejecución
+## Programación de la ejecución
 
-Se puede hacer con `pg_cron` desde el SQL Editor, o con un servicio externo que
-llame al endpoint de la función. Antes de implementar, **consultar la documentación
-actual** (la skill de Supabase lo indica) y **preguntar a la usuaria** con qué
-frecuencia quiere el aviso: es una decisión suya, no técnica.
+**Decidido con la usuaria:** el aviso corre todos los días a las **8 a. m. hora de
+Colombia**. Colombia no tiene horario de verano, así que son siempre las 13:00 UTC:
+expresión cron `0 13 * * *`.
+
+Se programa desde el Dashboard, sin SQL ni claves en el código: **Integrations →
+Cron → Jobs → Create job**, tipo **Supabase Edge Function**, función
+`notify-expiring-subscriptions`. Nombre sugerido: `aviso-vencimientos-diario` (no se
+puede editar después). El historial de ejecuciones está en el botón **History** del
+job. Se prefirió esto a escribir `cron.schedule` con `net.http_post`, porque esa
+variante exige guardar la clave secreta en Vault y la documentación advierte que
+queda legible mientras la petición espera.
+
+Si en el futuro se cambia la frecuencia, se edita ese job; si se pasa a SQL, el
+script lo escribe el agente de **Base de Datos** y va en `supabase/`. Antes de tocar
+nada, **consultar la documentación actual** (la skill de Supabase lo indica).
 
 Si se usa `pg_cron`, el script SQL correspondiente lo escribe el agente de **Base
 de Datos** y va en `supabase/`, como cualquier otro cambio de esquema.

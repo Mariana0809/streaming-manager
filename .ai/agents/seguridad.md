@@ -45,6 +45,7 @@ hay que proteger:
 | La contraseña se muestra en el detalle de la suscripción | Mismo motivo: es la función principal de esa pantalla. |
 | Políticas RLS con `using (true)` para `authenticated` | Hay una sola usuaria. **Superado:** `supabase/restringir-a-propietaria.sql` las cambia por `auth.uid() = <id de la propietaria>`, para que una cuenta ajena no vea nada aunque logre registrarse. El registro público además se apaga en Supabase (Authentication). `schema.sql` conserva `using (true)` porque no puede llevar el id. |
 | El bucket `platform-icons` es público para lectura | Son logotipos de plataformas, no información privada. |
+| `public.get_public_catalog()` es `security definer` y la puede ejecutar `anon` | La landing pública necesita la disponibilidad (perfiles libres), que se calcula con `accounts` y `subscriptions`, tablas que `anon` no puede leer. La función devuelve solo nombre, ícono, precio y un conteo; fija `search_path = ''` y su `execute` se concede a mano (`catalogo-publico.sql`). **Es la única excepción a la regla 10**; cualquier columna nueva que devuelva hay que revisarla como si fuera pública. |
 | El PIN del perfil se muestra en pantalla | Es un dato operativo que hay que compartir con el cliente. |
 
 Lo que sí hay que verificar de estos puntos: que la contraseña **no viaje en las
@@ -82,7 +83,7 @@ consultas de lista**, solo en el detalle. `getSubscriptions` no la pide;
    anónimos.
 8. **Las políticas de `update` llevan `using` y `with check`.**
 9. **Las vistas se crean con `security_invoker = true`.**
-10. **Nada de `security definer`** para destrabar un error de permisos.
+10. **Nada de `security definer`** para destrabar un error de permisos. La única función que lo usa a propósito es `get_public_catalog()` (ver riesgos aceptados).
 11. **Los inicios de sesión anónimos quedan deshabilitados.** Si alguna vez se
     habilitan, todas las políticas hay que revisarlas: un usuario anónimo también
     lleva el rol `authenticated`.
@@ -106,6 +107,7 @@ consultas de lista**, solo en el detalle. `getSubscriptions` no la pide;
 - [ ] Todas las tablas de `public` tienen RLS habilitada.
 - [ ] Todas tienen al menos una política, y ninguna usa `auth.role()`.
 - [ ] Ninguna política nueva quedó con `using (true)` para el rol `anon`.
+- [ ] `get_public_catalog()` devuelve solo nombre, ícono, precio y conteo (sin correos, contraseñas ni clientes).
 - [ ] Los inicios de sesión anónimos están deshabilitados en Supabase.
 - [ ] `getSubscriptions` (la lista) sigue sin traer la contraseña.
 - [ ] Las Edge Functions no devuelven datos sensibles en su respuesta HTTP.

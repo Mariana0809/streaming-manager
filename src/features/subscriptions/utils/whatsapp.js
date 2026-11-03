@@ -1,4 +1,5 @@
 import { daysUntil } from '../../../utils/dateMath'
+import { formatPrice } from '../../../utils/formatPrice'
 import { getSubscriptionPrice } from './subscriptionPrice'
 
 // Código de país que se agrega a los teléfonos guardados sin él (Colombia).
@@ -47,11 +48,6 @@ function formatLongDate(dateString) {
   const [year, month, day] = dateString.split('-').map(Number)
   const base = `${day} de ${MONTHS[month - 1]}`
   return year === new Date().getFullYear() ? base : `${base} de ${year}`
-}
-
-// "$15.000": con punto de miles, como se escribe un precio en Colombia.
-function formatPrice(value) {
-  return `$${String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`
 }
 
 // Mensaje para el cliente. Lo lee un cliente, no la usuaria, por eso va de tú.

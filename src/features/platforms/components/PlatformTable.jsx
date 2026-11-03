@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import Badge from '../../../components/Badge'
 import Button from '../../../components/Button'
 import DataTable, { DataRow } from '../../../components/DataTable'
 import PlatformIcon from '../../../components/PlatformIcon'
@@ -19,6 +20,7 @@ function PlatformTable({ platforms, accountCountByPlatform, onEdit, onDelete, de
               <div className="flex min-w-0 items-center gap-3">
                 <PlatformIcon name={platform.name} iconUrl={platform.icon_url} size="sm" />
                 <span className="truncate font-semibold text-gray-900 dark:text-gray-50">{platform.name}</span>
+                {platform.is_public === false && <Badge variant="neutral">Fuera del catálogo</Badge>}
               </div>
             </td>
             <td className="px-5 py-4 text-gray-600 dark:text-gray-300">

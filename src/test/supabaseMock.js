@@ -58,7 +58,15 @@ export function createSupabaseMock(state) {
     return query
   }
 
-  return { from }
+  // Las funciones de la base (rpc) usan su propia cola: state.responses['rpc:nombre'].
+  function rpc(name, args) {
+    const queue = state.responses[`rpc:${name}`] ?? []
+    const result = queue.length > 0 ? queue.shift() : { data: null, error: null }
+    state.calls.push({ table: `rpc:${name}`, op: 'rpc', payload: args ?? null, filters: [], columns: null })
+    return Promise.resolve(result)
+  }
+
+  return { from, rpc }
 }
 
 // Respuesta exitosa. `extra` sirve para agregar count en las consultas de conteo.

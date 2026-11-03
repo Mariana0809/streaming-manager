@@ -9,11 +9,33 @@ vi.mock('../../../lib/supabaseClient', async () => {
   return { supabase: createSupabaseMock(state) }
 })
 
-const { deletePlatform } = await import('./platformsService')
+const { createPlatform, updatePlatform, deletePlatform } = await import('./platformsService')
 
 beforeEach(() => {
   state.responses = {}
   state.calls = []
+})
+
+describe('visibilidad en el catálogo público', () => {
+  it('al crear envía si la plataforma se muestra en el catálogo', async () => {
+    state.responses.platforms = [ok({ id: 1 })]
+
+    await createPlatform({ name: 'Netflix', salePrice: 15000, isPublic: false })
+
+    expect(findCall(state, 'platforms', 'insert').payload).toEqual({
+      name: 'Netflix',
+      sale_price: 15000,
+      is_public: false,
+    })
+  })
+
+  it('al editar guarda el cambio de visibilidad', async () => {
+    state.responses.platforms = [ok({ id: 1 })]
+
+    await updatePlatform(1, { name: 'Netflix', salePrice: 15000, isPublic: true })
+
+    expect(findCall(state, 'platforms', 'update').payload).toMatchObject({ is_public: true })
+  })
 })
 
 describe('deletePlatform', () => {

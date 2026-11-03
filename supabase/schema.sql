@@ -16,6 +16,8 @@
 --   7. historial-fechas-cascade.sql  el historial de fechas se borra con su suscripción
 --   8. pagos-protegidos.sql          una suscripción con pagos no se puede eliminar
 --   9. restringir-a-propietaria.sql  las políticas RLS pasan a "solo la propietaria" (necesita su id de usuario)
+--  10. perfiles-por-cuenta.sql       toda cuenta tiene 5 perfiles
+--  11. catalogo-publico.sql          función de lectura pública para la landing (get_public_catalog)
 --
 -- Ejecutar en Supabase (SQL Editor).
 
@@ -31,6 +33,8 @@ create table platforms (
   -- Precio de lista: lo que se le cobra al cliente por este servicio. Es el
   -- mismo para todos, por eso vive en la plataforma y no en cada cuenta.
   sale_price numeric(10,2) not null default 0,
+  -- Si se muestra en el catálogo público de la landing.
+  is_public boolean not null default true,
   created_at timestamptz not null default now()
 );
 
@@ -142,3 +146,44 @@ on storage.objects for all
 to authenticated
 using (bucket_id = 'platform-icons')
 with check (bucket_id = 'platform-icons');
+
+-- ---------------------------------------------------------------------------
+-- Catálogo público (landing)
+-- ---------------------------------------------------------------------------
+-- Las tablas siguen cerradas para quien no tiene sesión. La landing lee solo
+-- esta función, que devuelve nombre, ícono, precio y perfiles libres por
+-- plataforma. Ver catalogo-publico.sql para el detalle.
+
+create or replace function public.get_public_catalog()
+returns table (
+  id bigint,
+  name text,
+  icon_url text,
+  sale_price numeric,
+  free_profiles integer
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select
+    p.id,
+    p.name,
+    p.icon_url,
+    p.sale_price,
+    coalesce(sum(greatest(a.max_profiles - coalesce(u.used, 0), 0)), 0)::integer as free_profiles
+  from public.platforms p
+  left join public.accounts a on a.platform_id = p.id and a.is_active
+  left join lateral (
+    select count(*)::integer as used
+    from public.subscriptions s
+    where s.account_id = a.id and s.is_active
+  ) u on true
+  where p.is_public
+  group by p.id
+  order by p.name;
+$$;
+
+revoke execute on function public.get_public_catalog() from public;
+grant execute on function public.get_public_catalog() to anon, authenticated;

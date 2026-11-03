@@ -32,8 +32,8 @@ async function uploadIcon(file) {
   return data.publicUrl
 }
 
-export async function createPlatform({ name, salePrice, iconFile }) {
-  const values = { name, sale_price: salePrice }
+export async function createPlatform({ name, salePrice, isPublic, iconFile }) {
+  const values = { name, sale_price: salePrice, is_public: isPublic }
   if (iconFile) {
     values.icon_url = await uploadIcon(iconFile)
   }
@@ -45,8 +45,8 @@ export async function createPlatform({ name, salePrice, iconFile }) {
   return data
 }
 
-export async function updatePlatform(id, { name, salePrice, iconFile }) {
-  const values = { name, sale_price: salePrice }
+export async function updatePlatform(id, { name, salePrice, isPublic, iconFile }) {
+  const values = { name, sale_price: salePrice, is_public: isPublic }
   if (iconFile) {
     values.icon_url = await uploadIcon(iconFile)
   }

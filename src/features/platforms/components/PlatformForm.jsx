@@ -5,18 +5,20 @@ import FormBody from '../../../components/FormBody'
 import FormSection from '../../../components/FormSection'
 import IconInput from '../../../components/IconInput'
 import FileInput from '../../../components/FileInput'
+import Checkbox from '../../../components/Checkbox'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import { getChangedFields } from '../../../utils/diffValues'
 import { getFormValidationError } from '../../../utils/formValidation'
 import { IconTag, IconDollar } from '../../../components/icons'
 
-const FIELD_LABELS = { name: 'Nombre', salePrice: 'Precio venta' }
+const FIELD_LABELS = { name: 'Nombre', salePrice: 'Precio venta', isPublic: 'En el catálogo' }
 
 function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLabel = 'Guardar plataforma' }) {
   const confirm = useConfirm()
   const alert = useAlert()
   const [name, setName] = useState(initialValues?.name ?? '')
   const [salePrice, setSalePrice] = useState(initialValues ? String(initialValues.sale_price) : '')
+  const [isPublic, setIsPublic] = useState(initialValues?.is_public ?? true)
   const [iconFile, setIconFile] = useState(null)
   const [iconPreview, setIconPreview] = useState(initialValues?.icon_url ?? null)
 
@@ -37,8 +39,12 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
     }
 
     if (initialValues) {
-      const before = { name: initialValues.name, salePrice: initialValues.sale_price }
-      const after = { name, salePrice }
+      const before = {
+        name: initialValues.name,
+        salePrice: initialValues.sale_price,
+        isPublic: initialValues.is_public ? 'Sí' : 'No',
+      }
+      const after = { name, salePrice, isPublic: isPublic ? 'Sí' : 'No' }
       const changes = getChangedFields(before, after, FIELD_LABELS)
       // El ícono no es un texto comparable (es un archivo), así que si se
       // eligió uno nuevo lo agregamos como un cambio aparte.
@@ -55,7 +61,7 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
       }
     }
 
-    onSubmit({ name, salePrice: Number(salePrice), iconFile })
+    onSubmit({ name, salePrice: Number(salePrice), isPublic, iconFile })
   }
 
   return (
@@ -85,6 +91,13 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
             placeholder="Ingresar precio"
           />
         </Field>
+      </FormSection>
+
+      <FormSection title="Catálogo público">
+        <Checkbox label="Mostrar en el catálogo" checked={isPublic} onChange={(event) => setIsPublic(event.target.checked)} />
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          Si la desmarca, esta plataforma no aparece en la página pública.
+        </p>
       </FormSection>
 
       <FormSection title="Imagen">

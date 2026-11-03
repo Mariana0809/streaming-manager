@@ -6,6 +6,7 @@ const LINKS = [
   { href: '#catalogo', label: 'Catálogo' },
   { href: '#como-solicitar', label: 'Cómo solicitar' },
   { href: '#medios-de-pago', label: 'Medios de pago' },
+  { href: '#soporte', label: 'Soporte' },
   { href: '#preguntas', label: 'Preguntas frecuentes' },
 ]
 

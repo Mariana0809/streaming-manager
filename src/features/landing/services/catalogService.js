@@ -13,6 +13,7 @@ export async function getPublicCatalog() {
     name: platform.name,
     iconUrl: platform.icon_url,
     salePrice: Number(platform.sale_price),
+    description: platform.description ?? null,
     isAvailable: platform.free_profiles > 0,
   }))
 }

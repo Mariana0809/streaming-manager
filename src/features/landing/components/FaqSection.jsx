@@ -21,6 +21,16 @@ const QUESTIONS = [
     answer: `Puede pagar con ${formatPaymentMethods()}.`,
   },
   {
+    question: '¿Qué hago si mi cuenta falla?',
+    answer:
+      'Escríbanos por WhatsApp: le ayudamos a resolverlo y le compensamos el tiempo sin servicio. Por cada día sin acceso, se le repone un día más.',
+  },
+  {
+    question: '¿Puedo cambiar la contraseña o el PIN?',
+    answer:
+      'No. Le pedimos no cambiar la contraseña de la cuenta ni el PIN de su perfil, y no compartirlos con otras personas.',
+  },
+  {
     question: '¿Qué significa «Agotado»?',
     answer:
       'Que en este momento no quedan perfiles libres en esa plataforma. El catálogo vuelve a mostrarla como disponible cuando se libera un perfil.',

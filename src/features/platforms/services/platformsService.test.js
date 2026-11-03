@@ -29,6 +29,26 @@ describe('visibilidad en el catálogo público', () => {
     })
   })
 
+  it('guarda la descripción recortada, y null si queda vacía', async () => {
+    state.responses.platforms = [ok({ id: 1 }), ok({ id: 1 })]
+
+    await createPlatform({ name: 'Netflix', salePrice: 1, isPublic: true, description: '  Calidad HD  ' })
+    await updatePlatform(1, { name: 'Netflix', salePrice: 1, isPublic: true, description: '   ' })
+
+    expect(findCall(state, 'platforms', 'insert').payload.description).toBe('Calidad HD')
+    expect(findCall(state, 'platforms', 'update').payload.description).toBeNull()
+  })
+
+  it('si no se toca la descripción, no se envía la columna', async () => {
+    state.responses.platforms = [ok({ id: 1 }), ok({ id: 1 })]
+
+    await createPlatform({ name: 'Netflix', salePrice: 1, isPublic: true })
+    await updatePlatform(1, { name: 'Netflix', salePrice: 1, isPublic: true })
+
+    expect(findCall(state, 'platforms', 'insert').payload).not.toHaveProperty('description')
+    expect(findCall(state, 'platforms', 'update').payload).not.toHaveProperty('description')
+  })
+
   it('al editar guarda el cambio de visibilidad', async () => {
     state.responses.platforms = [ok({ id: 1 })]
 

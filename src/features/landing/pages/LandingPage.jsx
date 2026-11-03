@@ -5,6 +5,7 @@ import LandingHero from '../components/LandingHero'
 import CatalogSection from '../components/CatalogSection'
 import HowItWorksSection from '../components/HowItWorksSection'
 import PaymentMethodsSection from '../components/PaymentMethodsSection'
+import SupportSection from '../components/SupportSection'
 import FaqSection from '../components/FaqSection'
 import CtaBand from '../components/CtaBand'
 import LandingFooter from '../components/LandingFooter'
@@ -22,10 +23,11 @@ function LandingPage() {
     <div className="min-h-screen scroll-smooth bg-linear-to-b from-violet-100/70 via-gray-100 to-gray-100 dark:from-violet-950/50 dark:via-gray-950 dark:to-gray-950">
       <LandingHeader />
       <main>
-        <LandingHero stats={stats} />
+        <LandingHero stats={stats} catalog={isLoading || error ? [] : catalog} />
         <CatalogSection catalog={catalog} isLoading={isLoading} error={error} onRetry={refetch} whatsappNumber={WHATSAPP_NUMBER} />
         <HowItWorksSection />
         <PaymentMethodsSection />
+        <SupportSection whatsappNumber={WHATSAPP_NUMBER} />
         <FaqSection />
         <CtaBand whatsappNumber={WHATSAPP_NUMBER} />
       </main>

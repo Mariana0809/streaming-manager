@@ -32,8 +32,17 @@ async function uploadIcon(file) {
   return data.publicUrl
 }
 
-export async function createPlatform({ name, salePrice, isPublic, iconFile }) {
+// La descripción vacía se guarda como null, no como texto en blanco. Si no viene
+// (undefined) no se toca la columna: así guardar una plataforma sin tocar la
+// descripción funciona aunque esa columna todavía no exista en la base.
+function toDescription(description) {
+  const text = description?.trim()
+  return text ? text : null
+}
+
+export async function createPlatform({ name, salePrice, isPublic, description, iconFile }) {
   const values = { name, sale_price: salePrice, is_public: isPublic }
+  if (description !== undefined) values.description = toDescription(description)
   if (iconFile) {
     values.icon_url = await uploadIcon(iconFile)
   }
@@ -45,8 +54,9 @@ export async function createPlatform({ name, salePrice, isPublic, iconFile }) {
   return data
 }
 
-export async function updatePlatform(id, { name, salePrice, isPublic, iconFile }) {
+export async function updatePlatform(id, { name, salePrice, isPublic, description, iconFile }) {
   const values = { name, sale_price: salePrice, is_public: isPublic }
+  if (description !== undefined) values.description = toDescription(description)
   if (iconFile) {
     values.icon_url = await uploadIcon(iconFile)
   }

@@ -7,11 +7,12 @@ import IconInput from '../../../components/IconInput'
 import FileInput from '../../../components/FileInput'
 import Checkbox from '../../../components/Checkbox'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
+import { inputClass } from '../../../utils/formStyles'
 import { getChangedFields } from '../../../utils/diffValues'
 import { getFormValidationError } from '../../../utils/formValidation'
 import { IconTag, IconDollar } from '../../../components/icons'
 
-const FIELD_LABELS = { name: 'Nombre', salePrice: 'Precio venta', isPublic: 'En el catálogo' }
+const FIELD_LABELS = { name: 'Nombre', salePrice: 'Precio venta', isPublic: 'En el catálogo', description: 'Descripción' }
 
 function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLabel = 'Guardar plataforma' }) {
   const confirm = useConfirm()
@@ -19,6 +20,7 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
   const [name, setName] = useState(initialValues?.name ?? '')
   const [salePrice, setSalePrice] = useState(initialValues ? String(initialValues.sale_price) : '')
   const [isPublic, setIsPublic] = useState(initialValues?.is_public ?? true)
+  const [description, setDescription] = useState(initialValues?.description ?? '')
   const [iconFile, setIconFile] = useState(null)
   const [iconPreview, setIconPreview] = useState(initialValues?.icon_url ?? null)
 
@@ -43,8 +45,9 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
         name: initialValues.name,
         salePrice: initialValues.sale_price,
         isPublic: initialValues.is_public ? 'Sí' : 'No',
+        description: initialValues.description ?? '',
       }
-      const after = { name, salePrice, isPublic: isPublic ? 'Sí' : 'No' }
+      const after = { name, salePrice, isPublic: isPublic ? 'Sí' : 'No', description }
       const changes = getChangedFields(before, after, FIELD_LABELS)
       // El ícono no es un texto comparable (es un archivo), así que si se
       // eligió uno nuevo lo agregamos como un cambio aparte.
@@ -61,7 +64,15 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
       }
     }
 
-    onSubmit({ name, salePrice: Number(salePrice), isPublic, iconFile })
+    // Solo se envía si cambió: así no se toca la columna cuando no hace falta.
+    const descriptionChanged = description !== (initialValues?.description ?? '')
+    onSubmit({
+      name,
+      salePrice: Number(salePrice),
+      isPublic,
+      description: descriptionChanged ? description : undefined,
+      iconFile,
+    })
   }
 
   return (
@@ -98,6 +109,17 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
         <p className="text-xs text-gray-500 dark:text-gray-400">
           Si la desmarca, esta plataforma no aparece en la página pública.
         </p>
+
+        <Field label="Descripción (opcional)" hint="Se muestra en la tarjeta del catálogo. Es texto público.">
+          <textarea
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            rows={3}
+            maxLength={160}
+            placeholder="Ejemplo: Calidad HD, 1 pantalla"
+            className={`${inputClass} resize-none`}
+          />
+        </Field>
       </FormSection>
 
       <FormSection title="Imagen">

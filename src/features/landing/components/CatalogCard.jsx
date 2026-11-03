@@ -27,6 +27,9 @@ function CatalogCard({ platform, whatsappNumber }) {
           {formatPrice(platform.salePrice)}
         </p>
         <p className="text-sm text-gray-500 dark:text-gray-400">por 30 días</p>
+        {platform.description && (
+          <p className="mt-3 line-clamp-3 text-sm text-gray-600 dark:text-gray-300">{platform.description}</p>
+        )}
       </div>
 
       {requestUrl && (

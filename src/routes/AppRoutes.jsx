@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom'
 import AdminLayout from '../layouts/AdminLayout'
 import ProtectedRoute from './ProtectedRoute'
 import LandingPage from '../features/landing/pages/LandingPage'
+import LegalPage from '../features/landing/pages/LegalPage'
 import LoginPage from '../features/auth/pages/LoginPage'
 import DashboardPage from '../features/dashboard/pages/DashboardPage'
 import ReportsPage from '../features/dashboard/pages/ReportsPage'
@@ -18,6 +19,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/legal" element={<LegalPage />} />
       <Route path="/login" element={<LoginPage />} />
 
       <Route element={<ProtectedRoute />}>

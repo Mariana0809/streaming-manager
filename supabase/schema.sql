@@ -18,6 +18,7 @@
 --   9. restringir-a-propietaria.sql  las políticas RLS pasan a "solo la propietaria" (necesita su id de usuario)
 --  10. perfiles-por-cuenta.sql       toda cuenta tiene 5 perfiles
 --  11. catalogo-publico.sql          función de lectura pública para la landing (get_public_catalog)
+--  12. descripcion-de-plataforma.sql descripción opcional de la plataforma, también en el catálogo público
 --
 -- Ejecutar en Supabase (SQL Editor).
 
@@ -35,6 +36,8 @@ create table platforms (
   sale_price numeric(10,2) not null default 0,
   -- Si se muestra en el catálogo público de la landing.
   is_public boolean not null default true,
+  -- Texto opcional para el catálogo público (calidad, pantallas...). Es público.
+  description text,
   created_at timestamptz not null default now()
 );
 
@@ -160,6 +163,7 @@ returns table (
   name text,
   icon_url text,
   sale_price numeric,
+  description text,
   free_profiles integer
 )
 language sql
@@ -172,6 +176,7 @@ as $$
     p.name,
     p.icon_url,
     p.sale_price,
+    p.description,
     coalesce(sum(greatest(a.max_profiles - coalesce(u.used, 0), 0)), 0)::integer as free_profiles
   from public.platforms p
   left join public.accounts a on a.platform_id = p.id and a.is_active

@@ -69,7 +69,7 @@ Las funcionalidades actuales:
 
 | Carpeta | Rutas que sirve |
 |---|---|
-| `landing/` | `/` (pública, sin sesión): portada, catálogo, preguntas frecuentes y pie. Lee solo `get_public_catalog()`; no toca las tablas. |
+| `landing/` | `/` y `/legal` (públicas, sin sesión): portada con celular, catálogo en carrusel, pasos, medios de pago, soporte, preguntas, términos y privacidad. Lee solo `get_public_catalog()`; no toca las tablas. |
 | `auth/` | `/login`. Contiene además `AuthProvider.jsx` en su raíz. |
 | `dashboard/` | `/dashboard`, `/reportes`. No tiene servicios propios: consume los de las demás. |
 | `clients/` | `/clientes`, `/clientes/:id` |

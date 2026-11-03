@@ -1,6 +1,11 @@
 import { normalizePhone } from '../../subscriptions/utils/whatsapp'
 import { formatPrice } from '../../../utils/formatPrice'
 
+// El texto que se le envía a la dueña. Lo comparte el botón y la demostración de la portada.
+export function buildRequestMessage(platform) {
+  return `Hola, quisiera solicitar ${platform.name} por 30 días (${formatPrice(platform.salePrice)}). ¿Tienen disponibilidad?`
+}
+
 // Enlace de WhatsApp para que el cliente pida una plataforma a la dueña del
 // negocio. Devuelve null si el número no está configurado o no es válido: en ese
 // caso la tarjeta simplemente no muestra el botón.
@@ -10,7 +15,7 @@ export function buildRequestUrl(phone, platform) {
   const number = normalizePhone(phone)
   if (!number) return null
 
-  const message = `Hola, quisiera solicitar ${platform.name} por 30 días (${formatPrice(platform.salePrice)}). ¿Tienen disponibilidad?`
+  const message = buildRequestMessage(platform)
 
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
 }
@@ -22,6 +27,17 @@ export function buildContactUrl(phone) {
   if (!number) return null
 
   const message = 'Hola, quisiera información sobre las plataformas disponibles.'
+
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
+}
+
+// Enlace de WhatsApp para pedir soporte cuando una cuenta falla. Mismas reglas:
+// null sin número válido y el mensaje va sin emojis.
+export function buildSupportUrl(phone) {
+  const number = normalizePhone(phone)
+  if (!number) return null
+
+  const message = 'Hola, tengo un problema con mi cuenta y necesito soporte.'
 
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
 }

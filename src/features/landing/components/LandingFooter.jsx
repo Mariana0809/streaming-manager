@@ -9,12 +9,14 @@ function LandingFooter() {
         <p className="text-sm text-gray-500 dark:text-gray-400">
           © {new Date().getFullYear()} MStream. Todos los derechos reservados.
         </p>
-        <Link
-          to="/login"
-          className="text-sm font-semibold text-gray-500 transition hover:text-violet-700 dark:text-gray-400 dark:hover:text-violet-300"
-        >
-          Acceso administrativo
-        </Link>
+        <div className="flex items-center gap-5 text-sm font-semibold text-gray-500 dark:text-gray-400">
+          <Link to="/legal" className="transition hover:text-violet-700 dark:hover:text-violet-300">
+            Términos y privacidad
+          </Link>
+          <Link to="/login" className="transition hover:text-violet-700 dark:hover:text-violet-300">
+            Acceso administrativo
+          </Link>
+        </div>
       </div>
     </footer>
   )

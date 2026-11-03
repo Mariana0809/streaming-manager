@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildRequestUrl, buildContactUrl } from './requestUrl'
+import { buildRequestUrl, buildRequestMessage, buildContactUrl, buildSupportUrl } from './requestUrl'
 
 const platform = { name: 'Netflix', salePrice: 15000 }
 
@@ -27,6 +27,14 @@ describe('enlace para solicitar una plataforma', () => {
   })
 })
 
+describe('mensaje de solicitud', () => {
+  it('es el mismo texto que viaja en el enlace', () => {
+    const url = buildRequestUrl('3001234567', platform)
+
+    expect(decodeURIComponent(url.split('?text=')[1])).toBe(buildRequestMessage(platform))
+  })
+})
+
 describe('enlace para una consulta general', () => {
   it('arma el enlace con el número completo y un mensaje sin emojis', () => {
     const url = buildContactUrl('300 123 4567')
@@ -39,5 +47,21 @@ describe('enlace para una consulta general', () => {
   it('devuelve null si no hay número válido', () => {
     expect(buildContactUrl(undefined)).toBeNull()
     expect(buildContactUrl('sin número')).toBeNull()
+  })
+})
+
+describe('enlace para pedir soporte', () => {
+  it('arma el enlace con el número completo y un mensaje sin emojis', () => {
+    const url = buildSupportUrl('300 123 4567')
+    const message = decodeURIComponent(url.split('?text=')[1])
+
+    expect(url.startsWith('https://wa.me/573001234567?text=')).toBe(true)
+    expect(message).toBe('Hola, tengo un problema con mi cuenta y necesito soporte.')
+    expect([...message].every((char) => char.codePointAt(0) <= 0xff)).toBe(true)
+  })
+
+  it('devuelve null si no hay número válido', () => {
+    expect(buildSupportUrl(undefined)).toBeNull()
+    expect(buildSupportUrl('sin número')).toBeNull()
   })
 })

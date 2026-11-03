@@ -3,7 +3,10 @@ import { getCatalogStats } from '../utils/catalogStats'
 import LandingHeader from '../components/LandingHeader'
 import LandingHero from '../components/LandingHero'
 import CatalogSection from '../components/CatalogSection'
+import HowItWorksSection from '../components/HowItWorksSection'
+import PaymentMethodsSection from '../components/PaymentMethodsSection'
 import FaqSection from '../components/FaqSection'
+import CtaBand from '../components/CtaBand'
 import LandingFooter from '../components/LandingFooter'
 
 // Número de WhatsApp del negocio, para el botón "Solicitar". Es público (se ve en
@@ -21,7 +24,10 @@ function LandingPage() {
       <main>
         <LandingHero stats={stats} />
         <CatalogSection catalog={catalog} isLoading={isLoading} error={error} onRetry={refetch} whatsappNumber={WHATSAPP_NUMBER} />
+        <HowItWorksSection />
+        <PaymentMethodsSection />
         <FaqSection />
+        <CtaBand whatsappNumber={WHATSAPP_NUMBER} />
       </main>
       <LandingFooter />
     </div>

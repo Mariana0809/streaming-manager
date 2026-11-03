@@ -14,3 +14,14 @@ export function buildRequestUrl(phone, platform) {
 
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
 }
+
+// Enlace de WhatsApp para una consulta general (sin elegir plataforma). Mismas
+// reglas: null si no hay número válido, y el mensaje va sin emojis.
+export function buildContactUrl(phone) {
+  const number = normalizePhone(phone)
+  if (!number) return null
+
+  const message = 'Hola, quisiera información sobre las plataformas disponibles.'
+
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
+}

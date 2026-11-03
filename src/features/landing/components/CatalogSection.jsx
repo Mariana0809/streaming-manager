@@ -4,7 +4,7 @@ import ErrorState from '../../../components/ErrorState'
 import FilterChips from '../../../components/FilterChips'
 import PageLoader from '../../../components/PageLoader'
 import { IconPlatforms } from '../../../components/icons'
-import CatalogCard from './CatalogCard'
+import CatalogCarousel from './CatalogCarousel'
 
 const FILTER_OPTIONS = [
   { value: 'all', label: 'Todas' },
@@ -36,15 +36,7 @@ function CatalogSection({ catalog, isLoading, error, onRetry, whatsappNumber }) 
       />
     )
   } else {
-    content = (
-      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {visible.map((platform) => (
-          <li key={platform.id}>
-            <CatalogCard platform={platform} whatsappNumber={whatsappNumber} />
-          </li>
-        ))}
-      </ul>
-    )
+    content = <CatalogCarousel catalog={visible} whatsappNumber={whatsappNumber} />
   }
 
   return (

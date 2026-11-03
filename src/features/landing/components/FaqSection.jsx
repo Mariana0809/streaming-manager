@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { IconChevronDown } from '../../../components/icons'
+import { formatPaymentMethods } from '../utils/paymentMethods'
 
 const QUESTIONS = [
   {
@@ -14,6 +15,10 @@ const QUESTIONS = [
   {
     question: '¿Cómo sabré cuándo vence la mía?',
     answer: 'Antes de que venza le avisamos por WhatsApp, para que usted decida si desea renovarla.',
+  },
+  {
+    question: '¿Qué medios de pago aceptan?',
+    answer: `Puede pagar con ${formatPaymentMethods()}.`,
   },
   {
     question: '¿Qué significa «Agotado»?',

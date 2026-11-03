@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildRequestUrl } from './requestUrl'
+import { buildRequestUrl, buildContactUrl } from './requestUrl'
 
 const platform = { name: 'Netflix', salePrice: 15000 }
 
@@ -24,5 +24,20 @@ describe('enlace para solicitar una plataforma', () => {
 
     // Las tildes y la ¿ son Latin-1 y llegan bien; los emojis quedan por encima de U+00FF.
     expect([...message].every((char) => char.codePointAt(0) <= 0xff)).toBe(true)
+  })
+})
+
+describe('enlace para una consulta general', () => {
+  it('arma el enlace con el número completo y un mensaje sin emojis', () => {
+    const url = buildContactUrl('300 123 4567')
+    const message = decodeURIComponent(url.split('?text=')[1])
+
+    expect(url.startsWith('https://wa.me/573001234567?text=')).toBe(true)
+    expect([...message].every((char) => char.codePointAt(0) <= 0xff)).toBe(true)
+  })
+
+  it('devuelve null si no hay número válido', () => {
+    expect(buildContactUrl(undefined)).toBeNull()
+    expect(buildContactUrl('sin número')).toBeNull()
   })
 })

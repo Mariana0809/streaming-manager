@@ -94,7 +94,10 @@ pedidos se resuelven componiendo lo que ya existe.
   `indigo`. No se escribe un `text-red-600` suelto en un botón: se pasa `tone`.
 - Los colores de plataforma salen de `getPlatformColors()`: marcas conocidas con su
   color real, el resto derivado del nombre con `colorFromString`. **Nunca se usa el
-  logotipo de una marca**, solo su color.
+  logotipo de una marca**, solo su color. **Única excepción:** los logos de los
+  medios de pago de la landing (`public/medios-de-pago/`), que entrega la
+  propietaria y se muestran para indicar qué medios acepta; si falta un archivo,
+  se cae al cuadro con el color de la marca.
 
 ### Modo oscuro
 

@@ -19,6 +19,10 @@ const KNOWN_BRAND_COLORS = {
   crunchyroll: { bg: 'bg-[#F47521]', text: 'text-white' },
   youtube: { bg: 'bg-[#FF0000]', text: 'text-white' },
   spotify: { bg: 'bg-[#1DB954]', text: 'text-white' },
+  // Medios de pago de la landing (mismo criterio: solo el color de la marca).
+  nequi: { bg: 'bg-[#DA0081]', text: 'text-white' },
+  daviplata: { bg: 'bg-[#ED1C27]', text: 'text-white' },
+  nu: { bg: 'bg-[#820AD1]', text: 'text-white' },
 }
 
 function normalize(name) {

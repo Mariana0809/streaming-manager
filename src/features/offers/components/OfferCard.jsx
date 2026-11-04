@@ -3,7 +3,7 @@ import Button from '../../../components/Button'
 import Card from '../../../components/Card'
 import PlatformIcon from '../../../components/PlatformIcon'
 import { formatPrice } from '../../../utils/formatPrice'
-import { STATUS } from '../utils/comboPricing'
+import { COMBO_DISCOUNT, STATUS } from '../utils/comboPricing'
 
 const STATUS_BADGES = {
   [STATUS.RECOMMENDED]: { variant: 'success', label: 'Recomendada' },
@@ -11,9 +11,11 @@ const STATUS_BADGES = {
   [STATUS.NOT_WORTH]: { variant: 'neutral', label: 'No conviene' },
 }
 
+const BASE_DISCOUNT = Math.round(COMBO_DISCOUNT * 100)
+
 const NOTES = {
-  [STATUS.RECOMMENDED]: 'El descuento justo para el cliente deja el margen que usted pidió.',
-  [STATUS.ADJUSTED]: 'Se subió el precio para no bajar de su margen mínimo: el ahorro del cliente es menor.',
+  [STATUS.RECOMMENDED]: `Lleva el descuento normal de ${BASE_DISCOUNT} % y le deja su ganancia mínima.`,
+  [STATUS.ADJUSTED]: `Con el descuento normal de ${BASE_DISCOUNT} % no le quedaría su ganancia mínima, así que se subió el precio: el descuento es menor.`,
   [STATUS.NOT_WORTH]: 'Con estos costos no queda un descuento real sin pasar de su margen mínimo. No la ofrezca.',
 }
 
@@ -59,7 +61,8 @@ function OfferCard({ offer, onPublish }) {
         </div>
         {isOffered && (
           <p className="mt-1 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-            El cliente ahorra {formatPrice(offer.savings)} ({Math.round(offer.savingsRate * 100)} %)
+            El cliente ahorra {formatPrice(offer.savings)}{' '}
+            ({offer.status === STATUS.RECOMMENDED ? BASE_DISCOUNT : Math.round(offer.savingsRate * 100)} % de descuento)
           </p>
         )}
       </div>

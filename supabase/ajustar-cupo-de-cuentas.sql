@@ -6,9 +6,8 @@
 -- cada cuenta tantos perfiles como clientes activos tiene, con un mínimo de 1 (una
 -- cuenta sin clientes es un perfil comprado que todavía no se entregó) y un máximo de 5.
 --
--- Solo cambia `max_profiles`. NO toca el costo de ninguna cuenta: si una cuenta ahora
--- tiene varios perfiles, su costo debe ser la suma de lo que pagó por todos, y eso se
--- revisa a mano en el panel.
+-- Solo cambia `max_profiles`. NO toca el costo de ninguna cuenta: el costo guardado es
+-- el de UN perfil (el proveedor cobra por perfil), así que no depende del cupo.
 --
 -- Es reversible: el cupo de cualquier cuenta se puede volver a cambiar en su formulario.
 
@@ -19,14 +18,14 @@ set max_profiles = least(5, greatest(1, (
   where s.account_id = a.id and s.is_active
 )));
 
--- Resultado (solo lee): cada cuenta con su cupo nuevo y su costo, para revisar el costo.
+-- Resultado (solo lee): cada cuenta con su cupo nuevo y su costo por perfil.
 select
   a.id,
   p.name as plataforma,
   a.email,
   a.max_profiles as cupo,
-  a.cost_price as costo_guardado,
-  round(a.cost_price / a.max_profiles) as costo_por_perfil
+  a.cost_price as costo_por_perfil,
+  a.cost_price * a.max_profiles as costo_de_la_cuenta
 from public.accounts a
 join public.platforms p on p.id = a.platform_id
 order by p.name, a.id;

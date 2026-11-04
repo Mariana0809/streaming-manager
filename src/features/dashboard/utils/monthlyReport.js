@@ -17,8 +17,8 @@ export function getPeriodCost(monthlyCost, period = 'month') {
 
 // Ganancias de un período (mes por defecto): ingresos = pagos registrados en
 // él; costo = lo que se paga por cada cuenta que hoy tiene al menos una
-// suscripción activa, prorrateado al período. Una cuenta se cuenta una sola
-// vez, tenga los perfiles que tenga ocupados.
+// suscripción activa, prorrateado al período. El proveedor cobra por perfil:
+// una cuenta cuesta su costo por perfil por los perfiles que tiene.
 export function getMonthlyReport({ accounts, subscriptions, payments, period = 'month' } = {}) {
   // Los hooks arrancan en null mientras cargan, así que no se puede confiar
   // en los valores por defecto de la desestructuración (solo cubren undefined).
@@ -32,7 +32,7 @@ export function getMonthlyReport({ accounts, subscriptions, payments, period = '
 
   const monthlyCost = accountList
     .filter((account) => accountIdsInUse.has(account.id))
-    .reduce((sum, account) => sum + Number(account.cost_price ?? 0), 0)
+    .reduce((sum, account) => sum + Number(account.cost_price ?? 0) * (Number(account.max_profiles) || 1), 0)
   const cost = getPeriodCost(monthlyCost, period)
 
   const income = paymentList.reduce((sum, payment) => sum + Number(payment.amount ?? 0), 0)

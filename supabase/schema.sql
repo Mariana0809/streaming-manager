@@ -51,8 +51,9 @@ create table accounts (
   password text not null,
   -- Perfiles de la cuenta: el proveedor los entrega de a uno y la cuenta crece (1 a 5).
   max_profiles integer not null default 1 constraint accounts_max_profiles_check check (max_profiles between 1 and 5),
-  -- Lo que cobró el proveedor por esta cuenta. Varía de cuenta en cuenta,
-  -- por eso vive acá y no en la plataforma.
+  -- Lo que cobra el proveedor por CADA perfil de esta cuenta. Varía de cuenta en
+  -- cuenta, por eso vive acá y no en la plataforma. La cuenta entera cuesta
+  -- cost_price x max_profiles.
   cost_price numeric(10,2) not null,
   is_active boolean not null default true,
   created_at timestamptz not null default now()

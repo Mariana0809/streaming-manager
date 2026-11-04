@@ -107,6 +107,15 @@ describe('costo del mes', () => {
     expect(cost).toBe(5000)
   })
 
+  it('el proveedor cobra por perfil: una cuenta cuesta su costo por sus perfiles', () => {
+    const { cost } = getMonthlyReport({
+      accounts: [{ id: 1, cost_price: 4000, max_profiles: 3 }],
+      subscriptions: [{ account_id: 1, is_active: true }],
+    })
+
+    expect(cost).toBe(12000)
+  })
+
   // Una cuenta con 4 perfiles vendidos se paga una sola vez.
   it('cuenta una sola vez una cuenta con varias suscripciones', () => {
     const { cost } = getMonthlyReport({

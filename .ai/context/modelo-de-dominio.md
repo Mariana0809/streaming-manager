@@ -31,7 +31,7 @@ sistema, `timestamptz`.
 
 El precio que se le cobra al cliente es **el mismo para todos** los que usan ese
 servicio, así que vive en `platforms.sale_price`. Lo que varía de cuenta en cuenta
-es lo que cobró el proveedor, así que `accounts.cost_price` vive en la cuenta.
+es lo que cobra el proveedor por perfil, así que `accounts.cost_price` vive en la cuenta.
 
 Migró desde `accounts` en `precio-por-plataforma.sql`.
 
@@ -68,7 +68,7 @@ respuesta inmediata, pero el servicio es la única barrera confiable.
 
 | Regla | Detalle | Dónde |
 |---|---|---|
-| **Cupo de perfiles** | Cada cuenta tiene **de 1 a 5 perfiles** (`PROFILE_OPTIONS`, y la restricción `accounts_max_profiles_check` en la base). El proveedor entrega los perfiles de a uno: si el siguiente cae en la misma cuenta, se sube su `max_profiles` y se suma su costo a `cost_price`; si cae en otra, se crea una cuenta nueva con 1 perfil. El costo de un perfil es `cost_price ÷ max_profiles` (lo usa `/ofertas`). Una cuenta no puede tener más suscripciones *activas* que su `max_profiles`. Al editar, la propia suscripción no se cuenta. | `assertAccountHasCapacity` |
+| **Cupo de perfiles** | Cada cuenta tiene **de 1 a 5 perfiles** (`PROFILE_OPTIONS`, y la restricción `accounts_max_profiles_check` en la base). El proveedor entrega los perfiles de a uno: si el siguiente cae en la misma cuenta, se sube su `max_profiles`; si cae en otra, se crea una cuenta nueva con 1 perfil. **`cost_price` es el costo de UN perfil** (el proveedor cobra por perfil): no se divide ni se suma al subir el cupo, y la cuenta entera cuesta `cost_price × max_profiles`. `/ofertas` usa `cost_price` como costo de un perfil. Una cuenta no puede tener más suscripciones *activas* que su `max_profiles`. Al editar, la propia suscripción no se cuenta. | `assertAccountHasCapacity` |
 | **Duración mínima** | Una suscripción dura **al menos 30 días** desde su inicio. Puede extenderse, nunca acortarse por debajo de 30. | `assertMinimumDuration` |
 | **PIN válido** | Numérico, del largo que exige la plataforma de la cuenta. Vacío es válido. | `assertValidPin` |
 | **Motivo obligatorio** | Si cambia `end_date`, hay que indicar por qué. Queda en `subscription_date_changes`. | `updateSubscription` |
@@ -88,9 +88,9 @@ En `features/dashboard/utils/monthlyReport.js`:
 
 - **Ingresos** = suma de `subscription_payments.amount` con `paid_at` dentro del
   mes calendario actual.
-- **Costo** = suma de `cost_price` de cada cuenta que hoy tiene **al menos una**
-  suscripción activa. Una cuenta se cuenta **una sola vez**, tenga los perfiles
-  que tenga ocupados.
+- **Costo** = suma de `cost_price × max_profiles` de cada cuenta que hoy tiene **al menos una**
+  suscripción activa (el proveedor cobra por perfil). Una cuenta se cuenta **una
+  sola vez**, tenga los clientes que tenga.
 - **Ganancia** = ingresos − costo. Puede dar negativo.
 - **Ingresos por plataforma** = los mismos pagos agrupados, de mayor a menor. Los
   pagos sin plataforma asociada caen en `"Sin plataforma"`.

@@ -21,8 +21,8 @@ import { createOffer, updateOffer, deleteOffer } from '../services/offersService
 import { STATUS, buildOffers, getPlatformUnitCosts, getPlatformsWithoutCost } from '../utils/comboPricing'
 import { buildOfferDescription, getOfferCost, getOfferKey, judgePrice } from '../utils/publishedOffers'
 
-// Ganancia mínima que debe dejar un combo (30 % del precio). Es fija a propósito.
-const MIN_MARGIN = 0.3
+// Ganancia mínima que debe dejar un combo (25 % del precio). Es fija a propósito.
+const MIN_MARGIN = 0.25
 
 function OffersPage() {
   const confirm = useConfirm()

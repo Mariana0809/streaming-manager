@@ -18,7 +18,7 @@ const FIELD_LABELS = {
   platformName: 'Plataforma',
   email: 'Email',
   maxProfiles: 'Perfiles',
-  costPrice: 'Costo proveedor',
+  costPrice: 'Costo por perfil',
   isActive: 'Activa',
 }
 
@@ -179,9 +179,9 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
         </Field>
 
         <Field
-          label="Costo proveedor"
+          label="Costo por perfil"
           required
-          hint="Lo que le cuestan todos los perfiles de esta cuenta. Al agregar un perfil, sume su costo."
+          hint="Lo que le cobra el proveedor por cada perfil de esta cuenta. Al agregar otro perfil, el costo no cambia."
         >
           <IconInput
             icon={IconDollar}

@@ -1,7 +1,6 @@
-// Descuento que se siente justo según cuántas plataformas lleva el combo: lo bastante
-// grande para notarse y lo bastante chico para no regalar el margen.
-const DISCOUNT_BY_SIZE = { 2: 0.08, 3: 0.12, 4: 0.15 }
-const MAX_DISCOUNT = 0.15
+// Un solo descuento para todos los combos, sin importar cuántas plataformas lleven:
+// lo bastante grande para notarse y lo bastante chico para no regalar el margen.
+export const COMBO_DISCOUNT = 0.15
 
 // Precios redondos que el cliente recuerda ($24.500, no $24.760).
 const ROUNDING = 500
@@ -11,19 +10,18 @@ const MIN_SAVINGS_RATE = 0.03
 
 export const STATUS = { RECOMMENDED: 'recomendado', ADJUSTED: 'ajustado', NOT_WORTH: 'no-conviene' }
 
-const floorTo = (value) => Math.floor(value / ROUNDING) * ROUNDING
+const roundTo = (value) => Math.round(value / ROUNDING) * ROUNDING
 const ceilTo = (value) => Math.ceil(value / ROUNDING) * ROUNDING
 
-// Costo de un perfil de cada plataforma: el promedio de sus cuentas activas, donde
-// cada cuenta cuesta su costo del proveedor repartido entre sus perfiles (una cuenta
-// de 1 perfil, todo; una de 5, la quinta parte). Una plataforma sin cuentas activas
-// no aparece en el resultado (no se puede calcular).
+// Costo de un perfil de cada plataforma: el promedio del costo por perfil de sus
+// cuentas activas (el proveedor cobra por perfil, y así se guarda). Una plataforma
+// sin cuentas activas no aparece en el resultado (no se puede calcular).
 export function getPlatformUnitCosts(accounts) {
   const costs = new Map()
 
   for (const account of accounts ?? []) {
     if (!account.is_active) continue
-    const unit = Number(account.cost_price) / (Number(account.max_profiles) || 1)
+    const unit = Number(account.cost_price)
     const entry = costs.get(account.platform_id) ?? { total: 0, count: 0 }
     entry.total += unit
     entry.count += 1
@@ -44,15 +42,14 @@ export function getCombinations(items) {
 }
 
 // Precio de un combo. `parts` son { salePrice, unitCost }.
-//  - ideal: el precio de lista menos el descuento justo, redondeado hacia abajo.
+//  - ideal: el precio de lista menos el descuento, redondeado a los $500 más cercanos.
 //  - floor: lo mínimo que se puede cobrar dejando al menos `minMargin` de ganancia.
 // Se cobra el mayor de los dos; si ni así queda un ahorro real, no conviene.
 export function priceCombo(parts, { minMargin }) {
   const sumSale = parts.reduce((total, part) => total + part.salePrice, 0)
   const sumCost = parts.reduce((total, part) => total + part.unitCost, 0)
-  const discount = DISCOUNT_BY_SIZE[parts.length] ?? MAX_DISCOUNT
 
-  const ideal = floorTo(sumSale * (1 - discount))
+  const ideal = roundTo(sumSale * (1 - COMBO_DISCOUNT))
   const floor = ceilTo(sumCost / (1 - minMargin))
   const price = Math.max(ideal, floor)
 

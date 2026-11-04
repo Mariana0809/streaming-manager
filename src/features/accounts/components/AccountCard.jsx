@@ -28,7 +28,7 @@ function AccountCard({ account, occupancy, onEdit, onDelete, onToggleActive, isD
         <Stat icon={IconDollar} tone="violet" label="Venta">
           ${account.platforms?.sale_price}
         </Stat>
-        <Stat icon={IconTag} tone="gray" label="Costo">
+        <Stat icon={IconTag} tone="gray" label="Costo por perfil">
           ${account.cost_price}
         </Stat>
       </div>

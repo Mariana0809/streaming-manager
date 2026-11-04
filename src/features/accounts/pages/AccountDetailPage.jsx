@@ -168,7 +168,7 @@ function AccountDetailPage() {
             <Stat icon={IconDollar} tone="violet" label="Precio de venta">
               ${account.platforms?.sale_price}
             </Stat>
-            <Stat icon={IconTag} tone="gray" label="Costo">
+            <Stat icon={IconTag} tone="gray" label="Costo por perfil">
               ${account.cost_price}
             </Stat>
             <Stat icon={IconLayers} tone="gray" label="Perfiles">

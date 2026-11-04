@@ -3,7 +3,7 @@ import Button from '../../../components/Button'
 import Checkbox from '../../../components/Checkbox'
 import PlatformIcon from '../../../components/PlatformIcon'
 import { formatPrice } from '../../../utils/formatPrice'
-import { priceCombo, STATUS } from '../utils/comboPricing'
+import { COMBO_DISCOUNT, priceCombo, STATUS } from '../utils/comboPricing'
 import { getOfferKey } from '../utils/publishedOffers'
 
 // Primer paso para armar un combo a gusto: elegir las plataformas. Propone un precio
@@ -66,6 +66,13 @@ function ComboBuilder({ platforms, unitCosts, publishedKeys, minMargin, onContin
             <p className="font-semibold text-gray-900 dark:text-gray-50">
               Precio sugerido: {formatPrice(suggestedPrice)}
             </p>
+            {priced && priced.status !== STATUS.NOT_WORTH && (
+              <p className="text-gray-600 dark:text-gray-300">
+                {priced.status === STATUS.RECOMMENDED
+                  ? `Lleva el descuento normal de ${Math.round(COMBO_DISCOUNT * 100)} %.`
+                  : `Descuento ajustado a ${Math.round(priced.savingsRate * 100)} % para cuidar su ganancia mínima.`}
+              </p>
+            )}
             {!allHaveCost && (
               <p className="mt-1 text-amber-600 dark:text-amber-400">
                 Alguna plataforma no tiene cuentas activas: no se puede calcular su ganancia. Revise el precio.

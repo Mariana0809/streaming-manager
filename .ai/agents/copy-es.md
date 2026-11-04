@@ -108,7 +108,7 @@ Los términos del negocio tienen una única forma correcta. No se alternan sinó
 | `subscription` | Suscripción |
 | `profile` | Perfil |
 | `sale_price` | Precio de venta / Precio de lista |
-| `cost_price` | Costo (en el formulario de cuenta: "Costo proveedor", para distinguirlo del precio de venta) |
+| `cost_price` | Costo (en el formulario de cuenta: "Costo por perfil", para distinguirlo del precio de venta) |
 | `subscriptions.price` | Precio para este cliente (especial) |
 | `end_date` | Fecha de vencimiento |
 | `start_date` | Fecha de inicio |

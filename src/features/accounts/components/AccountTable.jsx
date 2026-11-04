@@ -11,7 +11,7 @@ function AccountTable({ accounts, occupancy, onEdit, onDelete, onToggleActive, d
   const navigate = useNavigate()
 
   return (
-    <DataTable headers={['Cuenta', 'Estado', 'Perfiles', 'Venta', 'Costo']}>
+    <DataTable headers={['Cuenta', 'Estado', 'Perfiles', 'Venta', 'Costo por perfil']}>
       {accounts.map((account) => (
         <DataRow
           key={account.id}

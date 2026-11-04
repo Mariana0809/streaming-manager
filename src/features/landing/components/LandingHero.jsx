@@ -1,5 +1,5 @@
 import { getButtonClass } from '../../../utils/buttonStyles'
-import { IconPlatforms, IconCheck, IconCalendar } from '../../../components/icons'
+import { IconPlatforms, IconMessage, IconCalendar } from '../../../components/icons'
 import LaptopMockup from './LaptopMockup'
 
 // `stats` y `catalog` llegan vacíos mientras carga el catálogo: la franja de cifras
@@ -7,7 +7,7 @@ import LaptopMockup from './LaptopMockup'
 function LandingHero({ stats, catalog }) {
   const chips = stats && [
     { icon: IconPlatforms, text: `${stats.total} ${stats.total === 1 ? 'plataforma' : 'plataformas'}` },
-    { icon: IconCheck, text: `${stats.available} con perfiles disponibles` },
+    { icon: IconMessage, text: 'Pedido por WhatsApp' },
     { icon: IconCalendar, text: 'Suscripciones de 30 días' },
   ]
   const showLaptop = catalog.length > 0
@@ -39,7 +39,7 @@ function LandingHero({ stats, catalog }) {
             Disfrute sus plataformas de streaming favoritas
           </h1>
           <p className="mt-5 max-w-xl text-lg text-gray-600 dark:text-gray-300">
-            Consulte qué plataformas tienen perfiles disponibles hoy y cuánto cuesta cada una.
+            Consulte qué plataformas ofrecemos y cuánto cuesta cada una.
           </p>
 
           <div className={`mt-8 flex flex-wrap justify-center gap-3 ${showLaptop ? 'lg:justify-start' : ''}`}>

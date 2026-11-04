@@ -69,7 +69,8 @@ Las funcionalidades actuales:
 
 | Carpeta | Rutas que sirve |
 |---|---|
-| `landing/` | `/` y `/legal` (públicas, sin sesión): portada con celular, catálogo en carrusel, pasos, medios de pago, soporte, preguntas, términos y privacidad. Lee solo `get_public_catalog()`; no toca las tablas. |
+| `offers/` | `/ofertas`: combos de plataformas con precio sugerido según el precio de venta y el costo del proveedor. Sugiere combos y permite publicarlos (tablas `offers` y `offer_platforms`), editarlos, ocultarlos y eliminarlos. |
+| `landing/` | `/` y `/legal` (públicas, sin sesión): portada con celular, catálogo en carrusel, pasos, medios de pago, soporte, preguntas, términos y privacidad. Lee solo `get_public_catalog()` y `get_public_offers()`; no toca las tablas. |
 | `auth/` | `/login`. Contiene además `AuthProvider.jsx` en su raíz. |
 | `dashboard/` | `/dashboard`, `/reportes`. No tiene servicios propios: consume los de las demás. |
 | `clients/` | `/clientes`, `/clientes/:id` |

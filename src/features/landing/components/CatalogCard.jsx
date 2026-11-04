@@ -1,5 +1,4 @@
 import Card from '../../../components/Card'
-import Badge from '../../../components/Badge'
 import PlatformIcon from '../../../components/PlatformIcon'
 import { IconMessage } from '../../../components/icons'
 import { getButtonClass } from '../../../utils/buttonStyles'
@@ -8,18 +7,15 @@ import { buildRequestUrl } from '../utils/requestUrl'
 
 // `whatsappNumber` es el de la dueña del negocio; sin él no se muestra el botón.
 function CatalogCard({ platform, whatsappNumber }) {
-  const requestUrl = platform.isAvailable ? buildRequestUrl(whatsappNumber, platform) : null
+  const requestUrl = buildRequestUrl(whatsappNumber, platform)
 
   return (
-    <Card className={`flex h-full flex-col gap-5 ${platform.isAvailable ? '' : 'opacity-75'}`}>
+    <Card className="flex h-full flex-col gap-5">
       <div className="-mx-5 -mt-5 flex items-center justify-between gap-3 bg-linear-to-br from-violet-100 to-indigo-50 p-4 dark:from-violet-500/20 dark:to-indigo-500/5">
         <div className="flex min-w-0 items-center gap-3">
           <PlatformIcon name={platform.name} iconUrl={platform.iconUrl} />
           <h3 className="truncate font-bold text-gray-900 dark:text-white">{platform.name}</h3>
         </div>
-        <Badge variant={platform.isAvailable ? 'success' : 'neutral'} className="shrink-0">
-          {platform.isAvailable ? 'Disponible' : 'Agotado'}
-        </Badge>
       </div>
 
       <div>

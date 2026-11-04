@@ -12,6 +12,7 @@ import {
   IconAccounts,
   IconSubscriptions,
   IconReports,
+  IconTag,
   IconMenu,
   IconClose,
   IconLogout,
@@ -25,6 +26,7 @@ const navItems = [
   { to: '/plataformas', label: 'Plataformas', Icon: IconPlatforms },
   { to: '/cuentas', label: 'Cuentas', Icon: IconAccounts },
   { to: '/suscripciones', label: 'Suscripciones', Icon: IconSubscriptions },
+  { to: '/ofertas', label: 'Ofertas', Icon: IconTag },
   { to: '/reportes', label: 'Reportes', Icon: IconReports },
 ]
 

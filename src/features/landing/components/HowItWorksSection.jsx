@@ -5,7 +5,7 @@ const STEPS = [
   {
     icon: IconPlatforms,
     title: 'Elija su plataforma',
-    text: 'Revise el catálogo: cada plataforma muestra su precio y si tiene perfiles disponibles.',
+    text: 'Revise el catálogo: cada plataforma muestra su precio por 30 días.',
   },
   {
     icon: IconMessage,

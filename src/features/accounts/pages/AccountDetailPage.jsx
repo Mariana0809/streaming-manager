@@ -30,7 +30,6 @@ import {
   IconSubscriptions,
 } from '../../../components/icons'
 import { daysUntil, formatDaysUntil, daysUntilVariant } from '../../../utils/dateMath'
-import { PROFILES_PER_ACCOUNT } from '../utils/profileLimit'
 
 function AccountDetailPage() {
   const confirm = useConfirm()
@@ -173,7 +172,7 @@ function AccountDetailPage() {
               ${account.cost_price}
             </Stat>
             <Stat icon={IconLayers} tone="gray" label="Perfiles">
-              {PROFILES_PER_ACCOUNT}
+              {account.max_profiles}
             </Stat>
           </div>
         </Card>

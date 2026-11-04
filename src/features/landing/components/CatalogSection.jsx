@@ -1,20 +1,11 @@
-import { useState } from 'react'
 import EmptyState from '../../../components/EmptyState'
 import ErrorState from '../../../components/ErrorState'
-import FilterChips from '../../../components/FilterChips'
 import PageLoader from '../../../components/PageLoader'
 import { IconPlatforms } from '../../../components/icons'
+import CatalogCard from './CatalogCard'
 import CatalogCarousel from './CatalogCarousel'
 
-const FILTER_OPTIONS = [
-  { value: 'all', label: 'Todas' },
-  { value: 'available', label: 'Con perfiles disponibles' },
-]
-
 function CatalogSection({ catalog, isLoading, error, onRetry, whatsappNumber }) {
-  const [filter, setFilter] = useState('all')
-  const visible = filter === 'available' ? catalog.filter((platform) => platform.isAvailable) : catalog
-
   let content
   if (isLoading) {
     content = <PageLoader label="Cargando catálogo..." />
@@ -28,15 +19,15 @@ function CatalogSection({ catalog, isLoading, error, onRetry, whatsappNumber }) 
         message="Muy pronto encontrará aquí las plataformas disponibles."
       />
     )
-  } else if (visible.length === 0) {
+  } else {
     content = (
-      <EmptyState
-        title="Sin perfiles disponibles"
-        message="Por ahora todas las plataformas están agotadas. Vuelva a consultar más tarde."
+      <CatalogCarousel
+        items={catalog}
+        label="Plataformas disponibles"
+        getName={(platform) => platform.name}
+        renderItem={(platform) => <CatalogCard platform={platform} whatsappNumber={whatsappNumber} />}
       />
     )
-  } else {
-    content = <CatalogCarousel catalog={visible} whatsappNumber={whatsappNumber} />
   }
 
   return (
@@ -47,9 +38,8 @@ function CatalogSection({ catalog, isLoading, error, onRetry, whatsappNumber }) 
           <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-gray-900 dark:text-gray-50">
             Plataformas disponibles
           </h2>
-          <p className="mt-1 text-gray-500 dark:text-gray-400">Precios vigentes y disponibilidad al día.</p>
+          <p className="mt-1 text-gray-500 dark:text-gray-400">Precios vigentes, por 30 días.</p>
         </div>
-        {catalog.length > 0 && <FilterChips options={FILTER_OPTIONS} value={filter} onChange={setFilter} />}
       </div>
 
       {content}

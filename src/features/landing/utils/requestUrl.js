@@ -20,6 +20,17 @@ export function buildRequestUrl(phone, platform) {
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
 }
 
+// Enlace de WhatsApp para pedir un combo. Mismas reglas: null sin número válido y sin emojis.
+export function buildOfferRequestUrl(phone, offer) {
+  const number = normalizePhone(phone)
+  if (!number) return null
+
+  const names = offer.platforms.map((platform) => platform.name).join(' + ')
+  const message = `Hola, quisiera solicitar el combo ${offer.name} (${names}) por 30 días (${formatPrice(offer.price)}). ¿Tienen disponibilidad?`
+
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
+}
+
 // Enlace de WhatsApp para una consulta general (sin elegir plataforma). Mismas
 // reglas: null si no hay número válido, y el mensaje va sin emojis.
 export function buildContactUrl(phone) {

@@ -2,13 +2,13 @@ import { describe, it, expect } from 'vitest'
 import { getCatalogStats } from './catalogStats'
 
 describe('cifras del catálogo', () => {
-  it('cuenta las plataformas y las que tienen cupo', () => {
-    const catalog = [{ isAvailable: true }, { isAvailable: false }, { isAvailable: true }]
+  it('cuenta las plataformas', () => {
+    const catalog = [{}, {}, {}]
 
-    expect(getCatalogStats(catalog)).toEqual({ total: 3, available: 2 })
+    expect(getCatalogStats(catalog)).toEqual({ total: 3 })
   })
 
   it('un catálogo vacío da ceros', () => {
-    expect(getCatalogStats([])).toEqual({ total: 0, available: 0 })
+    expect(getCatalogStats([])).toEqual({ total: 0 })
   })
 })

@@ -68,7 +68,7 @@ respuesta inmediata, pero el servicio es la única barrera confiable.
 
 | Regla | Detalle | Dónde |
 |---|---|---|
-| **Cupo de perfiles** | Toda cuenta tiene **5 perfiles** (`PROFILES_PER_ACCOUNT`, fijado también en la base). Una cuenta no puede tener más suscripciones *activas* que su `max_profiles`. Al editar, la propia suscripción no se cuenta. | `assertAccountHasCapacity` |
+| **Cupo de perfiles** | Cada cuenta tiene **de 1 a 5 perfiles** (`PROFILE_OPTIONS`, y la restricción `accounts_max_profiles_check` en la base). El proveedor entrega los perfiles de a uno: si el siguiente cae en la misma cuenta, se sube su `max_profiles` y se suma su costo a `cost_price`; si cae en otra, se crea una cuenta nueva con 1 perfil. El costo de un perfil es `cost_price ÷ max_profiles` (lo usa `/ofertas`). Una cuenta no puede tener más suscripciones *activas* que su `max_profiles`. Al editar, la propia suscripción no se cuenta. | `assertAccountHasCapacity` |
 | **Duración mínima** | Una suscripción dura **al menos 30 días** desde su inicio. Puede extenderse, nunca acortarse por debajo de 30. | `assertMinimumDuration` |
 | **PIN válido** | Numérico, del largo que exige la plataforma de la cuenta. Vacío es válido. | `assertValidPin` |
 | **Motivo obligatorio** | Si cambia `end_date`, hay que indicar por qué. Queda en `subscription_date_changes`. | `updateSubscription` |

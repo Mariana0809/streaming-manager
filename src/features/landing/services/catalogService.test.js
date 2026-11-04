@@ -24,7 +24,7 @@ describe('catálogo público', () => {
     expect(state.calls[0].table).toBe('rpc:get_public_catalog')
   })
 
-  it('marca como disponible solo la plataforma con perfiles libres', async () => {
+  it('devuelve todas las plataformas, tengan o no perfiles libres', async () => {
     state.responses['rpc:get_public_catalog'] = [
       ok([
         { id: 1, name: 'Netflix', icon_url: 'n.png', sale_price: '15000.00', description: 'Calidad HD', free_profiles: 3 },
@@ -35,8 +35,8 @@ describe('catálogo público', () => {
     const catalog = await getPublicCatalog()
 
     expect(catalog).toEqual([
-      { id: 1, name: 'Netflix', iconUrl: 'n.png', salePrice: 15000, description: 'Calidad HD', isAvailable: true },
-      { id: 2, name: 'HBO MAX', iconUrl: null, salePrice: 10000, description: null, isAvailable: false },
+      { id: 1, name: 'Netflix', iconUrl: 'n.png', salePrice: 15000, description: 'Calidad HD' },
+      { id: 2, name: 'HBO MAX', iconUrl: null, salePrice: 10000, description: null },
     ])
   })
 
@@ -47,7 +47,7 @@ describe('catálogo público', () => {
 
     const [platform] = await getPublicCatalog()
 
-    expect(Object.keys(platform).sort()).toEqual(['description', 'iconUrl', 'id', 'isAvailable', 'name', 'salePrice'])
+    expect(Object.keys(platform).sort()).toEqual(['description', 'iconUrl', 'id', 'name', 'salePrice'])
   })
 
   it('devuelve lista vacía si la base no responde con datos', async () => {

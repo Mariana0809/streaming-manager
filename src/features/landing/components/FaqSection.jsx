@@ -6,7 +6,7 @@ const QUESTIONS = [
   {
     question: '¿Qué es un perfil?',
     answer:
-      'Cada cuenta tiene hasta 5 perfiles. Usted recibe el suyo, con su propio nombre y su PIN personal, para que su historial y sus preferencias no se mezclen con los de otras personas.',
+      'Es su espacio dentro de la cuenta de la plataforma, con su propio nombre y su PIN personal, para que su historial y sus preferencias no se mezclen con los de otras personas.',
   },
   {
     question: '¿Cuánto dura cada suscripción?',
@@ -29,11 +29,6 @@ const QUESTIONS = [
     question: '¿Puedo cambiar la contraseña o el PIN?',
     answer:
       'No. Le pedimos no cambiar la contraseña de la cuenta ni el PIN de su perfil, y no compartirlos con otras personas.',
-  },
-  {
-    question: '¿Qué significa «Agotado»?',
-    answer:
-      'Que en este momento no quedan perfiles libres en esa plataforma. El catálogo vuelve a mostrarla como disponible cuando se libera un perfil.',
   },
 ]
 

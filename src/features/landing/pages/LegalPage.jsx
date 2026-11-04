@@ -35,7 +35,7 @@ const PRIVACY = [
   },
   {
     title: 'Sus datos no se publican',
-    text: 'Los datos de nuestros clientes no se muestran en esta página: el catálogo solo muestra plataformas, precios y disponibilidad.',
+    text: 'Los datos de nuestros clientes no se muestran en esta página: el catálogo solo muestra plataformas y precios.',
   },
   {
     title: 'Sus derechos',

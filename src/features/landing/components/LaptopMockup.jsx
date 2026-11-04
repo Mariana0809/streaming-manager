@@ -6,7 +6,7 @@ import { buildRequestMessage } from '../utils/requestUrl'
 import mstreamIcon from '../../../assets/mstream-icon.svg'
 
 // Una vuelta de la demostración dura CYCLE pasos de TICK_MS. En cada vuelta el
-// cursor elige una plataforma disponible, pulsa "Solicitar" y se abre el chat con
+// cursor elige una plataforma, pulsa "Solicitar" y se abre el chat con
 // el mensaje real. Fases de cada vuelta:
 //   0-2 cursor llega a la tarjeta · 2-9 tarjeta resaltada · 3-9 cursor en el botón
 //   4 botón presionado · 5-9 chat visible · 10-11 el chat se cierra
@@ -34,7 +34,7 @@ function Cursor({ style }) {
 // lectores de pantalla. Con "reducir movimiento" activado queda quieta.
 function LaptopMockup({ catalog }) {
   const items = catalog.slice(0, 3)
-  const candidates = items.map((platform, index) => index).filter((index) => items[index].isAvailable)
+  const candidates = items.map((platform, index) => index)
   const animated = candidates.length > 0 && !prefersReducedMotion()
   const [tick, setTick] = useState(0)
 
@@ -103,23 +103,12 @@ function LaptopMockup({ catalog }) {
                       {formatPrice(platform.salePrice)}
                     </p>
                     <span
-                      className={`self-start rounded-full px-1.5 py-0.5 text-xs font-semibold ${
-                        platform.isAvailable
-                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-                          : 'bg-gray-100 text-gray-600 dark:bg-gray-500/15 dark:text-gray-300'
+                      className={`rounded-lg bg-linear-to-b from-violet-500 to-violet-600 py-1 text-center text-xs font-semibold text-white shadow-sm shadow-violet-600/30 transition duration-150 ${
+                        active && isPressed ? 'scale-90' : ''
                       }`}
                     >
-                      {platform.isAvailable ? 'Disponible' : 'Agotado'}
+                      Solicitar
                     </span>
-                    {platform.isAvailable && (
-                      <span
-                        className={`rounded-lg bg-linear-to-b from-violet-500 to-violet-600 py-1 text-center text-xs font-semibold text-white shadow-sm shadow-violet-600/30 transition duration-150 ${
-                          active && isPressed ? 'scale-90' : ''
-                        }`}
-                      >
-                        Solicitar
-                      </span>
-                    )}
                   </li>
                 )
               })}

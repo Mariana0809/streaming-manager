@@ -19,6 +19,9 @@
 --  10. perfiles-por-cuenta.sql       toda cuenta tiene 5 perfiles
 --  11. catalogo-publico.sql          función de lectura pública para la landing (get_public_catalog)
 --  12. descripcion-de-plataforma.sql descripción opcional de la plataforma, también en el catálogo público
+--  13. perfiles-de-1-a-5.sql         cada cuenta tiene de 1 a 5 perfiles (reemplaza el 5 fijo del script 10)
+--  14. ajustar-cupo-de-cuentas.sql   pone en cada cuenta existente tantos perfiles como clientes activos tiene
+--  15. ofertas-publicas.sql          tablas offers y offer_platforms + función pública get_public_offers (combos en la landing)
 --
 -- Ejecutar en Supabase (SQL Editor).
 
@@ -46,7 +49,8 @@ create table accounts (
   platform_id bigint not null references platforms(id),
   email text not null,
   password text not null,
-  max_profiles integer not null default 5 constraint accounts_max_profiles_check check (max_profiles = 5),
+  -- Perfiles de la cuenta: el proveedor los entrega de a uno y la cuenta crece (1 a 5).
+  max_profiles integer not null default 1 constraint accounts_max_profiles_check check (max_profiles between 1 and 5),
   -- Lo que cobró el proveedor por esta cuenta. Varía de cuenta en cuenta,
   -- por eso vive acá y no en la plataforma.
   cost_price numeric(10,2) not null,

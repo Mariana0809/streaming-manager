@@ -1,4 +1,6 @@
 import { useCatalog } from '../hooks/useCatalog'
+import { usePublicOffers } from '../hooks/usePublicOffers'
+import OffersSection from '../components/OffersSection'
 import { getCatalogStats } from '../utils/catalogStats'
 import LandingHeader from '../components/LandingHeader'
 import LandingHero from '../components/LandingHero'
@@ -17,6 +19,7 @@ const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER
 // Página pública: la ve cualquiera, sin iniciar sesión. Solo lee el catálogo.
 function LandingPage() {
   const { catalog, isLoading, error, refetch } = useCatalog()
+  const offers = usePublicOffers()
   const stats = isLoading || error ? null : getCatalogStats(catalog)
 
   return (
@@ -25,6 +28,7 @@ function LandingPage() {
       <main>
         <LandingHero stats={stats} catalog={isLoading || error ? [] : catalog} />
         <CatalogSection catalog={catalog} isLoading={isLoading} error={error} onRetry={refetch} whatsappNumber={WHATSAPP_NUMBER} />
+        <OffersSection offers={offers} whatsappNumber={WHATSAPP_NUMBER} />
         <HowItWorksSection />
         <PaymentMethodsSection />
         <SupportSection whatsappNumber={WHATSAPP_NUMBER} />

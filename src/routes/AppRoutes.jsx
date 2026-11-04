@@ -6,6 +6,7 @@ import LegalPage from '../features/landing/pages/LegalPage'
 import LoginPage from '../features/auth/pages/LoginPage'
 import DashboardPage from '../features/dashboard/pages/DashboardPage'
 import ReportsPage from '../features/dashboard/pages/ReportsPage'
+import OffersPage from '../features/offers/pages/OffersPage'
 import ClientsPage from '../features/clients/pages/ClientsPage'
 import ClientDetailPage from '../features/clients/pages/ClientDetailPage'
 import PlatformsPage from '../features/platforms/pages/PlatformsPage'
@@ -25,6 +26,7 @@ function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AdminLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/ofertas" element={<OffersPage />} />
           <Route path="/reportes" element={<ReportsPage />} />
           <Route path="/clientes" element={<ClientsPage />} />
           <Route path="/clientes/:id" element={<ClientDetailPage />} />

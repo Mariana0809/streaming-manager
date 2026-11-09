@@ -24,14 +24,13 @@ function CatalogHeading({ style }) {
   )
 }
 
-// Catálogo. En pantallas anchas es una escena fija: al bajar, las tarjetas llegan volando y se
-// acomodan en el carrusel de siempre, que queda listo para usar (igual que los combos). En
-// celular, con "reducir movimiento" o mientras carga, se ve el carrusel normal.
+// Catálogo. Es una escena fija (en cualquier ancho de ventana, como medios de pago): al bajar, las tarjetas llegan volando y se
+// acomodan en el carrusel de siempre, que queda listo para usar (igual que los combos). Con
+// "reducir movimiento" o mientras carga, se ve el carrusel normal.
 function CatalogSection({ catalog, isLoading, error, onRetry, whatsappNumber }) {
   const sectionRef = useRef(null)
-  const isWide = useMediaQuery('(min-width: 1024px)')
   const reduce = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const staged = isWide && !reduce && !isLoading && !error && catalog.length > 0
+  const staged = !reduce && !isLoading && !error && catalog.length > 0
   useScrollScrub(sectionRef, { enabled: staged, interactive: true })
 
   const carousel = (

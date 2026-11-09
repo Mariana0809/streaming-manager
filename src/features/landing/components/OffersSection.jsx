@@ -65,14 +65,13 @@ function OfferCard({ offer, whatsappNumber }) {
 }
 
 // Combos que la dueña publicó, sobre una banda de color para que se distingan del catálogo.
-// En pantallas anchas es una escena fija: al bajar, las tarjetas llegan volando y se
+// Es una escena fija (en cualquier ancho de ventana): al bajar, las tarjetas llegan volando y se
 // acomodan en el carrusel de siempre, que queda listo para usar. Sin ofertas visibles, no
 // se muestra nada.
 function OffersSection({ offers, whatsappNumber }) {
   const sectionRef = useRef(null)
-  const isWide = useMediaQuery('(min-width: 1024px)')
   const reduce = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const staged = isWide && !reduce && offers.length > 0
+  const staged = !reduce && offers.length > 0
   useScrollScrub(sectionRef, { enabled: staged, interactive: true })
 
   if (offers.length === 0) return null

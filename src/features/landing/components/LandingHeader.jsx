@@ -14,7 +14,10 @@ const LINKS = [
   { href: '#preguntas', label: 'Preguntas frecuentes' },
 ]
 
-const SECTION_IDS = LINKS.map(({ href }) => href.slice(1))
+// Todas las secciones de la página, en su orden. Incluye las que no tienen enlace en el menú
+// (combos y garantía): al estar en una de ellas no se marca ningún enlace, en vez de seguir
+// marcando el de la sección anterior.
+const SECTION_IDS = ['catalogo', 'combos', 'como-solicitar', 'medios-de-pago', 'garantia', 'soporte', 'preguntas']
 
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500'
 

@@ -1,5 +1,9 @@
+import { useEffect, useState } from 'react'
 import { useTheme } from '../../../components/ThemeProvider'
-import { IconSun, IconMoon } from '../../../components/icons'
+import { IconSun, IconMoon, IconMenu, IconClose } from '../../../components/icons'
+import LiquidNav from './LiquidNav'
+import { getButtonClass } from '../../../utils/buttonStyles'
+import { selectedNav, selectableHover } from '../../../utils/selectionStyles'
 import mstreamLogo from '../../../assets/mstream-logo.svg'
 
 const LINKS = [
@@ -10,40 +14,169 @@ const LINKS = [
   { href: '#preguntas', label: 'Preguntas frecuentes' },
 ]
 
+const SECTION_IDS = LINKS.map(({ href }) => href.slice(1))
+
+const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500'
+
+// Enlace de sección: lila de "seleccionado" (el mismo de toda la app) cuando es la
+// sección que se está viendo.
+function linkClass(isActive, extra = '') {
+  return `rounded-full px-4 py-2 text-sm font-semibold transition ${FOCUS} ${
+    isActive
+      ? selectedNav
+      : `text-gray-600 ring-1 ring-transparent dark:text-gray-300 ${selectableHover}`
+  } ${extra}`
+}
+
+// Qué sección se está viendo, si la página ya se desplazó y cuánto se ha recorrido
+// (0 a 1, para la línea de progreso).
+function useScrollState() {
+  const [state, setState] = useState({ activeId: null, isScrolled: false, progress: 0 })
+
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      let current = null
+      for (const id of SECTION_IDS) {
+        const section = document.getElementById(id)
+        if (section && section.getBoundingClientRect().top <= 140) current = id
+      }
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight
+      setState({
+        activeId: current,
+        isScrolled: window.scrollY > 8,
+        progress: scrollable > 0 ? Math.min(window.scrollY / scrollable, 1) : 0,
+      })
+    }
+    const onScroll = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(update)
+    }
+
+    frame = requestAnimationFrame(update)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+
+  return state
+}
+
 function LandingHeader() {
   const { theme, toggleTheme } = useTheme()
+  const { activeId, isScrolled, progress } = useScrollState()
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
   const label = theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
 
+  // Escape cierra el menú del celular.
+  useEffect(() => {
+    if (!isMenuOpen) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setIsMenuOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isMenuOpen])
+
   return (
-    <header className="sticky top-0 z-30 border-b border-gray-200/70 bg-white/70 backdrop-blur-xl dark:border-violet-500/15 dark:bg-gray-950/70">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <a href="#inicio" aria-label="MStream, ir al inicio">
-          <img src={mstreamLogo} alt="MStream" className="h-9 w-auto" />
-        </a>
+    // La barra flota separada de los bordes, como una pastilla de vidrio; al desplazarse
+    // se vuelve más sólida y se encoge un poco.
+    <header className="sticky top-0 z-30 px-3 pt-3 sm:px-4">
+      <div
+        className={`relative mx-auto max-w-6xl overflow-hidden rounded-2xl border backdrop-blur-xl transition-all duration-300 motion-reduce:transition-none ${
+          isScrolled || isMenuOpen
+            ? 'border-violet-200 bg-white/90 shadow-lg shadow-violet-900/10 dark:border-violet-500/30 dark:bg-gray-950/90'
+            : 'border-white/70 bg-white/60 shadow-md shadow-violet-900/5 dark:border-violet-500/15 dark:bg-gray-950/50'
+        }`}
+      >
+        <div
+          className={`flex items-center justify-between gap-4 px-4 transition-all duration-300 motion-reduce:transition-none sm:px-5 ${
+            isScrolled ? 'py-2' : 'py-3'
+          }`}
+        >
+          <a href="#inicio" aria-label="MStream, ir al inicio" className={`rounded-lg ${FOCUS}`}>
+            <img src={mstreamLogo} alt="MStream" className="h-9 w-auto" />
+          </a>
 
-        <div className="flex items-center gap-1">
-          <nav aria-label="Secciones" className="hidden items-center gap-1 sm:flex">
-            {LINKS.map(({ href, label: text }) => (
-              <a
-                key={href}
-                href={href}
-                className="rounded-xl px-3.5 py-2 text-sm font-semibold text-gray-600 transition hover:bg-violet-50 hover:text-violet-700 dark:text-gray-300 dark:hover:bg-violet-500/10 dark:hover:text-violet-300"
-              >
-                {text}
-              </a>
-            ))}
-          </nav>
+          {/* Enlaces de escritorio: pastilla de agua líquida que sigue a la sección actual */}
+          <div className="hidden lg:block">
+            <LiquidNav
+              items={LINKS}
+              active={LINKS.findIndex(({ href }) => href === `#${activeId}`)}
+              tone={theme === 'dark' ? 'dark' : 'light'}
+            />
+          </div>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={label}
-            title={label}
-            className="rounded-xl p-2.5 text-gray-500 transition hover:bg-violet-50 hover:text-violet-700 dark:text-gray-400 dark:hover:bg-violet-500/10 dark:hover:text-violet-300"
-          >
-            {theme === 'dark' ? <IconSun className="h-5 w-5" /> : <IconMoon className="h-5 w-5" />}
-          </button>
+          <div className="flex items-center gap-2">
+            <a
+              href="#catalogo"
+              className={getButtonClass({
+                variant: 'primary',
+                className: `hidden rounded-full px-5 py-2 shadow-md shadow-violet-600/30 sm:inline-flex ${FOCUS}`,
+              })}
+            >
+              Ver catálogo
+            </a>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={label}
+              title={label}
+              className={`rounded-full p-2.5 text-gray-500 ring-1 ring-gray-200 transition hover:bg-violet-50 hover:text-violet-700 dark:text-gray-400 dark:ring-violet-500/25 dark:hover:bg-violet-500/10 dark:hover:text-violet-300 ${FOCUS}`}
+            >
+              {theme === 'dark' ? <IconSun className="h-5 w-5" /> : <IconMoon className="h-5 w-5" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((open) => !open)}
+              aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+              aria-expanded={isMenuOpen}
+              aria-controls="menu-landing"
+              className={`rounded-full p-2.5 text-gray-600 ring-1 ring-gray-200 transition hover:bg-violet-50 hover:text-violet-700 dark:text-gray-300 dark:ring-violet-500/25 dark:hover:bg-violet-500/10 dark:hover:text-violet-300 lg:hidden ${FOCUS}`}
+            >
+              {isMenuOpen ? <IconClose className="h-5 w-5" /> : <IconMenu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
+
+        {isMenuOpen && (
+          <nav
+            id="menu-landing"
+            aria-label="Secciones"
+            className="animate-fade-up border-t border-gray-200 px-3 pb-3 pt-2 motion-reduce:animate-none dark:border-violet-500/20 lg:hidden"
+          >
+            <ul className="flex flex-col gap-1">
+              {LINKS.map(({ href, label: text }) => {
+                const isActive = href === `#${activeId}`
+                return (
+                  <li key={href}>
+                    <a
+                      href={href}
+                      onClick={() => setIsMenuOpen(false)}
+                      aria-current={isActive ? 'location' : undefined}
+                      className={linkClass(isActive, 'block py-3')}
+                    >
+                      {text}
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </nav>
+        )}
+
+        {/* Línea de progreso de la página */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-linear-to-r from-violet-500 via-fuchsia-500 to-rose-500"
+          style={{ transform: `scaleX(${progress})` }}
+        />
       </div>
     </header>
   )

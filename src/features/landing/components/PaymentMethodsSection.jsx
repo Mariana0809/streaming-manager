@@ -1,31 +1,33 @@
 import PaymentLogo from './PaymentLogo'
+import ScrollStage from './ScrollStage'
 import { PAYMENT_METHODS } from '../utils/paymentMethods'
 
-function PaymentMethodsSection() {
+function PaymentCard({ name }) {
   return (
-    <section id="medios-de-pago" className="mx-auto max-w-4xl scroll-mt-20 px-4 py-14 sm:px-6">
-      <div className="mb-8 text-center">
-        <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-300">Pagos</p>
-        <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-gray-900 dark:text-gray-50">
-          Medios de pago
-        </h2>
-        <p className="mx-auto mt-2 max-w-xl text-gray-500 dark:text-gray-400">
-          Puede pagar con cualquiera de estos medios.
-        </p>
-      </div>
+    <div className="flex h-full flex-col items-center justify-center gap-2 rounded-2xl bg-white px-3 text-center shadow-xl shadow-violet-900/15 ring-1 ring-violet-200/80 dark:bg-gray-900 dark:ring-violet-500/30">
+      <PaymentLogo name={name} />
+      <span className="font-bold text-gray-900 dark:text-gray-50">{name}</span>
+    </div>
+  )
+}
 
-      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {PAYMENT_METHODS.map((name) => (
-          <li
-            key={name}
-            className="flex flex-col items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-6 text-center shadow-sm transition duration-200 hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-600/10 dark:border-violet-500/15 dark:bg-gray-900 dark:hover:border-violet-500/40"
-          >
-            <PaymentLogo name={name} />
-            <span className="font-bold text-gray-900 dark:text-gray-50">{name}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
+// Medios de pago: las tarjetas llegan desde el fondo mientras se baja y terminan acomodadas
+// en una fila. Los enlaces del menú llevan al punto en que ya están todas a la vista.
+function PaymentMethodsSection() {
+  const cards = PAYMENT_METHODS.map((name) => ({ key: name, node: <PaymentCard name={name} /> }))
+
+  return (
+    <ScrollStage
+      cards={cards}
+      eyebrow="Pagos"
+      title="Medios de pago"
+      titleId="medios-de-pago-titulo"
+      finalText="Puede pagar con cualquiera de estos medios."
+      hint="Siga bajando"
+      sizeClass="[--cw:8.5rem] [--ch:8rem] [--gap:0.5rem] [--yoff:1.5rem] md:[--cw:9.5rem] md:[--ch:9rem] md:[--gap:1rem] md:[--yoff:1.5rem]"
+      height="200svh"
+      anchorId="medios-de-pago"
+    />
   )
 }
 

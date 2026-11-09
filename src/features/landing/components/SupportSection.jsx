@@ -1,6 +1,7 @@
-import { IconMessage, IconRefresh, IconCalendar, IconLock, IconCheck } from '../../../components/icons'
+import { IconMessage, IconRefresh, IconCalendar, IconLock, IconClose, IconCheck } from '../../../components/icons'
 import { getButtonClass } from '../../../utils/buttonStyles'
 import { buildSupportUrl } from '../utils/requestUrl'
+import Reveal from './Reveal'
 
 const SUPPORT_STEPS = [
   { icon: IconMessage, text: 'Si su cuenta deja de funcionar, escríbanos por WhatsApp.' },
@@ -14,72 +15,107 @@ const RECOMMENDATIONS = [
   'No cambie el PIN de su perfil.',
 ]
 
+const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500'
+
+// Una sola tarjeta compacta, dividida en dos zonas: soporte (panel violeta con una gran burbuja
+// de chat de fondo, como ilustración) y recomendaciones (zona clara). En celular, una sobre otra.
 // Sin el número de WhatsApp configurado, el botón de soporte no aparece.
 function SupportSection({ whatsappNumber }) {
   const supportUrl = buildSupportUrl(whatsappNumber)
 
   return (
-    <section id="soporte" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6">
-      <div className="mb-10 text-center">
+    <section id="soporte" className="mx-auto max-w-5xl scroll-mt-20 px-4 py-14 sm:px-6">
+      <div className="mb-8 text-center">
         <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-300">Tranquilidad</p>
         <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-gray-900 dark:text-gray-50">
           Soporte y recomendaciones
         </h2>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <article className="flex flex-col gap-5 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-violet-500/15 dark:bg-gray-900">
-          <h3 className="text-lg font-bold text-gray-900 dark:text-gray-50">Soporte y garantía</h3>
+      <Reveal>
+        <div className="grid overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-lg shadow-violet-900/5 lg:grid-cols-[5fr_4fr] dark:border-violet-500/20 dark:bg-gray-900">
+          {/* Soporte */}
+          <div className="relative flex flex-col gap-5 overflow-hidden bg-linear-to-br from-violet-100 via-violet-50 to-indigo-100 p-6 sm:p-7 dark:from-violet-500/15 dark:via-gray-900 dark:to-indigo-500/10">
+            {/* Ilustración: burbuja de chat gigante y resplandores, solo de adorno */}
+            <IconMessage className="pointer-events-none absolute -bottom-10 -right-8 h-52 w-52 text-violet-300/25 dark:text-violet-300/10" />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-10 -top-12 h-40 w-40 rounded-full bg-fuchsia-300/30 blur-3xl dark:bg-fuchsia-500/10"
+            />
 
-          <ul className="flex flex-col gap-4">
-            {SUPPORT_STEPS.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <p className="pt-2 text-gray-600 dark:text-gray-300">{text}</p>
-              </li>
-            ))}
-          </ul>
+            <div className="relative flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/80 text-violet-600 ring-1 ring-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:ring-violet-500/30">
+                <IconMessage className="h-6 w-6" />
+              </span>
+              <h3 className="text-lg font-extrabold tracking-tight text-gray-900 dark:text-gray-50">Soporte y garantía</h3>
+            </div>
 
-          {supportUrl && (
-            <a
-              href={supportUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={getButtonClass({ variant: 'primary', className: 'mt-auto w-full sm:w-auto sm:self-start' })}
-            >
-              <IconMessage />
-              Reportar un problema por WhatsApp
-            </a>
-          )}
-        </article>
+            <ol className="relative flex flex-col gap-2.5">
+              {SUPPORT_STEPS.map(({ icon: Icon, text }, index) => (
+                <Reveal
+                  as="li"
+                  key={text}
+                  delay={index * 80}
+                  className="flex items-start gap-3 rounded-xl bg-white/70 p-2.5 ring-1 ring-violet-200/70 dark:bg-gray-900/60 dark:ring-violet-500/20"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <p className="pt-1 text-sm text-gray-700 dark:text-gray-200">{text}</p>
+                </Reveal>
+              ))}
+            </ol>
 
-        <article className="flex flex-col gap-5 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-violet-500/15 dark:bg-gray-900">
-          <h3 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-gray-50">
-            <IconLock className="h-5 w-5 text-violet-600 dark:text-violet-300" />
-            Recomendaciones para su cuenta
-          </h3>
-
-          <ul className="flex flex-col gap-3">
-            {RECOMMENDATIONS.map((text) => (
-              <li
-                key={text}
-                className="flex items-center gap-3 rounded-xl bg-violet-50/70 p-3.5 text-gray-700 ring-1 ring-violet-100 dark:bg-violet-500/5 dark:text-gray-200 dark:ring-violet-500/15"
+            {supportUrl && (
+              <a
+                href={supportUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={getButtonClass({
+                  variant: 'primary',
+                  className: `relative mt-auto w-full sm:w-auto sm:self-start ${FOCUS}`,
+                })}
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">
-                  <IconCheck className="h-3.5 w-3.5" />
-                </span>
-                {text}
-              </li>
-            ))}
-          </ul>
+                <IconMessage className="h-5 w-5 shrink-0" />
+                Reportar un problema por WhatsApp
+              </a>
+            )}
+          </div>
 
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Así su perfil se mantiene seguro y el servicio funciona sin interrupciones.
-          </p>
-        </article>
-      </div>
+          {/* Recomendaciones */}
+          <div className="flex flex-col gap-5 p-6 sm:p-7">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
+                <IconLock className="h-6 w-6" />
+              </span>
+              <h3 className="text-lg font-extrabold tracking-tight text-gray-900 dark:text-gray-50">
+                Recomendaciones para su cuenta
+              </h3>
+            </div>
+
+            <ul className="flex flex-col gap-2.5">
+              {RECOMMENDATIONS.map((text, index) => (
+                <Reveal
+                  as="li"
+                  key={text}
+                  delay={index * 80}
+                  className="flex items-center gap-3 rounded-xl bg-rose-50/80 p-2.5 ring-1 ring-rose-100 dark:bg-rose-500/5 dark:ring-rose-500/20"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
+                    <IconClose className="h-4 w-4" />
+                  </span>
+                  <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{text}</p>
+                </Reveal>
+              ))}
+            </ul>
+
+            <p className="mt-auto flex items-start gap-2 text-sm text-gray-500 dark:text-gray-400">
+              <IconCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+              Así su perfil se mantiene seguro y el servicio funciona sin interrupciones.
+            </p>
+          </div>
+        </div>
+      </Reveal>
     </section>
   )
 }

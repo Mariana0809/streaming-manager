@@ -13,9 +13,11 @@ const VERDICT_NOTES = {
 
 // `platforms` son las del combo, `sumSale` lo que suman por separado y `verdict` el
 // resultado de judgePrice (solo se avisa si algo anda mal).
-function PublishedOfferCard({ offer, platforms, sumSale, verdict, onEdit, onToggleVisible, isToggling, onDelete, isDeleting }) {
+function PublishedOfferCard({ offer, platforms, sumSale, verdict, onEdit, onToggleVisible, isToggling, suggestedPrice, onApplySuggestedPrice, onDelete, isDeleting }) {
   const savings = sumSale - Number(offer.price)
   const note = VERDICT_NOTES[verdict]
+  // Solo se ofrece cuando el precio de hoy sería menor: es decir, el cliente ahorraría más.
+  const hasBetterPrice = suggestedPrice !== null && suggestedPrice < Number(offer.price)
 
   return (
     <Card className={`flex h-full flex-col gap-4 ${offer.is_visible ? '' : 'opacity-75'}`}>
@@ -43,6 +45,22 @@ function PublishedOfferCard({ offer, platforms, sumSale, verdict, onEdit, onTogg
         </div>
         {offer.description && <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">{offer.description}</p>}
         {note && <p className={`mt-2 text-sm font-semibold ${note.tone}`}>{note.text}</p>}
+        {hasBetterPrice && (
+          <div className="mt-3 rounded-xl bg-violet-50/70 p-3 text-sm ring-1 ring-violet-100 dark:bg-violet-500/5 dark:ring-violet-500/15">
+            <p className="text-gray-600 dark:text-gray-300">
+              Con el descuento actual, este combo costaría{' '}
+              <span className="font-bold text-gray-900 dark:text-gray-50">{formatPrice(suggestedPrice)}</span>.
+            </p>
+            <Button
+              variant="outline"
+              className="mt-2 w-full"
+              disabled={isToggling}
+              onClick={() => onApplySuggestedPrice(offer, suggestedPrice)}
+            >
+              Usar este precio
+            </Button>
+          </div>
+        )}
       </div>
 
       <div className="mt-auto flex justify-end gap-2 pt-1">

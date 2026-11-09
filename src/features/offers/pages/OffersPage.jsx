@@ -10,6 +10,7 @@ import SidePanel from '../../../components/SidePanel'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import { useToast } from '../../../components/ToastProvider'
 import { getFriendlyError } from '../../../utils/errors'
+import { formatPrice } from '../../../utils/formatPrice'
 import { IconTag, IconPlusCircle } from '../../../components/icons'
 import Button from '../../../components/Button'
 import ComboBuilder from '../components/ComboBuilder'
@@ -18,7 +19,7 @@ import OfferForm from '../components/OfferForm'
 import PublishedOfferCard from '../components/PublishedOfferCard'
 import { useOffers } from '../hooks/useOffers'
 import { createOffer, updateOffer, deleteOffer } from '../services/offersService'
-import { STATUS, buildOffers, getPlatformUnitCosts, getPlatformsWithoutCost } from '../utils/comboPricing'
+import { STATUS, buildOffers, getPlatformUnitCosts, getPlatformsWithoutCost, priceCombo } from '../utils/comboPricing'
 import { buildOfferDescription, getOfferCost, getOfferKey, judgePrice } from '../utils/publishedOffers'
 
 // Ganancia mínima que debe dejar un combo (25 % del precio). Es fija a propósito.
@@ -73,6 +74,43 @@ function OffersPage() {
       platforms: parts,
       sumSale: parts.reduce((total, platform) => total + Number(platform.sale_price), 0),
       cost: getOfferCost(platformIds, unitCosts),
+    }
+  }
+
+  // Precio que el sistema pondría hoy a este combo con el descuento y la ganancia
+  // mínima actuales. Null si no se puede calcular o si hoy no conviene ofrecerlo.
+  function getSuggestedPrice(platformIds) {
+    const parts = platformIds.map((id) => platformById.get(id))
+    if (parts.some((platform) => !platform || !unitCosts.has(platform.id))) return null
+    const result = priceCombo(
+      parts.map((platform) => ({ salePrice: Number(platform.sale_price), unitCost: unitCosts.get(platform.id) })),
+      { minMargin: MIN_MARGIN }
+    )
+    return result.status === STATUS.NOT_WORTH ? null : result.price
+  }
+
+  async function handleApplySuggestedPrice(offer, price) {
+    const confirmed = await confirm({
+      title: 'Actualizar precio',
+      message: `El precio de ${offer.name} pasará de ${formatPrice(Number(offer.price))} a ${formatPrice(price)}.`,
+      confirmLabel: 'Actualizar',
+    })
+    if (!confirmed) return
+
+    setTogglingId(offer.id)
+    try {
+      await updateOffer(offer.id, {
+        name: offer.name,
+        description: offer.description,
+        price,
+        isVisible: offer.is_visible,
+      })
+      await offersQuery.refetch()
+      toast.success('Precio actualizado correctamente.')
+    } catch (err) {
+      await alert({ title: 'No se pudo actualizar el precio', message: getFriendlyError(err) })
+    } finally {
+      setTogglingId(null)
     }
   }
 
@@ -220,6 +258,8 @@ function OffersPage() {
                   verdict={judgePrice(Number(offer.price), info.cost, MIN_MARGIN)}
                   onEdit={openEdit}
                   onToggleVisible={handleToggleVisible}
+                  suggestedPrice={getSuggestedPrice(offer.platformIds)}
+                  onApplySuggestedPrice={handleApplySuggestedPrice}
                   isToggling={togglingId === offer.id}
                   onDelete={handleDelete}
                   isDeleting={deletingId === offer.id}

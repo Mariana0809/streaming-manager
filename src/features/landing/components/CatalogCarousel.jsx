@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { IconArrowLeft } from '../../../components/icons'
+import { flightStyle } from '../utils/flight'
 
 // Cada tarjeta mide 18rem (w-72); el relleno lateral deja la primera y la última
 // centradas. Son valores calculados, por eso van en objetos y no en clases.
@@ -16,7 +17,8 @@ function applyDepth(item, distance) {
 
 // Carrusel genérico: lo usan el catálogo de plataformas y los combos. `renderItem` dibuja
 // cada tarjeta, `getName` da el texto de su punto de navegación y `label` nombra el carrusel.
-function CatalogCarousel({ items, renderItem, getName, label }) {
+// Con `flight`, cada tarjeta llega volando según la variable --p de la escena fija que la contiene.
+function CatalogCarousel({ items, renderItem, getName, label, flight = false }) {
   const trackRef = useRef(null)
   const itemRefs = useRef([])
   const hasInteractedRef = useRef(false)
@@ -116,7 +118,13 @@ function CatalogCarousel({ items, renderItem, getName, label }) {
               aria-label={`${index + 1} de ${items.length}`}
               className="w-72 shrink-0 snap-center transition-[transform,opacity] duration-300 motion-reduce:transition-none"
             >
-              {renderItem(item)}
+              {flight ? (
+                <div className="h-full" style={flightStyle(index, items.length)}>
+                  {renderItem(item)}
+                </div>
+              ) : (
+                renderItem(item)
+              )}
             </li>
           ))}
         </ul>

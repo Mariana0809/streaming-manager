@@ -1,142 +1,141 @@
 import { useEffect, useState } from 'react'
 import PlatformIcon from '../../../components/PlatformIcon'
-import { IconMessage } from '../../../components/icons'
 import { formatPrice } from '../../../utils/formatPrice'
-import { buildRequestMessage } from '../utils/requestUrl'
 import mstreamIcon from '../../../assets/mstream-icon.svg'
 
-// Una vuelta de la demostración dura CYCLE pasos de TICK_MS. En cada vuelta el
-// cursor elige una plataforma, pulsa "Solicitar" y se abre el chat con
-// el mensaje real. Fases de cada vuelta:
-//   0-2 cursor llega a la tarjeta · 2-9 tarjeta resaltada · 3-9 cursor en el botón
-//   4 botón presionado · 5-9 chat visible · 10-11 el chat se cierra
-const TICK_MS = 700
-const CYCLE = 12
+// Cada cuánto pasa a la siguiente plataforma destacada.
+const TICK_MS = 3200
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-function Cursor({ style }) {
+// "Portada" de una plataforma, como la de una película: fondo con degradado y resplandor,
+// el logo al centro y un sombreado abajo.
+function Poster({ platform, size }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      style={style}
-      className="absolute z-10 h-5 w-5 drop-shadow-md transition-all duration-700 ease-in-out"
-    >
-      <path d="M5 3l14 8-6 2-3 6z" fill="white" stroke="#111827" strokeWidth="1.5" strokeLinejoin="round" />
-    </svg>
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-xl bg-linear-to-br from-violet-600 via-fuchsia-600 to-indigo-700 shadow-lg shadow-black/40 ring-1 ring-white/20">
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(255,255,255,0.4),transparent_62%)]"
+      />
+      <span className="relative">
+        <PlatformIcon name={platform.name} iconUrl={platform.iconUrl} size={size} />
+      </span>
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-black/60 to-transparent" />
+    </div>
   )
 }
 
-// Laptop decorativa que simula la propia página con el catálogo real, y que repite
-// el proceso de solicitar una plataforma. Es solo adorno, por eso va oculta para los
-// lectores de pantalla. Con "reducir movimiento" activado queda quieta.
+// Fichas de plataformas que flotan alrededor de la laptop (solo en pantallas medianas y
+// grandes). Cada una sube y baja a su propio ritmo.
+const FLOATERS = [
+  { position: '-left-8 top-2', rotate: '-rotate-6', delay: '0s' },
+  { position: '-right-7 top-16', rotate: 'rotate-6', delay: '-2s' },
+  { position: '-left-5 bottom-14', rotate: 'rotate-3', delay: '-4s' },
+  { position: '-right-9 bottom-3', rotate: '-rotate-3', delay: '-1s' },
+]
+
+// Laptop decorativa con una pantalla estilo plataforma de streaming: una portada grande
+// de la plataforma destacada, con su precio y el botón de solicitud, y debajo las demás.
+// Cambia de plataforma sola. Es solo adorno, por eso va oculta para los lectores de
+// pantalla. Con "reducir movimiento" queda quieta.
 function LaptopMockup({ catalog }) {
-  const items = catalog.slice(0, 3)
-  const candidates = items.map((platform, index) => index)
-  const animated = candidates.length > 0 && !prefersReducedMotion()
-  const [tick, setTick] = useState(0)
+  const items = catalog.slice(0, 5)
+  const animated = items.length > 1 && !prefersReducedMotion()
+  const [active, setActive] = useState(0)
 
   useEffect(() => {
     if (!animated) return undefined
-    const timer = setInterval(() => setTick((current) => current + 1), TICK_MS)
+    const timer = setInterval(() => setActive((current) => current + 1), TICK_MS)
     return () => clearInterval(timer)
   }, [animated])
 
-  const phase = tick % CYCLE
-  const activeIndex = animated ? candidates[Math.floor(tick / CYCLE) % candidates.length] : -1
-  const isHighlighted = animated && phase >= 2 && phase <= 9
-  const isPressed = animated && phase === 4
-  const isChatOpen = animated && phase >= 5 && phase <= 9
-  const cursorAtButton = phase >= 3 && phase <= 9
-
-  const cursorStyle = animated
-    ? { left: `${(activeIndex + 0.5) * (100 / 3)}%`, top: cursorAtButton ? '84%' : '40%' }
-    : { display: 'none' }
+  const featured = items[active % items.length]
 
   return (
-    <div aria-hidden="true" className="mx-auto w-full max-w-lg animate-bob motion-reduce:animate-none">
-      <div className="relative overflow-hidden rounded-t-2xl border-8 border-b-0 border-gray-900 bg-white shadow-2xl shadow-violet-600/30 dark:border-gray-700 dark:bg-gray-900">
-        <div className="flex items-center gap-1.5 border-b border-gray-100 px-3 py-2 dark:border-gray-800">
-          <span className="h-2 w-2 rounded-full bg-red-400" />
-          <span className="h-2 w-2 rounded-full bg-amber-400" />
-          <span className="h-2 w-2 rounded-full bg-emerald-400" />
-          <span className="ml-3 h-4 flex-1 rounded-md bg-gray-100 dark:bg-gray-800" />
+    <div aria-hidden="true" className="relative mx-auto w-full max-w-lg">
+      {/* Fichas flotantes con los logos reales */}
+      {items.slice(0, FLOATERS.length).map((platform, index) => (
+        <div
+          key={platform.id}
+          style={{ animationDelay: FLOATERS[index].delay }}
+          className={`absolute z-10 hidden animate-bob motion-reduce:animate-none md:block ${FLOATERS[index].position}`}
+        >
+          <div className={`rounded-2xl shadow-2xl shadow-violet-900/40 ring-2 ring-white/70 dark:ring-white/20 ${FLOATERS[index].rotate}`}>
+            <PlatformIcon name={platform.name} iconUrl={platform.iconUrl} size="lg" />
+          </div>
         </div>
+      ))}
 
-        <div className="p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <img src={mstreamIcon} alt="" className="h-6 w-6" />
-              <span className="text-sm font-bold text-gray-900 dark:text-gray-50">MStream</span>
-            </div>
-            <div className="flex gap-2">
-              <span className="h-1.5 w-10 rounded-full bg-gray-200 dark:bg-gray-700" />
-              <span className="h-1.5 w-10 rounded-full bg-gray-200 dark:bg-gray-700" />
-              <span className="h-1.5 w-10 rounded-full bg-gray-200 dark:bg-gray-700" />
-            </div>
+      <div className="animate-bob motion-reduce:animate-none">
+        <div className="relative overflow-hidden rounded-t-2xl border-8 border-b-0 border-gray-900 bg-gray-950 shadow-2xl shadow-violet-600/30 dark:border-gray-700">
+          <div className="flex items-center gap-1.5 border-b border-white/10 bg-gray-900 px-3 py-2">
+            <span className="h-2 w-2 rounded-full bg-red-400" />
+            <span className="h-2 w-2 rounded-full bg-amber-400" />
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            <span className="ml-3 h-4 flex-1 rounded-md bg-white/10" />
           </div>
 
-          <p className="mt-5 text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-300">
-            Catálogo
-          </p>
-          <p className="text-base font-extrabold text-gray-900 dark:text-gray-50">Plataformas disponibles</p>
+          {/* Pantalla estilo plataforma de streaming */}
+          <div className="relative bg-linear-to-br from-gray-950 via-violet-950 to-gray-900 p-4 text-white">
+            <span
+              aria-hidden="true"
+              className="absolute -right-10 top-6 h-40 w-40 rounded-full bg-fuchsia-500/25 blur-3xl"
+            />
 
-          <div className="relative mt-3">
-            <ul className="grid grid-cols-3 gap-2">
-              {items.map((platform, index) => {
-                const active = index === activeIndex && isHighlighted
+            <div className="relative flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <img src={mstreamIcon} alt="" className="h-6 w-6" />
+                <span className="text-sm font-bold">MStream</span>
+              </div>
+              <div className="flex gap-2">
+                <span className="h-1.5 w-10 rounded-full bg-white/20" />
+                <span className="h-1.5 w-10 rounded-full bg-white/20" />
+              </div>
+            </div>
 
-                return (
-                  <li
-                    key={platform.id}
-                    className={`flex min-w-0 flex-col gap-1.5 rounded-xl bg-violet-50/70 p-2.5 ring-1 transition duration-300 dark:bg-violet-500/5 ${
-                      active
-                        ? '-translate-y-1 shadow-lg shadow-violet-600/20 ring-2 ring-violet-400'
-                        : 'ring-violet-100 dark:ring-violet-500/15'
+            {/* Plataforma destacada: se vuelve a montar al cambiar para repetir la entrada */}
+            <div key={featured.id} className="relative mt-4 grid grid-cols-[1fr_auto] items-center gap-4">
+              <div className="animate-fade-up motion-reduce:animate-none">
+                <p className="text-3xl font-extrabold leading-tight tracking-tight">{featured.name}</p>
+                <p className="mt-2 text-xl font-bold text-violet-200">{formatPrice(featured.salePrice)}</p>
+                <p className="text-xs text-white/60">por 30 días</p>
+                <span className="mt-3 inline-flex items-center rounded-full bg-linear-to-b from-violet-400 to-violet-600 px-5 py-2 text-xs font-bold shadow-lg shadow-violet-500/40 motion-safe:animate-pulse">
+                  Solicitar
+                </span>
+              </div>
+              <div className="h-40 w-30 animate-fade-up motion-reduce:animate-none">
+                <Poster platform={featured} size="lg" />
+              </div>
+            </div>
+
+            {/* Las demás, como la fila de una plataforma de streaming */}
+            <ul className="relative mt-4 flex gap-2">
+              {items.map((platform) => (
+                <li
+                  key={platform.id}
+                  className={`h-14 min-w-0 flex-1 transition duration-300 ${
+                    platform.id === featured.id ? '-translate-y-1 scale-105' : 'opacity-55'
+                  }`}
+                >
+                  <div
+                    className={`h-full rounded-xl ${
+                      platform.id === featured.id ? 'ring-2 ring-violet-300' : ''
                     }`}
                   >
-                    <PlatformIcon name={platform.name} iconUrl={platform.iconUrl} size="sm" />
-                    <p className="truncate text-xs font-bold text-gray-900 dark:text-gray-50">{platform.name}</p>
-                    <p className="text-sm font-extrabold text-gray-900 dark:text-gray-50">
-                      {formatPrice(platform.salePrice)}
-                    </p>
-                    <span
-                      className={`rounded-lg bg-linear-to-b from-violet-500 to-violet-600 py-1 text-center text-xs font-semibold text-white shadow-sm shadow-violet-600/30 transition duration-150 ${
-                        active && isPressed ? 'scale-90' : ''
-                      }`}
-                    >
-                      Solicitar
-                    </span>
-                  </li>
-                )
-              })}
+                    <Poster platform={platform} size="sm" />
+                  </div>
+                </li>
+              ))}
             </ul>
-
-            <Cursor style={cursorStyle} />
           </div>
         </div>
 
-        {/* Chat de WhatsApp con el mensaje real que enviaría el botón */}
-        <div
-          className={`absolute bottom-3 right-3 z-20 w-52 rounded-xl border border-gray-200 bg-white shadow-xl transition duration-300 dark:border-gray-700 dark:bg-gray-800 ${
-            isChatOpen ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
-          }`}
-        >
-          <div className="flex items-center gap-1.5 rounded-t-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white">
-            <IconMessage className="h-3.5 w-3.5" />
-            WhatsApp
-          </div>
-          <p className="m-2 rounded-lg bg-emerald-100 p-2 text-xs text-gray-800 dark:bg-emerald-500/15 dark:text-gray-100">
-            {activeIndex >= 0 ? buildRequestMessage(items[activeIndex]) : ''}
-          </p>
+        {/* Base de la laptop: más ancha que la pantalla, con la muesca al centro */}
+        <div className="-mx-3 h-3 rounded-b-2xl bg-gray-800 dark:bg-gray-600">
+          <div className="mx-auto h-1 w-20 rounded-b-md bg-gray-600 dark:bg-gray-500" />
         </div>
-      </div>
-
-      {/* Base de la laptop: más ancha que la pantalla, con la muesca al centro */}
-      <div className="-mx-3 h-3 rounded-b-2xl bg-gray-800 dark:bg-gray-600">
-        <div className="mx-auto h-1 w-20 rounded-b-md bg-gray-600 dark:bg-gray-500" />
       </div>
     </div>
   )

@@ -9,6 +9,8 @@ import HowItWorksSection from '../components/HowItWorksSection'
 import PaymentMethodsSection from '../components/PaymentMethodsSection'
 import SupportSection from '../components/SupportSection'
 import FaqSection from '../components/FaqSection'
+import GuaranteeSection from '../components/GuaranteeSection'
+import Reveal from '../components/Reveal'
 import CtaBand from '../components/CtaBand'
 import LandingFooter from '../components/LandingFooter'
 
@@ -17,6 +19,8 @@ import LandingFooter from '../components/LandingFooter'
 const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER
 
 // Página pública: la ve cualquiera, sin iniciar sesión. Solo lee el catálogo.
+// Orden: portada, plataformas, combos y luego el resto. El catálogo, los combos y los
+// medios de pago llevan su propia animación de scroll (escena fija), por eso no van dentro de Reveal.
 function LandingPage() {
   const { catalog, isLoading, error, refetch } = useCatalog()
   const offers = usePublicOffers()
@@ -29,11 +33,20 @@ function LandingPage() {
         <LandingHero stats={stats} catalog={isLoading || error ? [] : catalog} />
         <CatalogSection catalog={catalog} isLoading={isLoading} error={error} onRetry={refetch} whatsappNumber={WHATSAPP_NUMBER} />
         <OffersSection offers={offers} whatsappNumber={WHATSAPP_NUMBER} />
-        <HowItWorksSection />
+        <Reveal>
+          <HowItWorksSection />
+        </Reveal>
         <PaymentMethodsSection />
+        <Reveal>
+          <GuaranteeSection />
+        </Reveal>
         <SupportSection whatsappNumber={WHATSAPP_NUMBER} />
-        <FaqSection />
-        <CtaBand whatsappNumber={WHATSAPP_NUMBER} />
+        <Reveal>
+          <FaqSection />
+        </Reveal>
+        <Reveal>
+          <CtaBand whatsappNumber={WHATSAPP_NUMBER} />
+        </Reveal>
       </main>
       <LandingFooter />
     </div>

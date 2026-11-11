@@ -5,13 +5,24 @@ import Spinner from '../../../components/Spinner'
 import { IconPencil, IconTrash } from '../../../components/icons'
 import { colorFromString } from '../../../utils/colorFromString'
 import { getInitials } from '../../../utils/getInitials'
+import { useSort } from '../../../utils/useSort'
+
+const HEADERS = [
+  { label: 'Cliente', sortKey: 'name' },
+  { label: 'Teléfono', sortKey: 'phone' },
+]
+const SORT_GETTERS = {
+  name: (client) => client.name,
+  phone: (client) => client.phone,
+}
 
 function ClientTable({ clients, onEdit, onDelete, deletingId }) {
   const navigate = useNavigate()
+  const { sortedRows, sort, toggleSort } = useSort(clients, SORT_GETTERS)
 
   return (
-    <DataTable headers={['Cliente', 'Teléfono']}>
-      {clients.map((client) => {
+    <DataTable headers={HEADERS} sort={sort} onSort={toggleSort}>
+      {sortedRows.map((client) => {
         const { bg, text } = colorFromString(client.name)
 
         return (

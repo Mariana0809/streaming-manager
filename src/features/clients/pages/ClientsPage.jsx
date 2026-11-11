@@ -1,3 +1,4 @@
+import FadeIn from '../../../components/FadeIn'
 import { useMemo, useState } from 'react'
 import { useClients } from '../hooks/useClients'
 import { createClient, updateClient, deleteClient } from '../services/clientsService'
@@ -8,12 +9,11 @@ import PageHeader from '../../../components/PageHeader'
 import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
 import SidePanel from '../../../components/SidePanel'
-import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
+import { useUndoDelete } from '../../../components/UndoProvider'
 import { useToast } from '../../../components/ToastProvider'
 import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
-import { getFriendlyError } from '../../../utils/errors'
 import Toolbar from '../../../components/Toolbar'
 import EmptyState from '../../../components/EmptyState'
 import ViewToggle from '../../../components/ViewToggle'
@@ -28,15 +28,14 @@ function getStoredView() {
 }
 
 function ClientsPage() {
-  const confirm = useConfirm()
-  const alert = useAlert()
+  const { scheduleDelete, isPending } = useUndoDelete()
   const toast = useToast()
-  const { clients, isLoading, error, refetch } = useClients()
+  const { clients: allClients, isLoading, error, refetch } = useClients()
+  const clients = useMemo(() => allClients.filter((client) => !isPending(client.id)), [allClients, isPending])
   const [editingClient, setEditingClient] = useState(null)
   const [isPanelOpen, setIsPanelOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null)
-  const [deletingId, setDeletingId] = useState(null)
   const [search, setSearch] = useState('')
   const [view, setViewState] = useState(getStoredView)
 
@@ -85,25 +84,14 @@ function ClientsPage() {
     }
   }
 
-  async function handleDelete(client) {
-    const confirmed = await confirm({
-      title: 'Eliminar cliente',
-      message: `¿Eliminar a ${client.name}? Esta acción no se puede deshacer.`,
-      confirmLabel: 'Eliminar',
-      variant: 'danger',
+  // Se oculta al instante y se borra pasados unos segundos, con la opción de deshacer.
+  function handleDelete(client) {
+    scheduleDelete({
+      id: client.id,
+      message: `Se eliminó el cliente ${client.name}.`,
+      commit: () => deleteClient(client.id),
+      onDone: refetch,
     })
-    if (!confirmed) return
-
-    setDeletingId(client.id)
-    try {
-      await deleteClient(client.id)
-      await refetch()
-      toast.success('Cliente eliminado correctamente.')
-    } catch (err) {
-      await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
-    } finally {
-      setDeletingId(null)
-    }
   }
 
   const filteredClients = useMemo(() => {
@@ -150,7 +138,12 @@ function ClientsPage() {
 
       {filteredClients.length === 0 ? (
         clients.length === 0 ? (
-          <EmptyState icon={IconUsers} title="Sin clientes" message="Agregue su primer cliente para empezar." />
+          <EmptyState
+            icon={IconUsers}
+            title="Sin clientes"
+            message="Agregue su primer cliente para empezar."
+            action={{ label: 'Agregar cliente', onClick: openCreatePanel }}
+          />
         ) : (
           <EmptyState title="Sin resultados" message="Pruebe con otro nombre o limpie la búsqueda." />
         )
@@ -163,14 +156,14 @@ function ClientsPage() {
           )}
           {view === 'cards' ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredClients.map((client) => (
-                <ClientCard
-                  key={client.id}
-                  client={client}
-                  onEdit={openEditPanel}
-                  onDelete={handleDelete}
-                  isDeleting={deletingId === client.id}
-                />
+              {filteredClients.map((client, index) => (
+                <FadeIn key={client.id} delay={Math.min(index, 8) * 40} className="h-full">
+                  <ClientCard
+                    client={client}
+                    onEdit={openEditPanel}
+                    onDelete={handleDelete}
+                  />
+                </FadeIn>
               ))}
             </div>
           ) : (
@@ -178,7 +171,6 @@ function ClientsPage() {
               clients={filteredClients}
               onEdit={openEditPanel}
               onDelete={handleDelete}
-              deletingId={deletingId}
             />
           )}
         </>

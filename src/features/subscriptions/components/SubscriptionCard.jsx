@@ -1,25 +1,24 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import Card from '../../../components/Card'
+import EntityCard from '../../../components/EntityCard'
 import Badge from '../../../components/Badge'
 import Button from '../../../components/Button'
 import PlatformIcon from '../../../components/PlatformIcon'
 import Spinner from '../../../components/Spinner'
-import Stat from '../../../components/Stat'
 import WhatsAppButton from './WhatsAppButton'
-import {
-  IconPencil,
-  IconTrash,
-  IconCalendar,
-  IconRefresh,
-  IconDollar,
-  IconClock,
-  IconPower,
-} from '../../../components/icons'
+import { IconPencil, IconTrash, IconRefresh, IconClock, IconPower } from '../../../components/icons'
 import { useDateChanges } from '../hooks/useDateChanges'
-import { daysUntil, formatDaysUntilLong } from '../../../utils/dateMath'
+import { daysBetween, daysUntil, formatDaysUntilLong } from '../../../utils/dateMath'
+import { formatPrice } from '../../../utils/formatPrice'
 import { getSubscriptionPrice, hasCustomPrice } from '../utils/subscriptionPrice'
-import { getDueTone } from '../utils/dueTone'
+import { getDueTone, getRemainingFraction } from '../utils/dueTone'
+
+// "25 oct 2026" a partir de "2026-10-25".
+function formatShortDate(dateStr) {
+  return new Date(`${dateStr}T00:00:00`)
+    .toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })
+    .replaceAll('.', '')
+}
 
 function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, onToggleActive, isDeleting, isRenewing, isToggling }) {
   const navigate = useNavigate()
@@ -43,137 +42,168 @@ function SubscriptionCard({ subscription, onEdit, onDelete, onRenew, onToggleAct
   const tone = getDueTone(days)
 
   return (
-    <Card
+    <EntityCard
       role="button"
       tabIndex={0}
       onClick={goToDetail}
       onKeyDown={(event) => {
         if (event.key === 'Enter') goToDetail()
       }}
-      className={`flex h-full max-w-2xl cursor-pointer flex-col gap-4 transition hover:shadow-md ${
-        subscription.is_active ? '' : 'opacity-75'
-      }`}
-    >
-      <div className="-mx-5 -mt-5 flex items-start justify-between gap-3 bg-linear-to-br from-violet-100 to-indigo-50 dark:from-violet-500/20 dark:to-indigo-500/5 p-4">
-        <div className="flex min-w-0 items-center gap-3">
+      className="max-w-2xl cursor-pointer"
+      dimmed={!subscription.is_active}
+      lead={
+        <span className="block rounded-2xl bg-white p-0.5 shadow-lg ring-1 ring-violet-100 dark:bg-gray-800 dark:ring-violet-500/20">
           <PlatformIcon
             name={subscription.accounts?.platforms?.name ?? '?'}
             iconUrl={subscription.accounts?.platforms?.icon_url}
+            size="lg"
           />
-          <div className="min-w-0">
-            <p className="truncate font-bold text-gray-900 dark:text-white">{name}</p>
-            <p className="truncate text-sm text-gray-500 dark:text-violet-200">
-              {subscription.accounts?.platforms?.name} · {subscription.accounts?.email}
-            </p>
-          </div>
-        </div>
-        {/* El estado de actividad se muestra siempre; "Pagó" es lo normal y solo se avisa si falta. */}
-        <div className="flex shrink-0 flex-col items-end gap-1">
+        </span>
+      }
+      title={name}
+      subtitle={`${subscription.accounts?.platforms?.name ?? ''} · ${subscription.accounts?.email ?? ''}`}
+      /* El estado de actividad se muestra siempre; "Pagó" es lo normal y solo se avisa si falta. */
+      status={
+        <div className="flex flex-col items-end gap-1">
           <Badge variant={subscription.is_active ? 'success' : 'neutral'}>
             {subscription.is_active ? 'Activa' : 'Inactiva'}
           </Badge>
           {!subscription.is_paid && <Badge variant="warning">No pagó</Badge>}
         </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 rounded-xl bg-violet-50/70 p-3.5 ring-1 ring-violet-100 dark:bg-violet-500/5 dark:ring-violet-500/15">
-        <Stat
-          icon={IconCalendar}
-          tone={tone.tone}
-          label="Vencimiento"
-          valueClassName={tone.text}
-          title={`Fecha exacta: ${subscription.end_date}`}
+      }
+      stats={[
+        {
+          label: 'Vencimiento',
+          value: formatDaysUntilLong(days),
+          valueClassName: tone.text,
+          title: `Fecha exacta: ${subscription.end_date}`,
+        },
+        {
+          label: 'Precio',
+          value: (
+            <>
+              {formatPrice(price)}
+              {hasCustomPrice(subscription) && <Badge variant="warning">Especial</Badge>}
+            </>
+          ),
+        },
+      ]}
+      footerStart={
+        <button
+          onClick={(event) => {
+            event.stopPropagation()
+            handleToggleHistory()
+          }}
+          aria-expanded={showHistory}
+          title="Ver los cambios de fecha de vencimiento de esta suscripción"
+          className="flex items-center gap-1.5 rounded-lg px-1 py-1 text-xs font-medium text-gray-500 transition hover:text-violet-600 focus-visible:outline-2 focus-visible:outline-violet-500 dark:text-gray-400 dark:hover:text-violet-300"
         >
-          {formatDaysUntilLong(days)}
-        </Stat>
-        <Stat icon={IconDollar} tone="violet" label="Precio">
-          ${price}
-          {hasCustomPrice(subscription) && <Badge variant="warning">Especial</Badge>}
-        </Stat>
-      </div>
-
-      {/* Todo lo de acá abajo detiene el clic para que no dispare la navegación al detalle */}
-      <div onClick={(event) => event.stopPropagation()} className="mt-auto flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2 pt-1">
-          <button
-            onClick={handleToggleHistory}
-            aria-expanded={showHistory}
-            title="Ver los cambios de fecha de vencimiento de esta suscripción"
-            className="flex items-center gap-1.5 text-xs font-medium text-gray-500 transition hover:text-violet-600 dark:text-gray-400 dark:hover:text-violet-300"
+          <IconClock className="h-3.5 w-3.5 shrink-0" />
+          Cambios de fecha
+        </button>
+      }
+      /* Los botones detienen el clic para que no disparen la navegación al detalle. */
+      actions={
+        <div onClick={(event) => event.stopPropagation()} className="flex items-center gap-1">
+          <WhatsAppButton subscription={subscription} />
+          <Button
+            variant="icon"
+            onClick={() => onRenew(subscription)}
+            disabled={isRenewing}
+            tone="brand"
+            title="Renovar 30 días"
+            aria-label={`Renovar suscripción de ${name}`}
           >
-            <IconClock className="h-3.5 w-3.5 shrink-0" />
-            Cambios de fecha
-          </button>
-
-          <div className="flex shrink-0 gap-2">
-            <WhatsAppButton subscription={subscription} />
+            {isRenewing ? <Spinner /> : <IconRefresh />}
+          </Button>
+          <Button
+            variant="icon"
+            onClick={() => onToggleActive(subscription)}
+            disabled={isToggling}
+            tone={subscription.is_active ? 'warning' : 'success'}
+            title={subscription.is_active ? 'Dar de baja' : 'Reactivar'}
+            aria-label={
+              subscription.is_active ? `Dar de baja la suscripción de ${name}` : `Reactivar suscripción de ${name}`
+            }
+          >
+            {isToggling ? <Spinner /> : <IconPower />}
+          </Button>
+          <Button variant="icon" onClick={() => onEdit(subscription)} title="Editar" aria-label={`Editar suscripción de ${name}`}>
+            <IconPencil />
+          </Button>
+          {!subscription.has_payments && (
             <Button
               variant="icon"
-              onClick={() => onRenew(subscription)}
-              disabled={isRenewing}
-              tone="brand"
-              title="Renovar 30 días"
-              aria-label={`Renovar suscripción de ${name}`}
+              onClick={() => onDelete(subscription)}
+              disabled={isDeleting}
+              tone="danger"
+              title="Eliminar"
+              aria-label={`Eliminar suscripción de ${name}`}
             >
-              {isRenewing ? <Spinner /> : <IconRefresh />}
+              {isDeleting ? <Spinner /> : <IconTrash />}
             </Button>
-            <Button
-              variant="icon"
-              onClick={() => onToggleActive(subscription)}
-              disabled={isToggling}
-              tone={subscription.is_active ? 'warning' : 'success'}
-              title={subscription.is_active ? 'Dar de baja' : 'Reactivar'}
-              aria-label={
-                subscription.is_active ? `Dar de baja la suscripción de ${name}` : `Reactivar suscripción de ${name}`
-              }
-            >
-              {isToggling ? <Spinner /> : <IconPower />}
-            </Button>
-            <Button
-              variant="icon"
-              onClick={() => onEdit(subscription)}
-                            title="Editar"
-              aria-label={`Editar suscripción de ${name}`}
-            >
-              <IconPencil />
-            </Button>
-            {!subscription.has_payments && (
-              <Button
-                variant="icon"
-                onClick={() => onDelete(subscription)}
-                disabled={isDeleting}
-                tone="danger"
-                title="Eliminar"
-                aria-label={`Eliminar suscripción de ${name}`}
-              >
-                {isDeleting ? <Spinner /> : <IconTrash />}
-              </Button>
-            )}
-          </div>
+          )}
         </div>
-
-        {showHistory && (
-          <div className="rounded-lg bg-gray-50 p-3 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-            {isLoading && (
-              <p className="flex items-center gap-2">
-                <Spinner className="h-3.5 w-3.5" />
-                Cargando...
-              </p>
-            )}
-            {!isLoading && changes?.length === 0 && <p>Sin cambios de fecha registrados.</p>}
-            {!isLoading &&
-              changes?.map((change) => (
-                <div key={change.id} className="border-b border-gray-200 py-1 last:border-0 dark:border-gray-700">
-                  <p className="font-medium text-gray-700 dark:text-gray-300">
-                    {change.previous_end_date} → {change.new_end_date}
-                  </p>
-                  <p>{change.reason}</p>
-                </div>
-              ))}
-          </div>
-        )}
+      }
+    >
+      {/* Barra de tiempo restante (ciclo de 30 días): se vacía y cambia de color con la urgencia. */}
+      <div
+        role="img"
+        aria-label={`Tiempo restante: ${formatDaysUntilLong(days)}`}
+        className="mb-3 h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-white/8"
+      >
+        <div
+          className={`h-full origin-left rounded-full transition-transform duration-700 ease-out motion-reduce:transition-none ${tone.bar}`}
+          style={{ transform: `scaleX(${getRemainingFraction(days)})` }}
+        />
       </div>
-    </Card>
+
+      {showHistory && (
+        <div onClick={(event) => event.stopPropagation()} className="rounded-2xl bg-gray-50/80 p-4 ring-1 ring-gray-100 dark:bg-white/3 dark:ring-violet-500/10">
+          {isLoading && (
+            <p className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+              <Spinner className="h-3.5 w-3.5" />
+              Cargando...
+            </p>
+          )}
+          {!isLoading && changes?.length === 0 && (
+            <p className="text-xs text-gray-500 dark:text-gray-400">Sin cambios de fecha registrados.</p>
+          )}
+          {/* Línea de tiempo: el cambio más reciente arriba. */}
+          {!isLoading && changes?.length > 0 && (
+            <ol className="relative ml-1.5 flex flex-col gap-4 border-l-2 border-violet-100 pl-5 dark:border-violet-500/20">
+              {changes.map((change) => {
+                const delta = daysBetween(change.previous_end_date, change.new_end_date)
+                return (
+                  <li key={change.id} className="relative">
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-white bg-violet-400 dark:border-gray-900"
+                    />
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-gray-800 dark:text-gray-100">
+                      <span>{formatShortDate(change.previous_end_date)}</span>
+                      <span aria-hidden="true" className="text-violet-400">→</span>
+                      <span>{formatShortDate(change.new_end_date)}</span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                          delta >= 0
+                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                            : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
+                        }`}
+                      >
+                        {delta > 0 ? '+' : ''}
+                        {delta} {Math.abs(delta) === 1 ? 'día' : 'días'}
+                      </span>
+                    </div>
+                    {change.reason && <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{change.reason}</p>}
+                  </li>
+                )
+              })}
+            </ol>
+          )}
+        </div>
+      )}
+    </EntityCard>
   )
 }
 

@@ -2,6 +2,7 @@ import { useCatalog } from '../hooks/useCatalog'
 import { usePublicOffers } from '../hooks/usePublicOffers'
 import OffersSection from '../components/OffersSection'
 import { getCatalogStats } from '../utils/catalogStats'
+import LandingIntro from '../components/LandingIntro'
 import LandingHeader from '../components/LandingHeader'
 import LandingHero from '../components/LandingHero'
 import CatalogSection from '../components/CatalogSection'
@@ -28,6 +29,7 @@ function LandingPage() {
 
   return (
     <div className="min-h-screen scroll-smooth bg-linear-to-b from-violet-100/70 via-gray-100 to-gray-100 dark:from-violet-950/50 dark:via-gray-950 dark:to-gray-950">
+      <LandingIntro />
       <LandingHeader />
       <main>
         <LandingHero stats={stats} catalog={isLoading || error ? [] : catalog} />

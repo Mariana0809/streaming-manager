@@ -22,7 +22,7 @@ const EASE = 0.14
 // También escribe --sw y --sh (ancho y alto de la escena en px) y --far y --near (hasta
 // dónde se aleja y se acerca cada tarjeta en el eje de profundidad). Con `interactive`,
 // las tarjetas (`[data-stage-cards]`) quedan inertes solo al inicio, cuando aún no se ven.
-export function useScrollScrub(ref, { enabled = true, interactive = false } = {}) {
+export function useScrollScrub(ref, { enabled = true, interactive = false, reserveTop = false } = {}) {
   useLayoutEffect(() => {
     const element = ref.current
     if (!enabled || !element) return undefined
@@ -61,8 +61,12 @@ export function useScrollScrub(ref, { enabled = true, interactive = false } = {}
       }
       // Si hay un panel que podría no caber en pantallas bajas (`[data-stage-fit]`), se escribe
       // --fit: cuánto hay que achicarlo (máximo 1) para que entre completo en la ventana.
+      // Con `reserveTop`, además se descuenta la barra superior fija (que tapa la parte de arriba
+      // de la escena) y se escribe --top para que la escena se centre en el espacio libre.
+      const top = reserveTop ? (document.querySelector('header')?.offsetHeight ?? 0) : 0
       const fit = element.querySelector('[data-stage-fit]')
-      if (fit) element.style.setProperty('--fit', Math.min(1, (vh - 24) / fit.offsetHeight).toFixed(3))
+      if (fit) element.style.setProperty('--fit', Math.min(1, (vh - top - 40) / fit.offsetHeight).toFixed(3))
+      element.style.setProperty('--top', `${top}px`)
       element.style.setProperty('--sw', String(element.clientWidth))
       element.style.setProperty('--sh', String(vh))
       element.style.setProperty('--far', isMobile ? '-900' : '-1100')
@@ -93,6 +97,11 @@ export function useScrollScrub(ref, { enabled = true, interactive = false } = {}
     }
 
     measure()
+    // Si el panel cambia de alto por dentro (por ejemplo, al elegir otro combo con un nombre más
+    // largo), se vuelve a calcular cuánto hay que achicarlo para que siga entrando completo.
+    const fitElement = element.querySelector('[data-stage-fit]')
+    const resizeObserver = fitElement ? new ResizeObserver(measure) : null
+    resizeObserver?.observe(fitElement)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
     return () => {
@@ -100,6 +109,7 @@ export function useScrollScrub(ref, { enabled = true, interactive = false } = {}
       clearTimeout(settle)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      resizeObserver?.disconnect()
     }
-  }, [ref, enabled, interactive])
+  }, [ref, enabled, interactive, reserveTop])
 }

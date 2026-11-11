@@ -21,9 +21,7 @@ const NAV_CSS = `
   position:relative;display:inline-flex;align-items:center;gap:2px;padding:6px;border-radius:999px;isolation:isolate;
   font-family:inherit;-webkit-font-smoothing:antialiased;user-select:none;-webkit-tap-highlight-color:transparent}
 .liquid-nav[data-tone="dark"]{--n-tint:rgba(139,92,246,.12);--n-fg:#f5f3ff;--n-fg-soft:rgba(237,233,254,.78);--n-rim:rgba(255,255,255,.3)}
-.liquid-glass{position:absolute;inset:0;border-radius:inherit;z-index:-2;overflow:hidden;background:var(--n-tint);
-  -webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);
-  box-shadow:inset 0 1px 1px var(--n-rim),inset 0 0 0 1px rgba(139,92,246,.22),0 12px 32px -14px rgba(76,29,149,.45),0 2px 6px rgba(76,29,149,.1)}
+.liquid-glass{display:none}
 .liquid-water{position:absolute;left:${-PAD}px;top:${-PAD}px;z-index:-1;pointer-events:none;transition:opacity .45s}
 .liquid-nav[data-gl="off"] .liquid-water{display:none}
 .liquid-drop{display:none;position:absolute;top:6px;bottom:6px;left:0;border-radius:999px;z-index:-1;pointer-events:none;will-change:transform,width;transition:opacity .45s;
@@ -141,7 +139,11 @@ function initGL(canvas) {
 }
 
 // `items`: [{ label, href }]. `active`: índice del enlace activo, o -1 si ninguno.
-function LiquidNav({ items, active = -1, tone = 'light', label = 'Secciones' }) {
+function LiquidNav({ items, active: current = -1, tone = 'light', label = 'Secciones' }) {
+  // La gota va a la sección actual y, mientras el cursor o el foco están sobre otra opción,
+  // se desplaza hasta ella: así todas las opciones tienen el mismo efecto.
+  const [hovered, setHovered] = useState(-1)
+  const active = hovered >= 0 ? hovered : current
   const navRef = useRef(null)
   const canvasRef = useRef(null)
   const dropRef = useRef(null)
@@ -442,6 +444,10 @@ function LiquidNav({ items, active = -1, tone = 'light', label = 'Secciones' }) 
             itemRefs.current[index] = element
           }}
           href={item.href}
+          onPointerEnter={(event) => event.pointerType === 'mouse' && setHovered(index)}
+          onPointerLeave={() => setHovered(-1)}
+          onFocus={() => setHovered(index)}
+          onBlur={() => setHovered(-1)}
           className="liquid-item"
           aria-current={index === active ? 'location' : undefined}
         >

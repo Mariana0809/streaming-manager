@@ -88,12 +88,15 @@ function LandingHeader() {
   return (
     // La barra flota separada de los bordes, como una pastilla de vidrio; al desplazarse
     // se vuelve más sólida y se encoge un poco.
-    <header className="sticky top-0 z-30 px-3 pt-3 sm:px-4">
+    // El margen negativo deja que el fondo de la portada llegue hasta arriba, por detrás de la
+    // barra (la portada compensa con el mismo relleno), para que no se vea un recuadro distinto.
+    <header className="sticky top-0 z-30 -mb-[5.5rem] px-3 pt-3 sm:px-4">
       <div
-        className={`relative mx-auto max-w-6xl overflow-hidden rounded-2xl border backdrop-blur-xl transition-all duration-300 motion-reduce:transition-none ${
-          isScrolled || isMenuOpen
-            ? 'border-violet-200 bg-white/90 shadow-lg shadow-violet-900/10 dark:border-violet-500/30 dark:bg-gray-950/90'
-            : 'border-white/70 bg-white/60 shadow-md shadow-violet-900/5 dark:border-violet-500/15 dark:bg-gray-950/50'
+        // Toda la barra es una sola pastilla de vidrio (el mismo aspecto de la gota líquida).
+        className={`relative mx-auto max-w-6xl overflow-hidden backdrop-blur-xl backdrop-saturate-125 transition-all duration-300 motion-reduce:transition-none shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),inset_0_0_0_1px_rgba(139,92,246,0.22),0_12px_32px_-14px_rgba(76,29,149,0.45),0_2px_6px_rgba(76,29,149,0.1)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),inset_0_0_0_1px_rgba(139,92,246,0.22),0_12px_32px_-14px_rgba(76,29,149,0.45),0_2px_6px_rgba(76,29,149,0.1)] ${
+          isMenuOpen
+            ? 'rounded-3xl bg-white/85 dark:bg-gray-950/85'
+            : 'rounded-full'
         }`}
       >
         <div

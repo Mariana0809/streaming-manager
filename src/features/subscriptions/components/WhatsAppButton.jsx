@@ -31,7 +31,7 @@ function WhatsAppButton({ subscription, label, keepSpace = false }) {
       {...link}
       title="Avisar por WhatsApp"
       aria-label={`Avisar por WhatsApp a ${subscription.clients?.name}`}
-      className="inline-flex items-center justify-center rounded-xl bg-current/5 px-2.5 py-2 text-sm font-medium text-emerald-600 transition hover:bg-current/15 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+      className="inline-flex items-center justify-center h-9 w-9 rounded-xl text-sm font-medium text-emerald-600 transition hover:bg-current/12 hover:text-emerald-700 hover:shadow-sm active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current dark:text-emerald-400 dark:hover:text-emerald-300"
     >
       <IconMessage />
     </a>

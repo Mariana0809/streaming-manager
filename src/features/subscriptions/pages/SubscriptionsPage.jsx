@@ -1,3 +1,4 @@
+import FadeIn from '../../../components/FadeIn'
 import { useMemo, useState } from 'react'
 import { useSubscriptions } from '../hooks/useSubscriptions'
 import {
@@ -20,6 +21,7 @@ import Toolbar from '../../../components/Toolbar'
 import EmptyState from '../../../components/EmptyState'
 import ViewToggle from '../../../components/ViewToggle'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
+import { useUndoDelete } from '../../../components/UndoProvider'
 import { useToast } from '../../../components/ToastProvider'
 import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
@@ -51,12 +53,13 @@ function getStoredView() {
 function SubscriptionsPage() {
   const confirm = useConfirm()
   const alert = useAlert()
+  const { scheduleDelete, isPending } = useUndoDelete()
   const toast = useToast()
-  const { subscriptions, isLoading, error, refetch } = useSubscriptions()
+  const { subscriptions: allSubscriptions, isLoading, error, refetch } = useSubscriptions()
+  const subscriptions = useMemo(() => allSubscriptions.filter((subscription) => !isPending(subscription.id)), [allSubscriptions, isPending])
   const [editingSubscription, setEditingSubscription] = useState(null)
   const [isPanelOpen, setIsPanelOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [deletingId, setDeletingId] = useState(null)
   const [renewingId, setRenewingId] = useState(null)
   const [togglingId, setTogglingId] = useState(null)
   const [actionError, setActionError] = useState(null)
@@ -110,25 +113,14 @@ function SubscriptionsPage() {
     }
   }
 
-  async function handleDelete(subscription) {
-    const confirmed = await confirm({
-      title: 'Eliminar suscripción',
-      message: `¿Eliminar la suscripción de ${subscription.clients?.name}? Esta acción no se puede deshacer.`,
-      confirmLabel: 'Eliminar',
-      variant: 'danger',
+  // Se oculta al instante y se borra pasados unos segundos, con la opción de deshacer.
+  function handleDelete(subscription) {
+    scheduleDelete({
+      id: subscription.id,
+      message: `Se eliminó la suscripción de ${subscription.clients?.name}.`,
+      commit: () => deleteSubscription(subscription.id),
+      onDone: refetch,
     })
-    if (!confirmed) return
-
-    setDeletingId(subscription.id)
-    try {
-      await deleteSubscription(subscription.id)
-      await refetch()
-      toast.success('Suscripción eliminada correctamente.')
-    } catch (err) {
-      await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
-    } finally {
-      setDeletingId(null)
-    }
   }
 
   async function handleToggleActive(subscription) {
@@ -275,7 +267,12 @@ function SubscriptionsPage() {
 
       {visibleSubscriptions.length === 0 ? (
         subscriptions.length === 0 ? (
-          <EmptyState icon={IconSubscriptions} title="Sin suscripciones" message="Registre su primera suscripción para empezar." />
+          <EmptyState
+            icon={IconSubscriptions}
+            title="Sin suscripciones"
+            message="Registre su primera suscripción para empezar."
+            action={{ label: 'Registrar suscripción', onClick: openCreatePanel }}
+          />
         ) : (
           <EmptyState title="Sin resultados" message="Pruebe con otro término o cambie el filtro." />
         )
@@ -288,18 +285,18 @@ function SubscriptionsPage() {
           )}
           {view === 'cards' ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleSubscriptions.map((sub) => (
-                <SubscriptionCard
-                  key={sub.id}
-                  subscription={sub}
-                  onEdit={openEditPanel}
-                  onDelete={handleDelete}
-                  onRenew={handleRenew}
-                  onToggleActive={handleToggleActive}
-                  isDeleting={deletingId === sub.id}
-                  isRenewing={renewingId === sub.id}
-                  isToggling={togglingId === sub.id}
-                />
+              {visibleSubscriptions.map((sub, index) => (
+                <FadeIn key={sub.id} delay={Math.min(index, 8) * 40} className="h-full">
+                  <SubscriptionCard
+                    subscription={sub}
+                    onEdit={openEditPanel}
+                    onDelete={handleDelete}
+                    onRenew={handleRenew}
+                    onToggleActive={handleToggleActive}
+                    isRenewing={renewingId === sub.id}
+                    isToggling={togglingId === sub.id}
+                  />
+                </FadeIn>
               ))}
             </div>
           ) : (
@@ -309,7 +306,6 @@ function SubscriptionsPage() {
               onDelete={handleDelete}
               onRenew={handleRenew}
               onToggleActive={handleToggleActive}
-              deletingId={deletingId}
               renewingId={renewingId}
               togglingId={togglingId}
             />

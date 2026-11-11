@@ -1,4 +1,5 @@
 import Card from './Card'
+import CountUp from './CountUp'
 
 const CHIP_TONES = {
   emerald: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300',
@@ -28,7 +29,9 @@ function KpiCard({
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm text-gray-500 dark:text-gray-400">{label}</p>
-          <p className={`text-2xl font-bold leading-tight ${valueClassName}`}>{value}</p>
+          <p className={`text-2xl font-bold leading-tight ${valueClassName}`}>
+            <CountUp value={value} />
+          </p>
           <p className="truncate text-xs text-gray-500 dark:text-gray-400">{note}</p>
         </div>
         {badge}
@@ -46,7 +49,9 @@ function KpiCard({
       </div>
       <div>
         <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
-        <p className={`mt-0.5 text-3xl font-bold ${valueClassName}`}>{value}</p>
+        <p className={`mt-0.5 text-3xl font-bold ${valueClassName}`}>
+          <CountUp value={value} />
+        </p>
       </div>
       <p className="text-xs text-gray-500 dark:text-gray-400">{note}</p>
     </Card>

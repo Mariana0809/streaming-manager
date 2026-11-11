@@ -2,9 +2,13 @@
 // `columns={2}` pone los campos de a dos (en pantallas donde entran).
 function FormSection({ title, columns = 1, children }) {
   return (
-    <section className="flex flex-col gap-4 rounded-2xl bg-violet-50/60 p-4 ring-1 ring-violet-100 dark:bg-violet-500/5 dark:ring-violet-500/15">
-      <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300">
-        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-violet-500" />
+    <section className="flex flex-col gap-4 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm [counter-increment:step] dark:border-violet-500/15 dark:bg-white/3">
+      <h3 className="flex items-center gap-2.5 text-sm font-extrabold text-gray-900 dark:text-gray-50">
+        {/* El número del paso lo pone el CSS (contador), así no hay que pasarlo. */}
+        <span
+          aria-hidden="true"
+          className="flex h-6 w-6 items-center justify-center rounded-lg bg-violet-100 text-xs font-extrabold text-violet-700 before:content-[counter(step)] dark:bg-violet-500/20 dark:text-violet-200"
+        />
         {title}
       </h3>
       <div className={`grid gap-4 ${columns === 2 ? 'sm:grid-cols-2' : ''}`}>{children}</div>

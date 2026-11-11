@@ -14,6 +14,7 @@ import { IconUser, IconAccounts, IconTag, IconHash, IconCalendar, IconDollar } f
 import { addDays, daysBetween } from '../../../utils/dateMath'
 import { getPinLength, validatePin } from '../../../utils/pinRules'
 import { resolvePrice } from '../utils/subscriptionPrice'
+import { formatPrice } from '../../../utils/formatPrice'
 import { getFormValidationError } from '../../../utils/formValidation'
 
 const MIN_SUBSCRIPTION_DAYS = 30
@@ -42,6 +43,7 @@ const emptyForm = {
   startDate: '',
   endDate: '',
   price: '',
+  useListPrice: true,
   isPaid: false,
 }
 
@@ -56,6 +58,7 @@ function toFormValues(subscription) {
     endDate: subscription.end_date,
     // null = paga el precio de lista; en el formulario eso es el campo vacío.
     price: subscription.price === null || subscription.price === undefined ? '' : String(subscription.price),
+    useListPrice: subscription.price === null || subscription.price === undefined,
     isPaid: subscription.is_paid,
   }
 }
@@ -74,6 +77,8 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
   const selectedPlatformName = selectedAccount?.platforms?.name
   const pinLength = getPinLength(selectedPlatformName)
   const listPrice = selectedAccount?.platforms?.sale_price
+  // Solo cuenta el precio propio si se destildó "usar precio de lista".
+  const customPrice = form.useListPrice ? '' : form.price
 
   function handleChange(field) {
     return (event) => {
@@ -121,7 +126,7 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
       pin: form.profilePin === '' ? null : form.profilePin,
       start_date: form.startDate,
       end_date: form.endDate,
-      price: form.price === '' ? null : Number(form.price),
+      price: customPrice === '' ? null : Number(customPrice),
       is_paid: form.isPaid,
       ...(endDateChanged ? { date_change_reason: dateChangeReason } : {}),
     }
@@ -147,7 +152,7 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
         profilePin: form.profilePin,
         startDate: form.startDate,
         endDate: form.endDate,
-        price: resolvePrice(form.price, listPrice),
+        price: resolvePrice(customPrice, listPrice),
         isPaid: form.isPaid ? 'Sí' : 'No',
       }
       const changes = getChangedFields(before, after, FIELD_LABELS)
@@ -262,24 +267,39 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
       </FormSection>
 
       <FormSection title="Cobro">
-        <Field
-          label="Precio para este cliente (opcional)"
-          hint={
-            form.price === ''
-              ? 'Vacío: paga el precio de lista de la plataforma.'
-              : `Este cliente paga $${form.price} en vez del precio de lista.`
-          }
-        >
-          <IconInput
-            icon={IconDollar}
-            type="number"
-            step="0.01"
-            min="0"
-            value={form.price}
-            onChange={handleChange('price')}
-            placeholder={listPrice === undefined ? 'Precio de lista' : `Precio de lista: $${listPrice}`}
+        <div className="space-y-3">
+          <p className="text-sm text-gray-700 dark:text-gray-200">
+            Precio de lista:{' '}
+            <span className="font-semibold">
+              {listPrice === undefined ? 'elija una cuenta para verlo' : formatPrice(listPrice)}
+            </span>
+          </p>
+
+          <Checkbox
+            label="Cobrar el precio de lista"
+            checked={form.useListPrice}
+            onChange={handleChange('useListPrice')}
           />
-        </Field>
+
+          {!form.useListPrice && (
+            <Field
+              label="Precio para este cliente"
+              required
+              hint="Este valor reemplaza al precio de lista solo para este cliente."
+            >
+              <IconInput
+                icon={IconDollar}
+                type="number"
+                step="0.01"
+                min="0"
+                value={form.price}
+                onChange={handleChange('price')}
+                placeholder="Ingresar precio"
+                required
+              />
+            </Field>
+          )}
+        </div>
 
         <div>
           {/* Una vez pagada no se puede destildar: el pago ya registrado no se deshace. */}
@@ -296,7 +316,7 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
           )}
           {form.isPaid && !initialValues?.is_paid && (
             <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
-              Al guardar se registrará un pago de ${resolvePrice(form.price, listPrice)}.
+              Al guardar se registrará un pago de {formatPrice(resolvePrice(customPrice, listPrice))}.
             </p>
           )}
         </div>

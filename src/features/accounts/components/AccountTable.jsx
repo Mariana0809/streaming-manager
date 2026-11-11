@@ -6,13 +6,30 @@ import PlatformIcon from '../../../components/PlatformIcon'
 import Occupancy from './Occupancy'
 import Spinner from '../../../components/Spinner'
 import { IconPencil, IconTrash, IconPower } from '../../../components/icons'
+import { useSort } from '../../../utils/useSort'
+
+const HEADERS = [
+  { label: 'Cuenta', sortKey: 'platform' },
+  { label: 'Estado', sortKey: 'status' },
+  { label: 'Perfiles', sortKey: 'profiles' },
+  { label: 'Venta', sortKey: 'salePrice' },
+  { label: 'Costo por perfil', sortKey: 'cost' },
+]
+const SORT_GETTERS = {
+  platform: (account) => account.platforms?.name,
+  status: (account) => Number(account.is_active),
+  profiles: (account) => Number(account.max_profiles),
+  salePrice: (account) => Number(account.platforms?.sale_price),
+  cost: (account) => Number(account.cost_price),
+}
 
 function AccountTable({ accounts, occupancy, onEdit, onDelete, onToggleActive, deletingId, togglingId }) {
   const navigate = useNavigate()
+  const { sortedRows, sort, toggleSort } = useSort(accounts, SORT_GETTERS)
 
   return (
-    <DataTable headers={['Cuenta', 'Estado', 'Perfiles', 'Venta', 'Costo por perfil']}>
-      {accounts.map((account) => (
+    <DataTable headers={HEADERS} sort={sort} onSort={toggleSort}>
+      {sortedRows.map((account) => (
         <DataRow
           key={account.id}
           onClick={() => navigate(`/cuentas/${account.id}`)}
@@ -23,7 +40,9 @@ function AccountTable({ accounts, occupancy, onEdit, onDelete, onToggleActive, d
               <PlatformIcon name={account.platforms?.name ?? '?'} iconUrl={account.platforms?.icon_url} size="sm" />
               <div className="min-w-0">
                 <p className="truncate font-semibold text-gray-900 dark:text-gray-50">{account.platforms?.name}</p>
-                <p className="truncate text-xs text-gray-500 dark:text-gray-400">{account.email}</p>
+                <p className="truncate text-xs text-gray-500 dark:text-gray-400">
+                  {account.email}
+                </p>
               </div>
             </div>
           </td>

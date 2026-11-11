@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useAccounts } from '../../accounts/hooks/useAccounts'
 import { useSubscriptions } from '../../subscriptions/hooks/useSubscriptions'
 import { usePaymentsInRange } from '../../subscriptions/hooks/usePaymentsInRange'
@@ -10,8 +10,21 @@ import PageHeader from '../../../components/PageHeader'
 import PageLoader from '../../../components/PageLoader'
 import PlatformIcon from '../../../components/PlatformIcon'
 import ErrorState from '../../../components/ErrorState'
-import { IconReports, IconDollar, IconTag, IconLayers } from '../../../components/icons'
+import FadeIn from '../../../components/FadeIn'
+import AreaChart from '../components/AreaChart'
+import DonutChart from '../components/DonutChart'
+import PlatformOccupancy from '../components/PlatformOccupancy'
+import {
+  IconReports,
+  IconDollar,
+  IconTag,
+  IconLayers,
+  IconSubscriptions,
+  IconAccounts,
+} from '../../../components/icons'
 import { getMonthlyReport, getPercentage } from '../utils/monthlyReport'
+import { getMonthlyIncome, getMonthsRange } from '../utils/trends'
+import { getPlatformOccupancy, getSubscriptionHealth } from '../utils/dashboardStats'
 import { PERIOD_OPTIONS, PERIOD_PHRASE, getPeriodRange, getPeriodSubtitle } from '../utils/reportPeriods'
 
 // Nota bajo el costo: aclara de dónde sale la cifra según el período.
@@ -42,6 +55,10 @@ function ReportsPage() {
     refetch: refetchPayments,
   } = usePaymentsInRange(start, end)
 
+  // Los últimos 6 meses para el gráfico de ingresos; no cambian con el período elegido.
+  const monthsRange = useMemo(() => getMonthsRange(new Date(), 6), [])
+  const { payments: monthsPayments, isLoading: isLoadingMonths } = usePaymentsInRange(monthsRange.start, monthsRange.end)
+
   // Al cambiar de período solo se vuelven a cargar los pagos, no la página entera.
   const isLoading = isLoadingAccounts || isLoadingSubscriptions
   const error = accountsError || subscriptionsError || paymentsError
@@ -71,6 +88,13 @@ function ReportsPage() {
   const isProfitable = profit >= 0
   const periodPhrase = PERIOD_PHRASE[period]
 
+  // Lo de abajo no depende del período: ingresos por mes, estado de la cartera y cupos.
+  const months = getMonthlyIncome(monthsPayments, new Date(), 6)
+  const totalIncome = months.reduce((sum, month) => sum + month.amount, 0)
+  const bestMonth = months.reduce((best, month) => (month.amount > best.amount ? month : best), months[0])
+  const health = getSubscriptionHealth(subscriptions)
+  const platformOccupancy = getPlatformOccupancy(accounts, subscriptions)
+
   return (
     <div>
       <PageHeader
@@ -85,6 +109,7 @@ function ReportsPage() {
       ) : (
         <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <FadeIn>
         <KpiCard
           icon={IconDollar}
           tone="emerald"
@@ -97,6 +122,8 @@ function ReportsPage() {
               : `${paymentCount} ${paymentCount === 1 ? 'pago registrado' : 'pagos registrados'} ${periodPhrase}`
           }
         />
+        </FadeIn>
+        <FadeIn delay={80}>
         <KpiCard
           icon={IconTag}
           tone="gray"
@@ -104,6 +131,8 @@ function ReportsPage() {
           value={money(cost)}
           note={COST_NOTES[period]}
         />
+        </FadeIn>
+        <FadeIn delay={160}>
         <KpiCard
           icon={IconReports}
           tone={isProfitable ? 'violet' : 'red'}
@@ -120,6 +149,7 @@ function ReportsPage() {
             )
           }
         />
+        </FadeIn>
       </div>
 
       {period !== 'month' && (
@@ -129,7 +159,70 @@ function ReportsPage() {
         </p>
       )}
 
-      <Card className="mt-4 p-5">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
+        <FadeIn>
+          <Card className="h-full p-5">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-100">
+                <IconReports className="h-4 w-4 text-violet-600 dark:text-violet-300" />
+                Ingresos por mes
+              </h2>
+              <span className="text-xs text-gray-500 dark:text-gray-400">Últimos 6 meses</span>
+            </div>
+
+            {isLoadingMonths ? (
+              <p className="py-10 text-center text-sm text-gray-500 dark:text-gray-400">Cargando ingresos por mes...</p>
+            ) : (
+              <>
+                <dl className="mb-5 grid grid-cols-3 gap-3">
+                  {[
+                    { label: 'Total', value: money(totalIncome) },
+                    {
+                      label: 'Mejor mes',
+                      value: bestMonth.amount > 0 ? <span className="capitalize">{bestMonth.label}</span> : '—',
+                    },
+                    { label: 'Promedio', value: money(Math.round(totalIncome / months.length)) },
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      className="rounded-xl bg-violet-50/70 p-3 ring-1 ring-violet-100 dark:bg-violet-500/5 dark:ring-violet-500/15"
+                    >
+                      <dt className="text-xs text-gray-500 dark:text-gray-400">{item.label}</dt>
+                      <dd className="mt-0.5 truncate text-lg font-bold text-gray-900 dark:text-gray-50">{item.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <AreaChart months={months} formatValue={money} />
+              </>
+            )}
+          </Card>
+        </FadeIn>
+
+        <FadeIn delay={80}>
+          <Card className="h-full p-5">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-100">
+                <IconSubscriptions className="h-4 w-4 text-violet-600 dark:text-violet-300" />
+                Estado de las suscripciones
+              </h2>
+            </div>
+            <DonutChart
+              segments={[
+                { label: 'Al día', value: health.ok, color: '#10b981' },
+                { label: 'Por vencer', value: health.soon, color: '#f59e0b' },
+                { label: 'Vencidas', value: health.overdue, color: '#ef4444' },
+              ]}
+            >
+              <span className="text-3xl font-extrabold leading-none text-gray-900 dark:text-gray-50">{health.total}</span>
+              <span className="mt-1 text-xs text-gray-500 dark:text-gray-400">activas</span>
+            </DonutChart>
+          </Card>
+        </FadeIn>
+      </div>
+
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <FadeIn delay={120}>
+      <Card className="h-full p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-100">
             <IconLayers className="h-4 w-4 text-violet-600 dark:text-violet-300" />
@@ -176,6 +269,28 @@ function ReportsPage() {
           </ul>
         )}
       </Card>
+        </FadeIn>
+
+        <FadeIn delay={160}>
+          <Card className="h-full p-5">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-100">
+                <IconAccounts className="h-4 w-4 text-violet-600 dark:text-violet-300" />
+                Cupos por plataforma
+              </h2>
+              <span className="text-xs text-gray-500 dark:text-gray-400">Perfiles de cuentas activas</span>
+            </div>
+
+            {platformOccupancy.length === 0 ? (
+              <p className="rounded-lg bg-gray-50 p-4 text-center text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+                Todavía no hay cuentas activas. Cuando agregue una, verá acá cuántos perfiles quedan libres en cada plataforma.
+              </p>
+            ) : (
+              <PlatformOccupancy platforms={platformOccupancy} />
+            )}
+          </Card>
+        </FadeIn>
+      </div>
         </>
       )}
     </div>

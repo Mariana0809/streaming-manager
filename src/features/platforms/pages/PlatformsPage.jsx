@@ -1,3 +1,4 @@
+import FadeIn from '../../../components/FadeIn'
 import { useMemo, useState } from 'react'
 import { usePlatforms } from '../hooks/usePlatforms'
 import { useAccounts } from '../../accounts/hooks/useAccounts'
@@ -9,12 +10,11 @@ import Button from '../../../components/Button'
 import IconInput from '../../../components/IconInput'
 import SidePanel from '../../../components/SidePanel'
 import PageHeader from '../../../components/PageHeader'
-import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
+import { useUndoDelete } from '../../../components/UndoProvider'
 import { useToast } from '../../../components/ToastProvider'
 import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
 import ErrorBanner from '../../../components/ErrorBanner'
-import { getFriendlyError } from '../../../utils/errors'
 import Toolbar from '../../../components/Toolbar'
 import EmptyState from '../../../components/EmptyState'
 import ViewToggle from '../../../components/ViewToggle'
@@ -29,15 +29,14 @@ function getStoredView() {
 }
 
 function PlatformsPage() {
-  const confirm = useConfirm()
-  const alert = useAlert()
+  const { scheduleDelete, isPending } = useUndoDelete()
   const toast = useToast()
-  const { platforms, isLoading, error, refetch } = usePlatforms()
+  const { platforms: allPlatforms, isLoading, error, refetch } = usePlatforms()
+  const platforms = useMemo(() => allPlatforms.filter((platform) => !isPending(platform.id)), [allPlatforms, isPending])
   const { accounts } = useAccounts()
   const [editingPlatform, setEditingPlatform] = useState(null)
   const [isPanelOpen, setIsPanelOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [deletingId, setDeletingId] = useState(null)
   const [actionError, setActionError] = useState(null)
   const [search, setSearch] = useState('')
   const [view, setViewState] = useState(getStoredView)
@@ -87,25 +86,14 @@ function PlatformsPage() {
     }
   }
 
-  async function handleDelete(platform) {
-    const confirmed = await confirm({
-      title: 'Eliminar plataforma',
-      message: `¿Eliminar la plataforma ${platform.name}? Esta acción no se puede deshacer.`,
-      confirmLabel: 'Eliminar',
-      variant: 'danger',
+  // Se oculta al instante y se borra pasados unos segundos, con la opción de deshacer.
+  function handleDelete(platform) {
+    scheduleDelete({
+      id: platform.id,
+      message: `Se eliminó la plataforma ${platform.name}.`,
+      commit: () => deletePlatform(platform.id),
+      onDone: refetch,
     })
-    if (!confirmed) return
-
-    setDeletingId(platform.id)
-    try {
-      await deletePlatform(platform.id)
-      await refetch()
-      toast.success('Plataforma eliminada correctamente.')
-    } catch (err) {
-      await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
-    } finally {
-      setDeletingId(null)
-    }
   }
 
   const filteredPlatforms = useMemo(() => {
@@ -159,7 +147,12 @@ function PlatformsPage() {
 
       {filteredPlatforms.length === 0 ? (
         platforms.length === 0 ? (
-          <EmptyState icon={IconPlatforms} title="Sin plataformas" message="Agregue su primera plataforma para empezar." />
+          <EmptyState
+            icon={IconPlatforms}
+            title="Sin plataformas"
+            message="Agregue su primera plataforma para empezar."
+            action={{ label: 'Agregar plataforma', onClick: openCreatePanel }}
+          />
         ) : (
           <EmptyState title="Sin resultados" message="Pruebe con otro nombre o limpie la búsqueda." />
         )
@@ -172,15 +165,15 @@ function PlatformsPage() {
           )}
           {view === 'cards' ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredPlatforms.map((platform) => (
-                <PlatformCard
-                  key={platform.id}
-                  platform={platform}
-                  accountCount={accountCountByPlatform.get(platform.id) ?? 0}
-                  onEdit={openEditPanel}
-                  onDelete={handleDelete}
-                  isDeleting={deletingId === platform.id}
-                />
+              {filteredPlatforms.map((platform, index) => (
+                <FadeIn key={platform.id} delay={Math.min(index, 8) * 40} className="h-full">
+                  <PlatformCard
+                    platform={platform}
+                    accountCount={accountCountByPlatform.get(platform.id) ?? 0}
+                    onEdit={openEditPanel}
+                    onDelete={handleDelete}
+                  />
+                </FadeIn>
               ))}
             </div>
           ) : (
@@ -189,7 +182,6 @@ function PlatformsPage() {
               accountCountByPlatform={accountCountByPlatform}
               onEdit={openEditPanel}
               onDelete={handleDelete}
-              deletingId={deletingId}
             />
           )}
         </>

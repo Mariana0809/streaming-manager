@@ -9,6 +9,22 @@ import { IconPencil, IconTrash, IconRefresh, IconPower } from '../../../componen
 import { daysUntil, formatDaysUntilLong } from '../../../utils/dateMath'
 import { getSubscriptionPrice, hasCustomPrice } from '../utils/subscriptionPrice'
 import { getDueTone } from '../utils/dueTone'
+import { useSort } from '../../../utils/useSort'
+
+const HEADERS = [
+  { label: 'Cliente', sortKey: 'client' },
+  { label: 'Cuenta', sortKey: 'account' },
+  { label: 'Vencimiento', sortKey: 'endDate' },
+  { label: 'Estado', sortKey: 'status' },
+  { label: 'Precio', sortKey: 'price' },
+]
+const SORT_GETTERS = {
+  client: (subscription) => subscription.clients?.name,
+  account: (subscription) => subscription.accounts?.platforms?.name,
+  endDate: (subscription) => subscription.end_date,
+  status: (subscription) => Number(subscription.is_paid),
+  price: (subscription) => Number(getSubscriptionPrice(subscription)),
+}
 
 // Misma información que SubscriptionCard, más densa: sin el historial de
 // fecha desplegable (eso queda para el detalle), para que entren más filas
@@ -24,10 +40,11 @@ function SubscriptionTable({
   togglingId,
 }) {
   const navigate = useNavigate()
+  const { sortedRows, sort, toggleSort } = useSort(subscriptions, SORT_GETTERS)
 
   return (
-    <DataTable headers={['Cliente', 'Cuenta', 'Vencimiento', 'Estado', 'Precio']}>
-      {subscriptions.map((subscription) => {
+    <DataTable headers={HEADERS} sort={sort} onSort={toggleSort}>
+      {sortedRows.map((subscription) => {
         const days = daysUntil(subscription.end_date)
         const tone = getDueTone(days)
         const name = subscription.clients?.name

@@ -32,7 +32,7 @@ function LandingHero({ stats, catalog }) {
   const showLaptop = catalog.length > 0
 
   return (
-    <section id="inicio" className="relative overflow-hidden">
+    <section id="inicio" className="relative overflow-hidden pt-[5.5rem]">
       <span
         aria-hidden="true"
         className="absolute inset-0 text-violet-900/[0.07] dark:text-violet-200/[0.08]"

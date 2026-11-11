@@ -1,3 +1,4 @@
+import FadeIn from '../../../components/FadeIn'
 import { useMemo, useState } from 'react'
 import { useAccounts } from '../hooks/useAccounts'
 import { useSubscriptions } from '../../subscriptions/hooks/useSubscriptions'
@@ -12,6 +13,7 @@ import FilterChips from '../../../components/FilterChips'
 import SidePanel from '../../../components/SidePanel'
 import PageHeader from '../../../components/PageHeader'
 import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
+import { useUndoDelete } from '../../../components/UndoProvider'
 import { useToast } from '../../../components/ToastProvider'
 import PageLoader from '../../../components/PageLoader'
 import ErrorState from '../../../components/ErrorState'
@@ -33,8 +35,10 @@ function getStoredView() {
 function AccountsPage() {
   const confirm = useConfirm()
   const alert = useAlert()
+  const { scheduleDelete, isPending } = useUndoDelete()
   const toast = useToast()
-  const { accounts, isLoading: isLoadingAccounts, error: accountsError, refetch } = useAccounts()
+  const { accounts: allAccounts, isLoading: isLoadingAccounts, error: accountsError, refetch } = useAccounts()
+  const accounts = useMemo(() => allAccounts.filter((account) => !isPending(account.id)), [allAccounts, isPending])
   const {
     subscriptions,
     isLoading: isLoadingSubscriptions,
@@ -44,7 +48,6 @@ function AccountsPage() {
   const [editingAccount, setEditingAccount] = useState(null)
   const [isPanelOpen, setIsPanelOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [deletingId, setDeletingId] = useState(null)
   const [togglingId, setTogglingId] = useState(null)
   const [actionError, setActionError] = useState(null)
   const [search, setSearch] = useState('')
@@ -96,25 +99,14 @@ function AccountsPage() {
     }
   }
 
-  async function handleDelete(account) {
-    const confirmed = await confirm({
-      title: 'Eliminar cuenta',
-      message: `¿Eliminar la cuenta ${account.email}? Esta acción no se puede deshacer.`,
-      confirmLabel: 'Eliminar',
-      variant: 'danger',
+  // Se oculta al instante y se borra pasados unos segundos, con la opción de deshacer.
+  function handleDelete(account) {
+    scheduleDelete({
+      id: account.id,
+      message: `Se eliminó la cuenta ${account.email}.`,
+      commit: () => deleteAccount(account.id),
+      onDone: refetch,
     })
-    if (!confirmed) return
-
-    setDeletingId(account.id)
-    try {
-      await deleteAccount(account.id)
-      await refetch()
-      toast.success('Cuenta eliminada correctamente.')
-    } catch (err) {
-      await alert({ title: 'No se pudo eliminar', message: getFriendlyError(err) })
-    } finally {
-      setDeletingId(null)
-    }
   }
 
   async function handleToggleActive(account) {
@@ -220,7 +212,12 @@ function AccountsPage() {
 
       {filteredAccounts.length === 0 ? (
         accounts.length === 0 ? (
-          <EmptyState icon={IconAccounts} title="Sin cuentas" message="Agregue su primera cuenta para empezar." />
+          <EmptyState
+            icon={IconAccounts}
+            title="Sin cuentas"
+            message="Agregue su primera cuenta para empezar."
+            action={{ label: 'Agregar cuenta', onClick: openCreatePanel }}
+          />
         ) : (
           <EmptyState title="Sin resultados" message="Pruebe con otro término o cambie el filtro." />
         )
@@ -233,17 +230,17 @@ function AccountsPage() {
           )}
           {view === 'cards' ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredAccounts.map((account) => (
-                <AccountCard
-                  key={account.id}
-                  account={account}
-                  occupancy={occupancy.get(account.id)}
-                  onEdit={openEditPanel}
-                  onDelete={handleDelete}
-                  onToggleActive={handleToggleActive}
-                  isDeleting={deletingId === account.id}
-                  isToggling={togglingId === account.id}
-                />
+              {filteredAccounts.map((account, index) => (
+                <FadeIn key={account.id} delay={Math.min(index, 8) * 40} className="h-full">
+                  <AccountCard
+                    account={account}
+                    occupancy={occupancy.get(account.id)}
+                    onEdit={openEditPanel}
+                    onDelete={handleDelete}
+                    onToggleActive={handleToggleActive}
+                    isToggling={togglingId === account.id}
+                  />
+                </FadeIn>
               ))}
             </div>
           ) : (
@@ -253,7 +250,6 @@ function AccountsPage() {
               onEdit={openEditPanel}
               onDelete={handleDelete}
               onToggleActive={handleToggleActive}
-              deletingId={deletingId}
               togglingId={togglingId}
             />
           )}

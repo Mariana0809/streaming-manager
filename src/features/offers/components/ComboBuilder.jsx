@@ -90,7 +90,7 @@ function ComboBuilder({ platforms, unitCosts, publishedKeys, minMargin, onContin
         )}
       </div>
 
-      <div className="-mx-5 flex shrink-0 gap-3 px-5 pb-6 pt-3">
+      <div className="-mx-6 flex shrink-0 gap-3 px-6 pb-6 pt-3">
         <Button variant="outline" onClick={onCancel} className="grow basis-0">
           Cancelar
         </Button>

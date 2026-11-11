@@ -3,6 +3,7 @@ import AppRoutes from './routes/AppRoutes'
 import { ThemeProvider } from './components/ThemeProvider'
 import { ConfirmProvider } from './components/ConfirmProvider'
 import { ToastProvider } from './components/ToastProvider'
+import { UndoProvider } from './components/UndoProvider'
 import { AuthProvider } from './features/auth/AuthProvider'
 
 function App() {
@@ -12,7 +13,9 @@ function App() {
         <AuthProvider>
           <ConfirmProvider>
             <ToastProvider>
-              <AppRoutes />
+              <UndoProvider>
+                <AppRoutes />
+              </UndoProvider>
             </ToastProvider>
           </ConfirmProvider>
         </AuthProvider>

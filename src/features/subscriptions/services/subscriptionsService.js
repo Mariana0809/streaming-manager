@@ -235,7 +235,7 @@ export async function getPaymentsThisMonth() {
 export async function getPaymentsInRange({ start, end }) {
   const { data, error } = await supabase
     .from('subscription_payments')
-    .select('amount, paid_at, subscriptions(accounts(platforms(name)))')
+    .select('amount, paid_at, subscriptions(clients(name), accounts(platforms(name, icon_url)))')
     .gte('paid_at', start)
     .lte('paid_at', end)
 

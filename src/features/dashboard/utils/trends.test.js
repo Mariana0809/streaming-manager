@@ -4,6 +4,7 @@ import {
   getLastMonths,
   getMonthsRange,
   getMonthlyIncome,
+  getMonthlyProfit,
   countByMonth,
   getTrend,
   getRecentPayments,
@@ -47,6 +48,22 @@ describe('ingresos por mes', () => {
 
   it('tolera una lista que todavía no cargó', () => {
     expect(getMonthlyIncome(null, noviembre, 2).map((month) => month.amount)).toEqual([0, 0])
+  })
+})
+
+describe('ganancia por mes', () => {
+  it('resta, a cada pago, el costo de su perfil', () => {
+    const cuenta = (cost) => ({ accounts: { cost_price: cost } })
+    const payments = [
+      { paid_at: '2026-11-02', amount: 15000, subscriptions: cuenta(9000) },
+      { paid_at: '2026-11-20', amount: 10000, subscriptions: cuenta('7000') },
+      { paid_at: '2026-09-05', amount: 12000, subscriptions: cuenta(8000) },
+    ]
+
+    const months = getMonthlyProfit(payments, noviembre, 3)
+
+    expect(months.map((month) => month.amount)).toEqual([4000, 0, 9000])
+    expect(months.map((month) => month.count)).toEqual([1, 0, 2])
   })
 })
 

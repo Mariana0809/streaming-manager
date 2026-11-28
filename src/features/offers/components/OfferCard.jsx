@@ -60,8 +60,12 @@ function OfferCard({ offer, onPublish }) {
       ]}
       actions={
         isOffered ? (
-          <Button onClick={() => onPublish(offer)} className="!rounded-xl">
-            Crear oferta
+          <Button
+            onClick={() => onPublish(offer)}
+            title="Abre el formulario con el nombre y el precio ya sugeridos para que los revise"
+            className="!rounded-xl"
+          >
+            Revisar y crear
           </Button>
         ) : undefined
       }
@@ -72,6 +76,11 @@ function OfferCard({ offer, onPublish }) {
         <Row label="Vendiendo por separado" value={formatPrice(offer.separateProfit)} />
       </div>
       <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">{NOTES[offer.status]}</p>
+      {isOffered && (
+        <p className="mt-2 text-xs font-medium text-violet-700 dark:text-violet-300">
+          «Revisar y crear» abre el formulario con el precio sugerido. Se guarda oculta: usted decide cuándo publicarla.
+        </p>
+      )}
     </EntityCard>
   )
 }

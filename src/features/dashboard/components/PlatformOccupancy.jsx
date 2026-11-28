@@ -1,8 +1,8 @@
 import PlatformIcon from '../../../components/PlatformIcon'
 
 // Cupos por plataforma: cuántos perfiles hay ocupados y cuántos quedan libres, con una barra.
-// `platforms` viene de getPlatformOccupancy.
-function PlatformOccupancy({ platforms }) {
+// `platforms` viene de getPlatformOccupancy; `onSelect(platform)` abre su detalle.
+function PlatformOccupancy({ platforms, onSelect }) {
   return (
     <ul className="flex flex-col gap-4">
       {platforms.map((platform) => {
@@ -10,6 +10,12 @@ function PlatformOccupancy({ platforms }) {
 
         return (
           <li key={platform.name}>
+            <button
+              type="button"
+              onClick={() => onSelect?.(platform)}
+              aria-label={`${platform.name}: ver detalle de las cuentas`}
+              className="-m-2 block w-[calc(100%+1rem)] cursor-pointer rounded-xl p-2 text-left transition hover:bg-violet-50 focus-visible:outline-2 focus-visible:outline-violet-500 dark:hover:bg-violet-500/10"
+            >
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 <PlatformIcon name={platform.name} iconUrl={platform.iconUrl} size="sm" />
@@ -36,6 +42,7 @@ function PlatformOccupancy({ platforms }) {
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
               {platform.used} de {platform.max} perfiles ocupados
             </p>
+            </button>
           </li>
         )
       })}

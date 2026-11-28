@@ -116,7 +116,13 @@ function ScrollStage({
     <section ref={sectionRef} aria-labelledby={titleId} style={{ height }} className="relative">
       {anchorId && <span id={anchorId} aria-hidden="true" className="absolute left-0 w-px scroll-mt-20" style={{ top: settledAnchorTop(height) }} />}
 
-      <div className="sticky top-0 flex h-svh items-center justify-center overflow-hidden [perspective:900px] md:[perspective:1200px]">
+      <div
+        style={{
+          '--rm': Math.ceil(cards.length / mobileCols),
+          '--rd': Math.ceil(cards.length / desktopCols),
+        }}
+        className={`sticky top-0 flex h-svh items-center justify-center overflow-hidden [--rows:var(--rm)] [perspective:900px] md:[--rows:var(--rd)] md:[perspective:1200px] ${sizeClass}`}
+      >
         {/* Resplandor suave detrás del título */}
         <span
           aria-hidden="true"
@@ -146,7 +152,8 @@ function ScrollStage({
             opacity: 'clamp(0, calc((var(--p, 0) - 0.62) / 0.2), 1)',
             transform: 'translateY(calc((1 - clamp(0, calc((var(--p, 0) - 0.62) / 0.2), 1)) * 12px))',
           }}
-          className="pointer-events-none absolute inset-x-0 top-20 z-20 px-6 text-center md:top-24"
+          // Queda justo encima de las tarjetas (con 1 rem de aire), sin importar el alto de la pantalla.
+          className="pointer-events-none absolute inset-x-0 bottom-[calc(50%+var(--rows)*(var(--ch)+var(--gap))/2-var(--gap)/2-var(--yoff,0px)+1rem)] z-20 px-6 text-center"
         >
           <p className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-300">{eyebrow}</p>
           <p className="mt-1 text-xl font-extrabold tracking-tight text-gray-900 md:text-3xl dark:text-gray-50">
@@ -157,7 +164,7 @@ function ScrollStage({
         {/* Tarjetas: decorativas aquí (el contenido real está en el texto y más abajo) */}
         <ul
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 ${sizeClass}`}
+          className="pointer-events-none absolute inset-0"
           style={{ transformStyle: 'preserve-3d' }}
         >
           {cards.map(({ key, node }, index) => (

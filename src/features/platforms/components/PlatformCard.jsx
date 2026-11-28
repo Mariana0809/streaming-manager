@@ -4,10 +4,10 @@ import Badge from '../../../components/Badge'
 import Button from '../../../components/Button'
 import PlatformIcon from '../../../components/PlatformIcon'
 import Spinner from '../../../components/Spinner'
-import { IconPencil, IconTrash } from '../../../components/icons'
+import { IconImage, IconPencil, IconTrash } from '../../../components/icons'
 import { formatPrice } from '../../../utils/formatPrice'
 
-function PlatformCard({ platform, accountCount, onEdit, onDelete, isDeleting }) {
+function PlatformCard({ platform, accountCount, onEdit, onDelete, onCreateImage, isDeleting }) {
   return (
     <EntityCard
       to={`/plataformas/${platform.id}`}
@@ -33,6 +33,15 @@ function PlatformCard({ platform, accountCount, onEdit, onDelete, isDeleting }) 
       ]}
       actions={
         <>
+          <Button
+            variant="icon"
+            onClick={() => onCreateImage(platform)}
+            tone="brand"
+            title="Crear imagen promocional"
+            aria-label={`Crear imagen promocional de ${platform.name}`}
+          >
+            <IconImage />
+          </Button>
           <Button variant="icon" onClick={() => onEdit(platform)} title="Editar" aria-label={`Editar ${platform.name}`}>
             <IconPencil />
           </Button>

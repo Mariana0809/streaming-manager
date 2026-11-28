@@ -116,7 +116,6 @@ function PlatformDetailPage() {
         isOpen={isEditing}
         onClose={closePanel}
         title="Editar plataforma"
-        description="Actualice el nombre o el ícono de esta plataforma."
       >
         {isEditing && (
           <>

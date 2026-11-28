@@ -18,7 +18,8 @@ import ErrorBanner from '../../../components/ErrorBanner'
 import Toolbar from '../../../components/Toolbar'
 import EmptyState from '../../../components/EmptyState'
 import ViewToggle from '../../../components/ViewToggle'
-import { IconPlatforms, IconPlusCircle, IconSearch } from '../../../components/icons'
+import { IconImage, IconPlatforms, IconPlusCircle, IconSearch } from '../../../components/icons'
+import { CatalogImagePanel, PlatformImagePanel } from '../components/PlatformImagePanels'
 
 function getStoredView() {
   try {
@@ -40,6 +41,9 @@ function PlatformsPage() {
   const [actionError, setActionError] = useState(null)
   const [search, setSearch] = useState('')
   const [view, setViewState] = useState(getStoredView)
+  // Imagen publicitaria: la plataforma elegida (o null) y si está abierta la del catálogo.
+  const [imagePlatform, setImagePlatform] = useState(null)
+  const [isCatalogImageOpen, setIsCatalogImageOpen] = useState(false)
 
   function setView(next) {
     setViewState(next)
@@ -102,6 +106,15 @@ function PlatformsPage() {
     return platforms.filter((platform) => platform.name.toLowerCase().includes(term))
   }, [platforms, search])
 
+  // Las que se ofrecen en el catálogo (sin las marcadas como fuera de él), por orden alfabético.
+  const catalogPlatforms = useMemo(
+    () =>
+      platforms
+        .filter((platform) => platform.is_public !== false)
+        .sort((a, b) => a.name.localeCompare(b.name, 'es')),
+    [platforms]
+  )
+
   // Cuántas cuentas usan cada plataforma, para mostrarlo en cada tarjeta.
   const accountCountByPlatform = useMemo(() => {
     const counts = new Map()
@@ -124,12 +137,19 @@ function PlatformsPage() {
       <PageHeader
         icon={IconPlatforms}
         title="Plataformas"
-        subtitle="Los servicios de streaming que administra."
         actions={
-          <Button onClick={openCreatePanel}>
-            <IconPlusCircle />
-            Nueva plataforma
-          </Button>
+          <>
+            {catalogPlatforms.length > 0 && (
+              <Button variant="outline" onClick={() => setIsCatalogImageOpen(true)}>
+                <IconImage />
+                Imagen promocional
+              </Button>
+            )}
+            <Button onClick={openCreatePanel}>
+              <IconPlusCircle />
+              Nueva plataforma
+            </Button>
+          </>
         }
       />
 
@@ -172,6 +192,7 @@ function PlatformsPage() {
                     accountCount={accountCountByPlatform.get(platform.id) ?? 0}
                     onEdit={openEditPanel}
                     onDelete={handleDelete}
+                    onCreateImage={setImagePlatform}
                   />
                 </FadeIn>
               ))}
@@ -182,20 +203,23 @@ function PlatformsPage() {
               accountCountByPlatform={accountCountByPlatform}
               onEdit={openEditPanel}
               onDelete={handleDelete}
+              onCreateImage={setImagePlatform}
             />
           )}
         </>
       )}
 
+      <PlatformImagePanel platform={imagePlatform} onClose={() => setImagePlatform(null)} />
+      <CatalogImagePanel
+        isOpen={isCatalogImageOpen}
+        platforms={catalogPlatforms}
+        onClose={() => setIsCatalogImageOpen(false)}
+      />
+
       <SidePanel
         isOpen={isPanelOpen}
         onClose={closePanel}
         title={editingPlatform ? 'Editar plataforma' : 'Nueva plataforma'}
-        description={
-          editingPlatform
-            ? 'Actualice el nombre o el ícono de esta plataforma.'
-            : 'Complete la información para registrar una nueva plataforma.'
-        }
       >
         {isPanelOpen && (
           <>

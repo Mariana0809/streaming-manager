@@ -6,9 +6,9 @@ const HEIGHT = 200
 
 // Gráfico de área de varios meses: línea suave con relleno de degradado, líneas guía y un punto
 // por mes que muestra su valor al pasar el mouse o al enfocarlo con el teclado. `months` es
-// [{ key, label, amount }]; `formatValue` da el texto de cada cifra. Está dibujado con SVG
+// [{ key, label, amount }]; `formatValue` da el texto de cada cifra; `onSelect(month)` se llama al presionar un punto. Está dibujado con SVG
 // (la línea) y HTML (los puntos y los meses), para que nada se deforme al cambiar de ancho.
-function AreaChart({ months, formatValue }) {
+function AreaChart({ months, formatValue, onSelect }) {
   const gradientId = useId()
   const points = getChartPoints(
     months.map((month) => month.amount),
@@ -62,8 +62,9 @@ function AreaChart({ months, formatValue }) {
             <button
               key={month.key}
               type="button"
-              aria-label={`${month.label}: ${formatValue(month.amount)}`}
-              className="group absolute -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
+              onClick={() => onSelect?.(month)}
+              aria-label={`${month.label}: ${formatValue(month.amount)}. Ver detalle`}
+              className="group absolute cursor-pointer -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
               style={{ left: `${(point.x / WIDTH) * 100}%`, top: `${(point.y / HEIGHT) * 100}%` }}
             >
               <span
@@ -73,6 +74,7 @@ function AreaChart({ months, formatValue }) {
               />
               <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-gray-900 px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition group-hover:opacity-100 group-focus-visible:opacity-100 dark:bg-gray-700">
                 <span className="capitalize">{month.label}</span>: {formatValue(month.amount)}
+                <span className="block text-[10px] font-normal text-gray-300">Presione para ver el detalle</span>
               </span>
             </button>
           )

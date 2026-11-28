@@ -6,7 +6,8 @@ esquema es así, que es lo que el SQL no dice.
 ## Entidades y relaciones
 
 ```
-platforms 1 --- N accounts 1 --- N subscriptions N --- 1 clients
+providers 1 --- N accounts N --- 1 platforms
+                      accounts 1 --- N subscriptions N --- 1 clients
                                        |
                                        +-- N subscription_date_changes
                                        +-- N subscription_payments
@@ -16,6 +17,7 @@ platforms 1 --- N accounts 1 --- N subscriptions N --- 1 clients
 |---|---|
 | `platforms` | El servicio: Netflix, Disney+. Define el **precio de lista**. |
 | `accounts` | Una cuenta concreta comprada a un proveedor. Define el **costo** y el **cupo**. |
+| `providers` | A quién se le compra cada cuenta. `accounts.provider_id` es opcional; el costo sigue en la cuenta. No se elimina si tiene cuentas. |
 | `clients` | La persona a la que se le revende. |
 | `subscriptions` | Un cliente ocupando un perfil de una cuenta, por un período. |
 | `subscription_date_changes` | Bitácora: toda modificación del vencimiento, con su motivo. |
@@ -88,15 +90,17 @@ En `features/dashboard/utils/monthlyReport.js`:
 
 - **Ingresos** = suma de `subscription_payments.amount` con `paid_at` dentro del
   mes calendario actual.
-- **Costo** = suma de `cost_price × max_profiles` de cada cuenta que hoy tiene **al menos una**
-  suscripción activa (el proveedor cobra por perfil). Una cuenta se cuenta **una
-  sola vez**, tenga los clientes que tenga.
-- **Ganancia** = ingresos − costo. Puede dar negativo.
-- **Ingresos por plataforma** = los mismos pagos agrupados, de mayor a menor. Los
-  pagos sin plataforma asociada caen en `"Sin plataforma"`.
+- **Costo** = suma, por cada pago, de `cost_price` de la cuenta de esa suscripción (el
+  proveedor cobra por perfil, y cada pago es de un perfil).
+- **Ganancia** = ingresos − costo, o sea, por pago: precio cobrado − costo de ese perfil.
+  Puede dar negativo (cuenta regalada o vendida bajo el costo). Es lo que muestra el
+  reporte como cifra principal; los ingresos y el costo son contexto.
+- **Ganancia por plataforma** y **por mes** = la ganancia de cada pago, agrupada y
+  ordenada (plataformas de mayor a menor). Los pagos sin plataforma asociada caen en
+  `"Sin plataforma"`.
 
-El costo es **estimado**: refleja las cuentas en uso hoy, no lo que efectivamente
-se pagó ese mes.
+Ya no hay costo "estimado": solo se descuenta el costo de los perfiles que realmente
+se cobraron en el período (`getPaymentCost` / `getPaymentProfit`).
 
 ## Aritmética de fechas
 

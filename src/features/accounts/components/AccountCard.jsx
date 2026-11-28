@@ -24,6 +24,7 @@ function AccountCard({ account, occupancy, onEdit, onDelete, onToggleActive, isD
         </Link>
       }
       subtitle={account.email}
+      meta={account.providers?.name ? `Proveedor: ${account.providers.name}` : undefined}
       status={<Badge variant={account.is_active ? 'success' : 'neutral'}>{account.is_active ? 'Activa' : 'Inactiva'}</Badge>}
       stats={[
         { label: 'Venta', value: formatPrice(Number(account.platforms?.sale_price ?? 0)) },

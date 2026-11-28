@@ -63,14 +63,13 @@ function OfferForm({ platforms, cost, sumSale, minMargin, initialValues, onSubmi
   return (
     <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
       <FormBody>
-        <p className="text-xs text-gray-500 dark:text-gray-400">Los campos marcados con * son obligatorios.</p>
 
         <p className="rounded-xl bg-violet-50/70 p-3 text-sm text-gray-600 ring-1 ring-violet-100 dark:bg-violet-500/5 dark:text-gray-300 dark:ring-violet-500/15">
           Incluye {platforms.map((platform) => platform.name).join(' + ')}. Por separado suman {formatPrice(sumSale)}.
         </p>
 
         <FormSection title="Datos de la oferta">
-          <Field label="Nombre" required hint="Es el título que ve el cliente en la landing.">
+          <Field label="Nombre" required>
             <IconInput
               icon={IconTag}
               value={name}
@@ -103,7 +102,7 @@ function OfferForm({ platforms, cost, sumSale, minMargin, initialValues, onSubmi
             />
           </Field>
 
-          <Field label="Descripción (opcional)" hint="Se genera sola; puede cambiarla. Se muestra en la landing y es texto público.">
+          <Field label="Descripción (opcional)">
             <textarea
               value={description}
               onChange={(event) => setDescription(event.target.value)}

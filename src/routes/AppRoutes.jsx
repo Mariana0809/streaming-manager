@@ -13,6 +13,7 @@ import PlatformsPage from '../features/platforms/pages/PlatformsPage'
 import PlatformDetailPage from '../features/platforms/pages/PlatformDetailPage'
 import AccountsPage from '../features/accounts/pages/AccountsPage'
 import AccountDetailPage from '../features/accounts/pages/AccountDetailPage'
+import ProvidersPage from '../features/providers/pages/ProvidersPage'
 import SubscriptionsPage from '../features/subscriptions/pages/SubscriptionsPage'
 import SubscriptionDetailPage from '../features/subscriptions/pages/SubscriptionDetailPage'
 
@@ -32,6 +33,7 @@ function AppRoutes() {
           <Route path="/clientes/:id" element={<ClientDetailPage />} />
           <Route path="/plataformas" element={<PlatformsPage />} />
           <Route path="/plataformas/:id" element={<PlatformDetailPage />} />
+          <Route path="/proveedores" element={<ProvidersPage />} />
           <Route path="/cuentas" element={<AccountsPage />} />
           <Route path="/cuentas/:id" element={<AccountDetailPage />} />
           <Route path="/suscripciones" element={<SubscriptionsPage />} />

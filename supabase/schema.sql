@@ -22,6 +22,7 @@
 --  13. perfiles-de-1-a-5.sql         cada cuenta tiene de 1 a 5 perfiles (reemplaza el 5 fijo del script 10)
 --  14. ajustar-cupo-de-cuentas.sql   pone en cada cuenta existente tantos perfiles como clientes activos tiene
 --  15. ofertas-publicas.sql          tablas offers y offer_platforms + función pública get_public_offers (combos en la landing)
+--  16. proveedores.sql               tabla providers y accounts.provider_id (a quién se le compró cada cuenta; necesita su id de usuario)
 --
 -- Ejecutar en Supabase (SQL Editor).
 
@@ -44,9 +45,19 @@ create table platforms (
   created_at timestamptz not null default now()
 );
 
+-- A quién se le compran las cuentas.
+create table providers (
+  id bigint generated always as identity primary key,
+  name text not null unique,
+  contact text,
+  created_at timestamptz not null default now()
+);
+
 create table accounts (
   id bigint generated always as identity primary key,
   platform_id bigint not null references platforms(id),
+  -- Opcional: las cuentas anteriores a los proveedores quedan sin uno.
+  provider_id bigint references providers(id),
   email text not null,
   password text not null,
   -- Perfiles de la cuenta: el proveedor los entrega de a uno y la cuenta crece (1 a 5).
@@ -59,6 +70,7 @@ create table accounts (
   created_at timestamptz not null default now()
 );
 create index accounts_platform_id_idx on accounts (platform_id);
+create index accounts_provider_id_idx on accounts (provider_id);
 
 create table clients (
   id bigint generated always as identity primary key,
@@ -134,6 +146,7 @@ on conflict (id) do nothing;
 -- ---------------------------------------------------------------------------
 
 alter table platforms enable row level security;
+alter table providers enable row level security;
 alter table accounts enable row level security;
 alter table clients enable row level security;
 alter table subscriptions enable row level security;
@@ -141,6 +154,7 @@ alter table subscription_date_changes enable row level security;
 alter table subscription_payments enable row level security;
 
 create policy "solo usuarios logueados" on platforms for all to authenticated using (true) with check (true);
+create policy "solo usuarios logueados" on providers for all to authenticated using (true) with check (true);
 create policy "solo usuarios logueados" on accounts for all to authenticated using (true) with check (true);
 create policy "solo usuarios logueados" on clients for all to authenticated using (true) with check (true);
 create policy "solo usuarios logueados" on subscriptions for all to authenticated using (true) with check (true);

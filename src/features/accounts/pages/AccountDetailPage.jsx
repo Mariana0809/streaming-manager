@@ -221,7 +221,6 @@ function AccountDetailPage() {
         isOpen={isEditing}
         onClose={closePanel}
         title="Editar cuenta"
-        description="Actualice los datos de esta cuenta."
       >
         {isEditing && (
           <>

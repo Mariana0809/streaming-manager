@@ -299,7 +299,6 @@ function DashboardPage() {
           eyebrow="Cobros"
           title="Actividad reciente"
           action={<SeeAll to="/reportes">Ver reportes</SeeAll>}
-          toolbar={<p className="text-sm text-gray-500 dark:text-gray-400">Los últimos pagos registrados</p>}
         >
           {isLoadingPayments ? (
             <PageLoader label="Cargando actividad..." />

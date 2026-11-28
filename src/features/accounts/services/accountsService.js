@@ -1,10 +1,13 @@
 import { supabase } from '../../../lib/supabaseClient'
 import { AppError } from '../../../utils/errors'
 
+// El proveedor viene junto a la cuenta para mostrarlo sin una segunda consulta.
+const ACCOUNT_SELECT = '*, platforms(name, icon_url, sale_price), providers(name)'
+
 export async function getAccounts() {
   const { data, error } = await supabase
     .from('accounts')
-    .select('*, platforms(name, icon_url, sale_price)')
+    .select(ACCOUNT_SELECT)
 
   if (error) throw error
 
@@ -14,7 +17,7 @@ export async function getAccounts() {
 export async function getAccountById(id) {
   const { data, error } = await supabase
     .from('accounts')
-    .select('*, platforms(name, icon_url, sale_price)')
+    .select(ACCOUNT_SELECT)
     .eq('id', id)
     .single()
 
@@ -27,7 +30,7 @@ export async function createAccount(account) {
   const { data, error } = await supabase
     .from('accounts')
     .insert(account)
-    .select('*, platforms(name, icon_url, sale_price)')
+    .select(ACCOUNT_SELECT)
     .single()
 
   if (error) throw error
@@ -40,7 +43,7 @@ export async function updateAccount(id, updates) {
     .from('accounts')
     .update(updates)
     .eq('id', id)
-    .select('*, platforms(name, icon_url, sale_price)')
+    .select(ACCOUNT_SELECT)
     .single()
 
   if (error) throw error

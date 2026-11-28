@@ -3,7 +3,7 @@ import Badge from '../../../components/Badge'
 import Button from '../../../components/Button'
 import PlatformIcon from '../../../components/PlatformIcon'
 import Spinner from '../../../components/Spinner'
-import { IconEye, IconEyeOff, IconPencil, IconTrash } from '../../../components/icons'
+import { IconEye, IconEyeOff, IconImage, IconPencil, IconTrash } from '../../../components/icons'
 import { formatPrice } from '../../../utils/formatPrice'
 
 const VERDICT_NOTES = {
@@ -13,7 +13,7 @@ const VERDICT_NOTES = {
 
 // `platforms` son las del combo, `sumSale` lo que suman por separado y `verdict` el
 // resultado de judgePrice (solo se avisa si algo anda mal).
-function PublishedOfferCard({ offer, platforms, sumSale, verdict, onEdit, onToggleVisible, isToggling, suggestedPrice, onApplySuggestedPrice, onDelete, isDeleting }) {
+function PublishedOfferCard({ offer, platforms, sumSale, verdict, onEdit, onCreateImage,onToggleVisible, isToggling, suggestedPrice, onApplySuggestedPrice, onDelete, isDeleting }) {
   const price = Number(offer.price)
   const savings = sumSale - price
   const note = VERDICT_NOTES[verdict]
@@ -48,6 +48,15 @@ function PublishedOfferCard({ offer, platforms, sumSale, verdict, onEdit, onTogg
       ]}
       actions={
         <>
+          <Button
+            variant="icon"
+            onClick={() => onCreateImage(offer)}
+            tone="brand"
+            title="Crear imagen promocional"
+            aria-label={`Crear imagen promocional de ${offer.name}`}
+          >
+            <IconImage />
+          </Button>
           <Button
             variant="icon"
             onClick={() => onToggleVisible(offer)}

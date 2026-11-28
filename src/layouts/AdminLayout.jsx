@@ -13,6 +13,7 @@ import {
   IconUsers,
   IconPlatforms,
   IconAccounts,
+  IconTruck,
   IconSubscriptions,
   IconReports,
   IconTag,
@@ -41,6 +42,7 @@ const navGroups = [
     label: 'Negocio',
     items: [
       { to: '/plataformas', label: 'Plataformas', Icon: IconPlatforms },
+      { to: '/proveedores', label: 'Proveedores', Icon: IconTruck },
       { to: '/ofertas', label: 'Ofertas', Icon: IconTag },
       { to: '/reportes', label: 'Reportes', Icon: IconReports },
     ],

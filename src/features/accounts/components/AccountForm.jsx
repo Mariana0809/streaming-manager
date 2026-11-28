@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { usePlatforms } from '../../platforms/hooks/usePlatforms'
+import { useProviders } from '../../providers/hooks/useProviders'
 import Field from '../../../components/Field'
 import FormActions from '../../../components/FormActions'
 import FormBody from '../../../components/FormBody'
@@ -12,10 +13,11 @@ import { useConfirm, useAlert } from '../../../components/ConfirmProvider'
 import { getChangedFields } from '../../../utils/diffValues'
 import { getFormValidationError } from '../../../utils/formValidation'
 import { PROFILE_OPTIONS, DEFAULT_MAX_PROFILES } from '../utils/profileLimit'
-import { IconPlatforms, IconMail, IconDollar, IconLayers } from '../../../components/icons'
+import { IconPlatforms, IconMail, IconDollar, IconLayers, IconTruck } from '../../../components/icons'
 
 const FIELD_LABELS = {
   platformName: 'Plataforma',
+  providerName: 'Proveedor',
   email: 'Email',
   maxProfiles: 'Perfiles',
   costPrice: 'Costo por perfil',
@@ -24,6 +26,7 @@ const FIELD_LABELS = {
 
 const emptyForm = {
   platformId: '',
+  providerId: '',
   email: '',
   password: '',
   maxProfiles: String(DEFAULT_MAX_PROFILES),
@@ -35,6 +38,7 @@ function toFormValues(account) {
   if (!account) return emptyForm
   return {
     platformId: String(account.platform_id),
+    providerId: account.provider_id ? String(account.provider_id) : '',
     email: account.email,
     password: account.password,
     maxProfiles: String(account.max_profiles),
@@ -47,8 +51,10 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
   const confirm = useConfirm()
   const alert = useAlert()
   const { platforms } = usePlatforms()
+  const { providers } = useProviders()
   const [form, setForm] = useState(toFormValues(initialValues))
   const selectedPlatform = platforms.find((platform) => String(platform.id) === form.platformId)
+  const selectedProvider = providers.find((provider) => String(provider.id) === form.providerId)
 
   function handleChange(field) {
     return (event) => {
@@ -68,6 +74,7 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
 
     const payload = {
       platform_id: Number(form.platformId),
+      provider_id: form.providerId === '' ? null : Number(form.providerId),
       email: form.email,
       password: form.password,
       max_profiles: Number(form.maxProfiles),
@@ -79,6 +86,7 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
       // Comparamos con nombres legibles (plataforma) en vez de IDs crudos.
       const before = {
         platformName: initialValues.platforms?.name,
+        providerName: initialValues.providers?.name ?? 'Sin proveedor',
         email: initialValues.email,
         maxProfiles: initialValues.max_profiles,
         costPrice: initialValues.cost_price,
@@ -86,6 +94,7 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
       }
       const after = {
         platformName: selectedPlatform?.name,
+        providerName: selectedProvider?.name ?? 'Sin proveedor',
         email: form.email,
         maxProfiles: form.maxProfiles,
         costPrice: form.costPrice,
@@ -115,7 +124,6 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
   return (
     <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
       <FormBody>
-      <p className="text-xs text-gray-500 dark:text-gray-400">Los campos marcados con * son obligatorios.</p>
 
       <FormSection title="Datos de la cuenta">
         <Field
@@ -137,6 +145,17 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
             {platforms.map((platform) => (
               <option key={platform.id} value={platform.id}>
                 {platform.name}
+              </option>
+            ))}
+          </IconSelect>
+        </Field>
+
+        <Field label="Proveedor (opcional)">
+          <IconSelect icon={IconTruck} value={form.providerId} onChange={handleChange('providerId')}>
+            <option value="">Sin proveedor</option>
+            {providers.map((provider) => (
+              <option key={provider.id} value={provider.id}>
+                {provider.name}
               </option>
             ))}
           </IconSelect>
@@ -167,7 +186,6 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
         <Field
           label="Perfiles"
           required
-          hint="Cuántos perfiles tiene esta cuenta. Si el proveedor le da otro perfil de la misma cuenta, súbalo aquí."
         >
           <IconSelect icon={IconLayers} value={form.maxProfiles} onChange={handleChange('maxProfiles')} required>
             {PROFILE_OPTIONS.map((count) => (
@@ -181,7 +199,6 @@ function AccountForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLa
         <Field
           label="Costo por perfil"
           required
-          hint="Lo que le cobra el proveedor por cada perfil de esta cuenta. Al agregar otro perfil, el costo no cambia."
         >
           <IconInput
             icon={IconDollar}

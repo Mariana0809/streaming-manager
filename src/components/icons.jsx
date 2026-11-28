@@ -241,6 +241,17 @@ export function IconTag({ className = 'h-4 w-4' }) {
   )
 }
 
+export function IconTruck({ className = 'h-5 w-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>
+      <path d="M2 6h11v10H2z" />
+      <path d="M13 9h4l4 4v3h-8" />
+      <circle cx="7" cy="18" r="2" />
+      <circle cx="17" cy="18" r="2" />
+    </svg>
+  )
+}
+
 export function IconCheck({ className = 'h-4 w-4' }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>
@@ -391,6 +402,26 @@ export function IconWifiOff({ className = 'h-4 w-4' }) {
       <path d="M8.5 16.4a6 6 0 0 1 5 0" />
       <line x1="12" y1="20" x2="12.01" y2="20" />
       <line x1="3" y1="3" x2="21" y2="21" />
+    </svg>
+  )
+}
+
+export function IconImage({ className = 'h-5 w-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <circle cx="9" cy="9" r="1.8" />
+      <path d="M21 15l-4.5-4.5L8 19" />
+    </svg>
+  )
+}
+
+export function IconDownload({ className = 'h-4 w-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>
+      <path d="M12 4v11" />
+      <polyline points="7,10 12,15 17,10" />
+      <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
     </svg>
   )
 }

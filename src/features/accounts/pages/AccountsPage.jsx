@@ -179,7 +179,6 @@ function AccountsPage() {
       <PageHeader
         icon={IconAccounts}
         title="Cuentas"
-        subtitle="Las cuentas de streaming que revende a sus clientes."
         actions={
           <Button onClick={openCreatePanel}>
             <IconPlusCircle />
@@ -260,11 +259,6 @@ function AccountsPage() {
         isOpen={isPanelOpen}
         onClose={closePanel}
         title={editingAccount ? 'Editar cuenta' : 'Nueva cuenta'}
-        description={
-          editingAccount
-            ? 'Actualice los datos de esta cuenta.'
-            : 'Complete la información para registrar una nueva cuenta.'
-        }
       >
         {isPanelOpen && (
           <>

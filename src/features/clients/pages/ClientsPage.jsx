@@ -115,7 +115,6 @@ function ClientsPage() {
       <PageHeader
         icon={IconUsers}
         title="Clientes"
-        subtitle="Administre y organice la información de sus clientes."
         actions={
           <Button onClick={openCreatePanel}>
             <IconPlusCircle />
@@ -180,11 +179,6 @@ function ClientsPage() {
         isOpen={isPanelOpen}
         onClose={closePanel}
         title={editingClient ? 'Editar cliente' : 'Nuevo cliente'}
-        description={
-          editingClient
-            ? 'Actualice la información de este cliente.'
-            : 'Complete la información para registrar un nuevo cliente.'
-        }
       >
         {isPanelOpen && (
           <>

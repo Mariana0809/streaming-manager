@@ -339,7 +339,6 @@ function SubscriptionDetailPage() {
         isOpen={isEditing}
         onClose={closePanel}
         title="Editar suscripción"
-        description="Actualice los datos de esta suscripción."
       >
         {isEditing && (
           <>

@@ -42,6 +42,7 @@ function AccountTable({ accounts, occupancy, onEdit, onDelete, onToggleActive, d
                 <p className="truncate font-semibold text-gray-900 dark:text-gray-50">{account.platforms?.name}</p>
                 <p className="truncate text-xs text-gray-500 dark:text-gray-400">
                   {account.email}
+                  {account.providers?.name && ` · ${account.providers.name}`}
                 </p>
               </div>
             </div>

@@ -105,10 +105,11 @@ function LandingFooter() {
 
           <Reveal delay={200}>
             <FooterTitle>Medios de pago</FooterTitle>
+            {/* Insignias pequeñas y del mismo tamaño, como en cualquier tienda en línea */}
             <ul className="mt-4 flex flex-wrap gap-2">
               {PAYMENT_METHODS.map((name) => (
                 <li key={name} title={name}>
-                  <PaymentLogo name={name} small />
+                  <PaymentLogo name={name} tile />
                 </li>
               ))}
             </ul>

@@ -48,7 +48,6 @@ function ClientForm({ onSubmit, onCancel, isSubmitting, initialValues, submitLab
   return (
     <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
       <FormBody>
-      <p className="text-xs text-gray-500 dark:text-gray-400">Los campos marcados con * son obligatorios.</p>
 
       <FormSection title="Datos del cliente">
         <Field label="Nombre" required>

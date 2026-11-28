@@ -4,9 +4,9 @@ import Button from '../../../components/Button'
 import DataTable, { DataRow } from '../../../components/DataTable'
 import PlatformIcon from '../../../components/PlatformIcon'
 import Spinner from '../../../components/Spinner'
-import { IconPencil, IconTrash } from '../../../components/icons'
+import { IconImage, IconPencil, IconTrash } from '../../../components/icons'
 
-function PlatformTable({ platforms, accountCountByPlatform, onEdit, onDelete, deletingId }) {
+function PlatformTable({ platforms, accountCountByPlatform, onEdit, onDelete, onCreateImage, deletingId }) {
   const navigate = useNavigate()
 
   return (
@@ -33,6 +33,15 @@ function PlatformTable({ platforms, accountCountByPlatform, onEdit, onDelete, de
             <td className="px-5 py-4 font-bold text-gray-900 dark:text-gray-50">${platform.sale_price}</td>
             <td className="px-5 py-4" onClick={(event) => event.stopPropagation()}>
               <div className="flex justify-center gap-1.5">
+                <Button
+                  variant="icon"
+                  onClick={() => onCreateImage(platform)}
+                  tone="brand"
+                  title="Crear imagen promocional"
+                  aria-label={`Crear imagen promocional de ${platform.name}`}
+                >
+                  <IconImage />
+                </Button>
                 <Button
                   variant="icon"
                   onClick={() => onEdit(platform)}

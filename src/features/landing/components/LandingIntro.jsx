@@ -11,9 +11,10 @@ import { useEffect, useRef, useState } from 'react'
 // (element.animate), sin librerías.
 
 const STORAGE_KEY = 'mstream-intro-seen'
-const WORD = 'MStream'
+// La "M" de la palabra es el propio ícono del logo, así que aquí solo van las demás letras.
+const WORD = 'Stream'
 // Mismo degradado del texto del logo (magenta, violeta, azul, celeste), repartido letra por letra.
-const LETTER_COLORS = ['#d22fff', '#b038ff', '#8c46ff', '#6552ff', '#4e5eff', '#2f95ff', '#12d8ff']
+const LETTER_COLORS = ['#b038ff', '#8c46ff', '#6552ff', '#4e5eff', '#2f95ff', '#12d8ff']
 
 // Tiempos (segundos desde que arranca).
 const ENTER_AT = 0.4 // el personaje empieza a entrar

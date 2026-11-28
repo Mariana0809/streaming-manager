@@ -119,7 +119,6 @@ function ClientDetailPage() {
         isOpen={isEditing}
         onClose={closePanel}
         title="Editar cliente"
-        description="Actualice la información de este cliente."
       >
         {isEditing && (
           <>

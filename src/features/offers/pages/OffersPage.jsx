@@ -14,8 +14,10 @@ import { formatPrice } from '../../../utils/formatPrice'
 import { IconTag, IconPlusCircle } from '../../../components/icons'
 import Button from '../../../components/Button'
 import ComboBuilder from '../components/ComboBuilder'
+import ComboImagePanel from '../components/ComboImagePanel'
 import OfferCard from '../components/OfferCard'
 import OfferForm from '../components/OfferForm'
+import PromotionsTab from '../components/PromotionsTab'
 import PublishedOfferCard from '../components/PublishedOfferCard'
 import { useOffers } from '../hooks/useOffers'
 import { createOffer, updateOffer, deleteOffer } from '../services/offersService'
@@ -24,6 +26,11 @@ import { buildOfferDescription, getOfferCost, getOfferKey, judgePrice } from '..
 
 // Ganancia mínima que debe dejar un combo (25 % del precio). Es fija a propósito.
 const MIN_MARGIN = 0.25
+
+const TABS = [
+  { value: 'combos', label: 'Combos' },
+  { value: 'promociones', label: 'Promociones' },
+]
 
 function OffersPage() {
   const confirm = useConfirm()
@@ -39,6 +46,11 @@ function OffersPage() {
   const [togglingId, setTogglingId] = useState(null)
   const [actionError, setActionError] = useState(null)
   const [isBuilding, setIsBuilding] = useState(false)
+  // Combo del que se está creando la imagen publicitaria, o null.
+  const [imageOffer, setImageOffer] = useState(null)
+  // Pestaña abierta, y cuántas veces se cerró una imagen de combo (para que Promociones relea lo guardado).
+  const [tab, setTab] = useState('combos')
+  const [imagesClosed, setImagesClosed] = useState(0)
 
   const isLoading = platformsQuery.isLoading || accountsQuery.isLoading
   const error = platformsQuery.error || accountsQuery.error
@@ -229,14 +241,52 @@ function OffersPage() {
       <PageHeader
         icon={IconTag}
         title="Ofertas"
-        subtitle="Combos recomendados, con un precio que el cliente sienta justo y que a usted le deje ganancia."
         actions={
-          <Button onClick={openBuilder}>
-            <IconPlusCircle />
-            Armar un combo
-          </Button>
+          tab === 'combos' && (
+            <Button onClick={openBuilder}>
+              <IconPlusCircle />
+              Armar un combo
+            </Button>
+          )
         }
       />
+
+      <div role="tablist" aria-label="Secciones de Ofertas" className="mb-6 flex gap-1 border-b border-gray-200 dark:border-violet-500/15">
+        {TABS.map(({ value, label }) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            id={`offers-tab-${value}`}
+            aria-selected={tab === value}
+            aria-controls={`offers-panel-${value}`}
+            onClick={() => setTab(value)}
+            className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-violet-500 ${
+              tab === value
+                ? 'border-violet-600 text-violet-700 dark:border-violet-400 dark:text-violet-300'
+                : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-100'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'promociones' && (
+        <div role="tabpanel" id="offers-panel-promociones" aria-labelledby="offers-tab-promociones">
+          <PromotionsTab
+            key={imagesClosed}
+            platforms={platforms}
+            combos={published.map((offer) => {
+              const info = describe(offer.platformIds)
+              return { offer, platforms: info.platforms, sumSale: info.sumSale }
+            })}
+            onCreateComboImage={({ offer, platforms: parts, sumSale }) => setImageOffer({ ...offer, sumSale, platforms: parts })}
+          />
+        </div>
+      )}
+
+      <div role="tabpanel" id="offers-panel-combos" aria-labelledby="offers-tab-combos" hidden={tab !== 'combos'}>
 
       <h2 className="mb-3 text-lg font-bold text-gray-900 dark:text-gray-50">Mis ofertas</h2>
       {offersQuery.error ? (
@@ -257,6 +307,7 @@ function OffersPage() {
                   sumSale={info.sumSale}
                   verdict={judgePrice(Number(offer.price), info.cost, MIN_MARGIN)}
                   onEdit={openEdit}
+                  onCreateImage={(target) => setImageOffer({ ...target, sumSale: info.sumSale, platforms: info.platforms })}
                   onToggleVisible={handleToggleVisible}
                   suggestedPrice={getSuggestedPrice(offer.platformIds)}
                   onApplySuggestedPrice={handleApplySuggestedPrice}
@@ -303,17 +354,20 @@ function OffersPage() {
         </p>
       )}
 
+      </div>
+
+      <ComboImagePanel
+        offer={imageOffer}
+        onClose={() => {
+          setImageOffer(null)
+          setImagesClosed((value) => value + 1)
+        }}
+      />
+
       <SidePanel
         isOpen={Boolean(panel) || isBuilding}
         onClose={closePanel}
         title={isBuilding ? 'Armar un combo' : panel?.initialValues.id ? 'Editar oferta' : 'Crear oferta'}
-        description={
-          isBuilding
-            ? 'Elija las plataformas y después ajuste el precio.'
-            : panel?.initialValues.id
-              ? 'Cambie el nombre, el precio o la visibilidad de esta oferta.'
-              : 'Ajuste el nombre y el precio. Se guarda oculta: usted decide cuándo publicarla.'
-        }
       >
         {isBuilding && (
           <ComboBuilder

@@ -78,7 +78,6 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
   return (
     <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
       <FormBody>
-      <p className="text-xs text-gray-500 dark:text-gray-400">Los campos marcados con * son obligatorios.</p>
 
       <FormSection title="Datos de la plataforma">
         <Field label="Nombre" required>
@@ -91,7 +90,7 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
           />
         </Field>
 
-        <Field label="Precio de venta" required hint="Precio fijo que se le cobra al cliente.">
+        <Field label="Precio de venta" required>
           <IconInput
             icon={IconDollar}
             type="number"
@@ -110,7 +109,7 @@ function PlatformForm({ onSubmit, onCancel, isSubmitting, initialValues, submitL
           Si la desmarca, esta plataforma no aparece en la página pública.
         </p>
 
-        <Field label="Descripción (opcional)" hint="Se muestra en la tarjeta del catálogo. Es texto público.">
+        <Field label="Descripción (opcional)">
           <textarea
             value={description}
             onChange={(event) => setDescription(event.target.value)}

@@ -217,7 +217,6 @@ function SubscriptionsPage() {
       <PageHeader
         icon={IconSubscriptions}
         title="Suscripciones"
-        subtitle="Qué cliente está suscrito a qué cuenta, y cuándo vence."
         actions={
           <>
             <Button variant="outline" onClick={handlePrint} disabled={visibleSubscriptions.length === 0}>
@@ -317,11 +316,6 @@ function SubscriptionsPage() {
         isOpen={isPanelOpen}
         onClose={closePanel}
         title={editingSubscription ? 'Editar suscripción' : 'Nueva suscripción'}
-        description={
-          editingSubscription
-            ? 'Actualice los datos de esta suscripción.'
-            : 'Complete la información para registrar una nueva suscripción.'
-        }
       >
         {isPanelOpen && (
           <>

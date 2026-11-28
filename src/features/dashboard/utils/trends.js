@@ -1,4 +1,5 @@
 import { toDateString } from '../../../utils/dateMath'
+import { getPaymentProfit } from './monthlyReport'
 
 function pad(value) {
   return String(value).padStart(2, '0')
@@ -35,19 +36,29 @@ export function getMonthsRange(reference = new Date(), count = 6) {
   }
 }
 
-// Ingresos y cantidad de pagos de cada uno de los últimos meses.
-export function getMonthlyIncome(payments, reference = new Date(), count = 6) {
+// Suma y cantidad de pagos de cada uno de los últimos meses. `valueOf` dice qué se suma de cada pago.
+function sumByMonth(payments, reference, count, valueOf) {
   const months = getLastMonths(reference, count).map((month) => ({ ...month, amount: 0, count: 0 }))
   const byKey = new Map(months.map((month) => [month.key, month]))
 
   for (const payment of payments ?? []) {
     const month = byKey.get(getMonthKey(payment.paid_at))
     if (!month) continue
-    month.amount += Number(payment.amount ?? 0)
+    month.amount += valueOf(payment)
     month.count += 1
   }
 
   return months
+}
+
+// Lo cobrado (ingresos) de cada uno de los últimos meses.
+export function getMonthlyIncome(payments, reference = new Date(), count = 6) {
+  return sumByMonth(payments, reference, count, (payment) => Number(payment.amount ?? 0))
+}
+
+// Lo que se ganó (cobrado menos costo del proveedor por ese perfil) de cada uno de los últimos meses.
+export function getMonthlyProfit(payments, reference = new Date(), count = 6) {
+  return sumByMonth(payments, reference, count, getPaymentProfit)
 }
 
 // Cuántos elementos de `items` caen en cada mes, por el campo de fecha `field`.

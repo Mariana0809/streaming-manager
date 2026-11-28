@@ -59,7 +59,6 @@ function LoginPage() {
 
           <div className="animate-fade-up motion-reduce:animate-none" style={delays.title}>
             <h1 className="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-gray-50">¡Bienvenido!</h1>
-            <p className="mt-1 text-center text-sm text-gray-500 dark:text-gray-400">Inicie sesión para continuar.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="mt-8 flex animate-fade-up flex-col gap-5 motion-reduce:animate-none" style={delays.form}>
@@ -95,7 +94,6 @@ function LoginPage() {
             </Button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-gray-400 dark:text-gray-500">Acceso privado y protegido.</p>
         </div>
       </div>
     </div>

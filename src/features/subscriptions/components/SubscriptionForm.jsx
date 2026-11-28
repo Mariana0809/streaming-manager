@@ -173,7 +173,6 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
   return (
     <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
       <FormBody>
-      <p className="text-xs text-gray-500 dark:text-gray-400">Los campos marcados con * son obligatorios.</p>
 
       <FormSection title="Cliente y cuenta">
         <Field label="Cliente" required>
@@ -285,7 +284,6 @@ function SubscriptionForm({ onSubmit, onCancel, isSubmitting, initialValues, sub
             <Field
               label="Precio para este cliente"
               required
-              hint="Este valor reemplaza al precio de lista solo para este cliente."
             >
               <IconInput
                 icon={IconDollar}
